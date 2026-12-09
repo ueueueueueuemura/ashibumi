@@ -208,6 +208,7 @@ body.adm .adj button{padding:2px 12px;background:#fff;color:#1f2328}
 body.adm .abtn{margin:10px 0 16px}
 body.adm{overflow:hidden}
 body.adm .top{display:none!important}
+body.adm #aResetAll{margin-top:8px;padding:5px 16px;font-size:14px}
 body.adm .labrow{display:flex;align-items:center;gap:10px}
 body.adm #aShow{padding:3px 18px;font-size:14px}
 body.adm #v-admin{max-width:none;height:100vh;height:100dvh;padding:10px 16px 12px;display:flex;flex-direction:column;gap:6px}
@@ -347,6 +348,7 @@ body.adm th,body.adm td{padding:7px 12px}
       <div id="aList"></div>
       <div class="lab">集計</div>
       <div class="score" id="aScore"></div>
+      <button id="aResetAll" class="line">得点をリセット</button>
     </div>
     <div class="main">
       <div class="lab" id="aPanelLab">入力</div>
@@ -360,7 +362,7 @@ body.adm th,body.adm td{padding:7px 12px}
 <script>
 {
 const PREFIX='aidiot-bnk26-7f3k9q2x/';
-const VER='22';
+const VER='23';
 function verCheck(){fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(x=>{const m=x.match(/const VER='(\d+)'/);if(m&&m[1]!==VER&&!(typeof busy==='function'&&busy()))location.replace(location.pathname+'?v='+m[1]+location.hash);}).catch(()=>{});}
 verCheck();setInterval(verCheck,60000);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
@@ -652,6 +654,7 @@ function jump(e,st){
 function back(){const e=ev(),st=curStep(),i=NODES.findIndex(n=>n[0]===e&&n[1]===st);if(i>0)jump(NODES[i-1][0],NODES[i-1][1]);}
 function adminTick(){
   const e=ev(),c=clock(),{p,d}=pts();
+  {const ra=$('aResetAll');if(!ra.onclick)arm(ra,'得点をリセット',()=>pubState({sc:{},tshow:false}));}
   if(!sumUI){
     sumUI={inp:{},adj:{},tot:{},row:{}};
     const tb=h('table','sum'),hd=h('tr');hd.appendChild(h('th','','ゲーム'));TEAMS.forEach(t=>hd.appendChild(h('th','n',tn(t))));tb.appendChild(h('thead')).appendChild(hd);
@@ -681,7 +684,7 @@ function adminTick(){
         const on=ne===e&&ns===st&&!wp;const b=h('button',on?'sel':'',nl);b.onclick=()=>jump(ne,ns);row.appendChild(b);
         if(ne.startsWith('waru')&&ns==='join'){const b1=h('button',ne===e&&wp==='run'?'sel':'','スタート'),b2=h('button',ne===e&&wp==='rev'?'sel':'','結果発表');b1.disabled=!(ne===e&&c.p==='lobby'&&list().length>0);b2.disabled=!(ne===e&&c.p==='done');b1.onclick=()=>act('start');b2.onclick=()=>act('reveal');row.append(b1,b2);}
       });}
-    document.querySelector('#v-admin .main').style.visibility=e==='open'?'hidden':'visible';
+    document.querySelector('#v-admin .main').style.visibility=['open','now','total'].includes(e)?'hidden':'visible';
     $('aPanelLab').textContent={open:'',cola1:'コーラ 代表戦',cola2:'コーラ 王決定戦',waru1:'万歩 個人戦',waru2:'万歩 ペア戦',quiz:'クイズ',total:'総合得点'}[e];
   }
   const panel=$('aPanel');
@@ -741,7 +744,7 @@ function adminTick(){
     }
   }else{
     
-    const rs=h('button','line','得点をすべてリセット');rs.style.cssText='margin-top:18px;font-size:16px;padding:12px 24px';arm(rs,'得点をすべてリセット',()=>pubState({sc:{},tshow:false,c1s:'title',c2s:'title',qs:'title',ws:'title',os:'title'}));body.appendChild(rs);
+
   }
 }
 
