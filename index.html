@@ -8,6 +8,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
 :root{--red:#e03a1e;--deep:#b62a12;--ink:#1b1210;--paper:#fff6e5;--yellow:#ffd23f}
+body[data-ev=cola]{--red:#4a2015;--deep:#2c110a;--yellow:#ff6a4d}
+body[data-ev=quiz]{--red:#1d5bd1;--deep:#15439c;--yellow:#ffd23f}
+body[data-ev=total]{--red:#16120e;--deep:#000;--yellow:#e8b84a}
+body[data-ev=total] .status,body[data-ev=total] .box,body[data-ev=total] .tabs button:not(.sel),body[data-ev=total] .steps button:not(.sel),body[data-ev=total] .rules li{background:rgba(255,255,255,.14)}
+body[data-ev=cola] .rules li,body[data-ev=cola] .status,body[data-ev=cola] .box{background:rgba(0,0,0,.32)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
 body{background:var(--red);color:var(--paper);font:700 18px/1.6 "Noto Sans JP",sans-serif;overflow-x:hidden}
@@ -92,7 +97,10 @@ input{font:inherit;font-size:24px;font-weight:900;width:100%;max-width:420px;pad
 .score b{display:block;font-family:"Dela Gothic One",sans-serif;font-weight:400;font-size:30px;color:var(--red)}
 .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:16px}
 .tabs button,.steps button,.pick button{font-size:16px;padding:12px 6px;border-radius:14px;background:rgba(27,18,16,.3);color:var(--paper);box-shadow:none}
-.tabs button.sel,.steps button.sel,.pick button.sel{background:var(--yellow);color:var(--ink)}
+.tabs button{box-shadow:inset 0 0 0 2px rgba(255,255,255,.45)}
+.tabs button.sel{box-shadow:inset 0 0 0 4px #fff,0 0 0 3px var(--ink)}
+.steps button.sel,.pick button.sel{background:var(--yellow);color:var(--ink)}
+.adj{display:inline-flex;align-items:center;gap:6px}.adj button{padding:2px 12px;font-size:18px;border-radius:10px;box-shadow:none;background:var(--ink);color:var(--paper)}
 .steps,.pick{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}
 .steps button,.pick button{flex:1 1 110px}
 .pick button{background:var(--paper);color:var(--ink)}
@@ -228,8 +236,10 @@ const baseUrl=location.origin+location.pathname;
 window.addEventListener('hashchange',()=>location.reload());
 
 let state={phase:'lobby',round:'r0',session:'s0',ts:0,startAt:0};
-const EV=[['waru1','①悪あがき 個人戦'],['waru2','②悪あがき ペア戦'],['cola1','③コーラ 代表戦'],['cola2','④コーラ 王決定戦'],['quiz','⑤この後クイズ'],['total','総合得点']];
-const ev=()=>state.ev||'waru1';
+const EV=[['cola1','①コーラ 代表戦'],['cola2','②コーラ 王決定戦'],['waru1','③悪あがき 個人戦'],['waru2','④悪あがき ペア戦'],['quiz','⑤この後クイズ'],['total','総合得点']];
+const ev=()=>state.ev||'cola1';
+const grp=e=>e.startsWith('cola')?'cola':e.startsWith('waru')?'waru':e;
+const COL={cola:'#4a2015',waru:'#e03a1e',quiz:'#1d5bd1',total:'#16120e'};
 let localStart=0;
 const teams=new Map();
 const clients=[];
@@ -278,6 +288,7 @@ function pts(){ // 総合得点
   (sc.c1||[]).forEach((t,i)=>add(t,'c1',Math.max(0,5-i)));
   const c2=sc.c2||{};if(c2.win!=null)TEAMS.forEach(t=>{if((c2.pred||{})[t]===c2.win)add(t,'c2',3)});
   (sc.q||[]).forEach(q=>TEAMS.forEach(t=>{if(q&&q[t])add(t,'q',3)}));
+  TEAMS.forEach(t=>{const a=+((sc.adj||{})[t])||0;if(a)add(t,'adj',a)});
   return{p,d};
 }
 function clock(){ // 今の進行状況
@@ -460,7 +471,7 @@ function adminTick(){
   const e=ev(),c=clock(),{p,d}=pts();
   const sKey2=JSON.stringify(p);
   if($('aScore').dataset.k!==sKey2){$('aScore').dataset.k=sKey2;$('aScore').textContent='';TEAMS.forEach(t=>{const x=h('div','','チーム'+t);x.appendChild(h('b','',p[t]+'点'));$('aScore').appendChild(x)});}
-  if($('aTabs').dataset.k!==e){$('aTabs').dataset.k=e;$('aTabs').textContent='';EV.forEach(([v,t])=>{const b=h('button',v===e?'sel':'',t);b.onclick=()=>setEv(v);$('aTabs').appendChild(b)});}
+  if($('aTabs').dataset.k!==e){$('aTabs').dataset.k=e;$('aTabs').textContent='';EV.forEach(([v,t])=>{const b=h('button',v===e?'sel':'',t);b.style.background=COL[grp(v)];b.style.color='#fff6e5';b.onclick=()=>setEv(v);$('aTabs').appendChild(b)});}
   const panel=$('aPanel');
   if(pKey!==e){ // 骨組み（タブを変えたときだけ作る）
     pKey=e;dKey='';panel.textContent='';
@@ -520,15 +531,15 @@ function adminTick(){
     }
   }else{
     body.appendChild(stepBtns('tshow',!!state.tshow,[[false,'発表前の画面'],[true,'せーの！総合結果を発表']]));
-    const tb=h('table');const hr=h('tr');['チーム','①','②','③','④','⑤','合計'].forEach((x,i)=>hr.appendChild(h('th',i?'n':'',x)));tb.appendChild(h('thead')).appendChild(hr);const bd=h('tbody');
-    TEAMS.forEach(t=>{const tr=h('tr');tr.appendChild(h('td','','チーム'+t));['w1','w2','c1','c2','q'].forEach(k=>tr.appendChild(h('td','n',d[t][k]!=null?d[t][k]:'-')));const tt=h('td','n',p[t]+'点');tt.style.fontWeight='900';tr.appendChild(tt);bd.appendChild(tr)});
-    tb.appendChild(bd);body.appendChild(tb);
+    const tb=h('table');const hr=h('tr');['チーム','①','②','③','④','⑤','調整','合計'].forEach((x,i)=>hr.appendChild(h('th',i?'n':'',x)));tb.appendChild(h('thead')).appendChild(hr);const bd=h('tbody');
+    TEAMS.forEach(t=>{const tr=h('tr');tr.appendChild(h('td','','チーム'+t));['c1','c2','w1','w2','q'].forEach(k=>tr.appendChild(h('td','n',d[t][k]!=null?d[t][k]:'-')));{const td=h('td','n'),w=h('span','adj'),av=+((sc.adj||{})[t])||0;const mk=(lb,dv)=>{const b=h('button','',lb);b.onclick=()=>setSc('adj',Object.assign({},sc.adj,{[t]:av+dv}));return b};w.append(mk('−',-1),h('span','',(av>0?'+':'')+av),mk('＋',1));td.appendChild(w);tr.appendChild(td);}const tt=h('td','n',p[t]+'点');tt.style.fontWeight='900';tr.appendChild(tt);bd.appendChild(tr)});
+    tb.style.tableLayout='auto';tb.appendChild(bd);body.appendChild(tb);
     const rs=h('button','line','得点をすべてリセット');rs.style.cssText='margin-top:18px;font-size:16px;padding:12px 24px';arm(rs,'得点をすべてリセット',()=>pubState({sc:{},tshow:false,c1s:'rules',c2s:'rules'}));body.appendChild(rs);
   }
 }
 
 function onState(prev){dirty=true;}
-function tick(){if(mode==='phone')phoneTick();else if(mode==='screen')screenTick();else adminTick();}
+function tick(){if(mode!=='phone'){const g=grp(ev());if(document.body.dataset.ev!==g)document.body.dataset.ev=g;}if(mode==='phone')phoneTick();else if(mode==='screen')screenTick();else adminTick();}
 
 if(mode==='phone'){
   $('name').value=me.name;$('join').onclick=join;
