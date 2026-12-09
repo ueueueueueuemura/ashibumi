@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>足踏みバトル</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--red:#e03a1e;--deep:#b62a12;--ink:#1b1210;--paper:#fff6e5;--yellow:#ffd23f}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--red);color:var(--paper);font:700 18px/1.6 "Noto Sans JP",sans-serif;overflow-x:hidden}
+.d{font-family:"Dela Gothic One","Noto Sans JP",sans-serif;font-weight:400;line-height:1.15}
+.view{display:none;min-height:100dvh;padding:28px 22px;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:22px}
+.view.on{display:flex}
+button{font:inherit;border:0;cursor:pointer;border-radius:999px;padding:18px 34px;background:var(--yellow);color:var(--ink);font-weight:900;font-size:22px;box-shadow:0 6px 0 rgba(27,18,16,.35)}
+button:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(27,18,16,.35)}
+button:disabled{opacity:.45}
+button.sub{background:var(--paper)}
+button.line{background:transparent;color:var(--paper);box-shadow:inset 0 0 0 3px var(--paper)}
+input{font:inherit;font-size:24px;font-weight:900;width:100%;max-width:420px;padding:18px 20px;border-radius:18px;border:4px solid var(--ink);background:var(--paper);color:var(--ink);text-align:center}
+.card{background:var(--paper);color:var(--ink);border-radius:26px;padding:24px 26px;width:100%;max-width:460px}
+.note{font-size:15px;opacity:.92}
+.conn{position:fixed;top:10px;right:12px;font-size:12px;padding:4px 10px;border-radius:999px;background:rgba(27,18,16,.45);z-index:9}
+.conn.ok{display:none}
+/* phone */
+.big{font-size:clamp(120px,46vw,260px)}
+.mid{font-size:clamp(34px,10vw,64px)}
+.dot{width:110px;height:110px;border-radius:50%;background:var(--deep);display:grid;place-items:center;font-size:40px;transition:transform .08s,background .08s}
+.dot.hit{background:var(--yellow);color:var(--ink);transform:scale(1.18)}
+.pulse{animation:pulse .5s infinite alternate}
+@keyframes pulse{to{transform:scale(1.08)}}
+/* screen */
+#v-screen .view{min-height:100vh;padding:4vh 6vw}
+.sgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:5vw;align-items:center;width:100%;max-width:1500px;text-align:left}
+.stitle{font-size:min(6.2vw,11vh);color:var(--yellow);text-shadow:0 .08em 0 var(--ink)}
+.rules{list-style:none;margin:2.4vh 0 0;padding:0;display:grid;gap:1.5vh;font-size:min(2.1vw,3.5vh);font-weight:900;line-height:1.35}
+.rules li{display:flex;gap:.7em;align-items:center;background:rgba(27,18,16,.22);border-radius:18px;padding:.5em .8em}
+.rules b{flex:none;width:1.7em;height:1.7em;border-radius:50%;background:var(--yellow);color:var(--ink);display:grid;place-items:center;font-family:"Dela Gothic One",sans-serif;font-weight:400}
+.qrbox{background:var(--paper);color:var(--ink);border-radius:30px;padding:2vh;text-align:center;max-width:58vh;margin:0 auto}
+.qrbox svg{width:100%;height:auto;display:block}
+.qrbox p{margin:.5em 0 0;font-size:clamp(18px,1.9vw,32px);font-weight:900}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:2vh;justify-content:center}
+.chip{background:var(--yellow);color:var(--ink);border-radius:999px;padding:.25em .9em;font-size:clamp(16px,1.6vw,28px);font-weight:900}
+.huge{font-size:min(52vh,34vw)}
+.bar{width:min(80vw,1300px);height:5vh;border-radius:999px;background:rgba(27,18,16,.3);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--yellow);width:100%}
+.rank{width:100%;max-width:1400px;display:grid;gap:1.4vh}
+.row{display:grid;grid-template-columns:2em minmax(0,2.8fr) minmax(0,1fr) 4.2em;gap:.7em;align-items:center;background:var(--paper);color:var(--ink);border-radius:20px;padding:.35em .8em;font-size:var(--fs,40px);line-height:1.3;font-weight:900;animation:don .55s cubic-bezier(.2,1.6,.4,1) both}
+.row.top{background:var(--yellow)}
+.row .no{font-family:"Dela Gothic One",sans-serif;font-weight:400;text-align:center}
+.row .nm{text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .tr{height:.7em;border-radius:999px;background:rgba(27,18,16,.12);overflow:hidden}
+.row .tr i{display:block;height:100%;background:var(--red);border-radius:999px}
+.row .st{text-align:right;font-family:"Dela Gothic One",sans-serif;font-weight:400;white-space:nowrap}
+.row .st small{font-family:"Noto Sans JP",sans-serif;font-weight:900;font-size:.5em;margin-left:.15em}
+@keyframes don{from{transform:scale(.2);opacity:0}}
+/* admin */
+#v-admin{display:none;padding:26px 18px 60px;max-width:880px;margin:0 auto}
+#v-admin.on{display:block}
+.abtn{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:18px 0}
+.abtn button{width:100%;padding:20px 12px}
+table{width:100%;border-collapse:collapse;background:var(--paper);color:var(--ink);border-radius:20px;overflow:hidden;font-size:19px}
+th,td{padding:13px 16px;text-align:left;border-bottom:2px solid rgba(27,18,16,.1)}
+td.n,th.n{text-align:right;white-space:nowrap}
+.status{background:rgba(27,18,16,.28);border-radius:18px;padding:14px 18px;font-size:22px;font-weight:900}
+.urls{font-size:15px;word-break:break-all;margin-top:22px;background:rgba(27,18,16,.22);border-radius:16px;padding:14px 18px}
+@media(max-width:800px){.sgrid{grid-template-columns:1fr;text-align:center}.rules{font-size:18px}.stitle{font-size:44px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="conn" id="conn">接続中…</div>
+
+<!-- スマホ画面 -->
+<div id="v-phone">
+  <section class="view" id="p-join">
+    <div class="d mid" style="color:var(--yellow)">足踏みバトル</div>
+    <div>チーム名を入れて参加してください</div>
+    <input id="name" maxlength="12" placeholder="チーム名" autocomplete="off">
+    <button id="join">参加する</button>
+    <div class="note" id="joinNote">「参加する」を押すと、動きセンサーの許可を<br>聞かれることがあります。「許可」を押してください。</div>
+  </section>
+  <section class="view" id="p-wait">
+    <div class="d mid" id="myName"></div>
+    <div class="card">
+      <div style="font-size:20px;font-weight:900">センサーの確認</div>
+      <div style="margin:6px 0 14px">スマホを持って足踏みすると、<br>丸が光って数が増えます</div>
+      <div style="display:grid;place-items:center"><div class="dot d" id="dot">0</div></div>
+      <div class="note" id="sensorNote" style="margin-top:12px;color:var(--deep)"></div>
+    </div>
+    <div style="font-size:16px">前のスクリーンの合図で、<br>自動でスタートします。<br>画面を開いたまま、お待ちください。</div>
+    <button class="line" id="rename" style="font-size:16px;padding:10px 22px;box-shadow:inset 0 0 0 2px var(--paper)">チーム名を変える</button>
+  </section>
+  <section class="view" id="p-count"><div class="d big" id="pCount" style="color:var(--yellow)">3</div><div class="mid d">よーい…</div></section>
+  <section class="view" id="p-run">
+    <div class="d mid pulse" style="color:var(--yellow)">足踏み！！</div>
+    <div class="d big" id="pLeft">30</div>
+    <div>スマホをしっかり持って、その場で足踏み</div>
+  </section>
+  <section class="view" id="p-done">
+    <div class="d mid" style="color:var(--yellow)">終了！</div>
+    <div class="card"><div style="font-size:22px;font-weight:900" id="sentMsg">記録を送信しました</div><div>結果は前のスクリーンで発表します</div></div>
+  </section>
+  <section class="view" id="p-result">
+    <div class="d mid" id="rName"></div>
+    <div class="card"><div style="font-size:22px;font-weight:900" id="rRank"></div><div class="d" style="font-size:96px;color:var(--red)" id="rSteps">0</div><div style="font-weight:900">歩</div></div>
+  </section>
+</div>
+
+<!-- 投影画面 -->
+<div id="v-screen" style="display:none">
+  <section class="view" id="s-lobby">
+    <div class="sgrid">
+      <div>
+        <div class="d stitle">足踏みバトル</div>
+        <ul class="rules">
+          <li><b>1</b><span>各チームの代表者は、スマホを持って前へ</span></li>
+          <li><b>2</b><span>QRを読み込んで、チーム名を入れて参加</span></li>
+          <li><b>3</b><span>合図でスタート。30秒間、足踏み！</span></li>
+          <li><b>4</b><span>歩数は秘密。最後に「せーの」で一斉発表</span></li>
+          <li><b>5</b><span>いちばん歩数が多いチームの勝ち</span></li>
+        </ul>
+      </div>
+      <div>
+        <div class="qrbox"><div id="qr"></div><p>スマホで読み込んで参加</p></div>
+        <div class="chips" id="sChips"></div>
+      </div>
+    </div>
+  </section>
+  <section class="view" id="s-count"><div class="d huge" id="sCount" style="color:var(--yellow);text-shadow:0 .06em 0 var(--ink)">3</div></section>
+  <section class="view" id="s-run">
+    <div class="d" style="font-size:8vh;color:var(--yellow)">足踏み！！</div>
+    <div class="d huge" id="sLeft" style="font-size:min(44vh,30vw)">30</div>
+    <div class="bar"><i id="sBar"></i></div>
+  </section>
+  <section class="view" id="s-wait">
+    <div class="d" style="font-size:min(22vh,16vw);color:var(--yellow);text-shadow:0 .06em 0 var(--ink)">終了！</div>
+    <div style="font-size:5vh;font-weight:900" id="sSent">集計中…</div>
+    <div style="font-size:4vh;font-weight:900">結果発表は「せーの！」で</div>
+  </section>
+  <section class="view" id="s-reveal">
+    <div class="d" style="font-size:7vh;color:var(--yellow);text-shadow:0 .08em 0 var(--ink)">結果発表</div>
+    <div class="rank" id="sRank"></div>
+  </section>
+</div>
+
+<!-- 管理画面 -->
+<div id="v-admin">
+  <div class="d" style="font-size:34px;color:var(--yellow)">足踏みバトル 管理画面</div>
+  <div class="status" id="aStatus" style="margin-top:14px">参加受付中</div>
+  <div class="abtn">
+    <button id="aStart">スタート</button>
+    <button id="aReveal">せーの！結果発表</button>
+    <button class="sub" id="aNext">次の回へ（歩数リセット）</button>
+    <button class="line" id="aWipe">全チームを消去</button>
+  </div>
+  <table><thead><tr><th>チーム</th><th>状態</th><th class="n">歩数</th></tr></thead><tbody id="aRows"></tbody></table>
+  <div class="urls" id="aUrls"></div>
+</div>
+
+<script src="mqtt.min.js"></script>
+<script src="qrcode.js"></script>
+<script>
+{
+const PREFIX='aidiot-bnk26-7f3k9q2x/';
+const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+const DUR=30, CD=3;
+const $=id=>document.getElementById(id);
+const rand=()=>Math.random().toString(36).slice(2,10);
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const mode=location.hash==='#screen'?'screen':location.hash==='#admin'?'admin':'phone';
+const baseUrl=location.origin+location.pathname;
+window.addEventListener('hashchange',()=>location.reload());
+
+let state={phase:'lobby',round:'r0',session:'s0',ts:0,startAt:0};
+let localStart=0;
+const teams=new Map();
+const clients=[];
+
+/* ---------- 通信 ---------- */
+function pub(topic,obj){const s=obj===null?'':JSON.stringify(obj);clients.forEach(c=>c.publish(PREFIX+topic,s,{qos:1,retain:true}));}
+function pubState(patch){const s=Object.assign({},state,patch,{ts:Math.max(Date.now(),state.ts+1)});pub('state',s);}
+function connUi(){const ok=clients.some(c=>c.connected);$('conn').className='conn'+(ok?' ok':'');$('conn').textContent=ok?'':'接続中…';}
+function onMsg(topic,payload,packet){
+  const t=topic.slice(PREFIX.length);let d=null;
+  try{const s=payload.toString();d=s?JSON.parse(s):null}catch(e){return}
+  if(t==='state'){
+    if(!d||typeof d.ts!=='number'||d.ts<=state.ts)return;
+    const prev=state;state=d;
+    if(d.phase==='go')localStart=packet.retain?d.startAt:Date.now()+CD*1000;
+    onState(prev);
+  }else if(t.startsWith('team/')){
+    const id=t.slice(5);
+    if(!d)teams.delete(id);else{const o=teams.get(id);if(!o||(d.seq||0)>=(o.seq||0)||d.round!==o.round)teams.set(id,d);}
+    dirty=true;
+  }
+}
+function connect(){
+  BROKERS.forEach(u=>{
+    const c=mqtt.connect(u,{clientId:'w'+rand()+rand(),clean:true,reconnectPeriod:2000,connectTimeout:8000,keepalive:20});
+    c.on('connect',()=>{c.subscribe(PREFIX+'#',{qos:1});connUi();if(mode==='phone'&&me.joined)pubMe();});
+    c.on('close',connUi);c.on('error',()=>{});c.on('message',onMsg);clients.push(c);
+  });
+}
+function list(){
+  return [...teams.entries()].filter(([,t])=>t.session===state.session&&t.name)
+    .map(([id,t])=>({id,name:String(t.name).slice(0,12),steps:t.round===state.round?(+t.steps||0):0,done:t.round===state.round&&!!t.done}))
+    .sort((a,b)=>b.steps-a.steps||a.name.localeCompare(b.name,'ja'));
+}
+function clock(){ // 今の進行状況
+  const now=Date.now();
+  if(state.phase==='reveal')return{p:'reveal'};
+  if(state.phase!=='go')return{p:'lobby'};
+  if(now<localStart)return{p:'count',n:Math.ceil((localStart-now)/1000)};
+  const end=localStart+DUR*1000;
+  if(now<end)return{p:'run',left:Math.ceil((end-now)/1000),frac:(end-now)/(DUR*1000)};
+  return{p:'done'};
+}
+function show(root,id){root.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===id));}
+let dirty=true;
+
+/* ---------- スマホ ---------- */
+const me={id:ls.get('sb-id')||rand()+rand(),name:ls.get('sb-name')||'',joined:false,steps:0,done:false,round:'',session:'',seq:0,trial:0};
+ls.set('sb-id',me.id);
+function pubMe(){me.seq++;pub('team/'+me.id,{name:me.name,steps:me.steps,done:me.done,round:me.round,session:me.session,seq:me.seq});}
+let lastMotion=0,sm=9.8,base=9.8,armed=true,lastStep=0;
+function onMotion(e){
+  const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;
+  lastMotion=Date.now();
+  const m=Math.sqrt(a.x*a.x+a.y*a.y+a.z*a.z);
+  sm+=0.35*(m-sm);base+=0.03*(sm-base);
+  const d=sm-base,now=lastMotion;
+  if(armed&&d>1.3&&now-lastStep>230){armed=false;lastStep=now;step();}
+  else if(!armed&&d<0.2)armed=true;
+}
+function step(){
+  const c=clock();
+  if(c.p==='run'&&me.joined&&!me.done){me.steps++;}
+  else if(c.p==='lobby'&&me.joined){me.trial++;const dot=$('dot');dot.textContent=me.trial;dot.classList.add('hit');setTimeout(()=>dot.classList.remove('hit'),120);}
+}
+async function join(){
+  const name=$('name').value.trim();
+  if(!name){$('joinNote').textContent='チーム名を入れてください';return}
+  try{
+    if(window.DeviceMotionEvent&&typeof DeviceMotionEvent.requestPermission==='function'){
+      const r=await DeviceMotionEvent.requestPermission();
+      if(r!=='granted'){$('joinNote').textContent='動きセンサーが許可されませんでした。ページを開き直して「許可」を押してください。';return}
+    }
+  }catch(e){}
+  window.removeEventListener('devicemotion',onMotion);window.addEventListener('devicemotion',onMotion);
+  try{if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}
+  me.name=name.slice(0,12);ls.set('sb-name',me.name);
+  me.joined=true;me.session=state.session;me.round=state.round;me.steps=0;me.done=false;me.trial=0;
+  $('dot').textContent='0';$('myName').textContent=me.name;lastMotion=0;joinedAt=Date.now();
+  pubMe();
+}
+let joinedAt=0,lastPub=0,lastSteps=-1;
+function phoneTick(){
+  const root=$('v-phone');
+  if(!me.joined){show(root,'p-join');return}
+  if(me.session!==state.session){me.joined=false;show(root,'p-join');return}
+  if(me.round!==state.round){me.round=state.round;me.steps=0;me.done=false;me.trial=0;$('dot').textContent='0';pubMe();}
+  const c=clock(),now=Date.now();
+  if(c.p==='lobby'){
+    show(root,'p-wait');
+    $('sensorNote').textContent=(now-joinedAt>4000&&!lastMotion)?'このスマホでは動きセンサーが反応していません。別のスマホで読み込み直してください。':'';
+  }else if(c.p==='count'){show(root,'p-count');$('pCount').textContent=c.n;}
+  else if(c.p==='run'){
+    show(root,'p-run');$('pLeft').textContent=c.left;
+    if(now-lastPub>1000&&me.steps!==lastSteps){lastPub=now;lastSteps=me.steps;pubMe();}
+  }else if(c.p==='done'){
+    show(root,'p-done');
+    if(!me.done){me.done=true;pubMe();setTimeout(pubMe,1500);setTimeout(pubMe,4000);}
+  }else{
+    show(root,'p-result');
+    const l=list(),i=l.findIndex(t=>t.id===me.id);
+    $('rName').textContent=me.name;$('rSteps').textContent=me.steps;
+    $('rRank').textContent=i>=0?(l.length+'チーム中 '+(l.filter(t=>t.steps>me.steps).length+1)+'位'):'';
+  }
+}
+
+/* ---------- 投影 ---------- */
+let revealKey='';
+function screenTick(){
+  const root=$('v-screen'),c=clock(),l=list();
+  if(c.p==='lobby'){
+    show(root,'s-lobby');
+    if(dirty){const box=$('sChips');box.textContent='';l.forEach(t=>{const s=document.createElement('span');s.className='chip';s.textContent=t.name;box.appendChild(s)});dirty=false;}
+  }else if(c.p==='count'){show(root,'s-count');$('sCount').textContent=c.n;}
+  else if(c.p==='run'){show(root,'s-run');$('sLeft').textContent=c.left;$('sBar').style.width=(c.frac*100)+'%';}
+  else if(c.p==='done'){show(root,'s-wait');$('sSent').textContent='集計中… 送信済み '+l.filter(t=>t.done).length+' / '+l.length+' チーム';}
+  else{
+    show(root,'s-reveal');
+    const key=state.ts+'|'+l.map(t=>t.id+':'+t.steps).join(',');
+    if(key!==revealKey){
+      const first=!revealKey.startsWith(state.ts+'|');revealKey=key;
+      const box=$('sRank');box.textContent='';
+      const max=Math.max(1,...l.map(t=>t.steps));
+      box.style.setProperty('--fs','min('+(34/Math.max(l.length,4)).toFixed(1)+'vh,3.2vw)');
+      l.forEach(t=>{
+        const rank=l.filter(x=>x.steps>t.steps).length+1;
+        const r=document.createElement('div');r.className='row'+(rank===1?' top':'');if(!first)r.style.animation='none';
+        const no=document.createElement('div');no.className='no';no.textContent=rank;
+        const nm=document.createElement('div');nm.className='nm';nm.textContent=t.name;
+        const tr=document.createElement('div');tr.className='tr';const i=document.createElement('i');i.style.width=(t.steps/max*100)+'%';tr.appendChild(i);
+        const st=document.createElement('div');st.className='st';st.textContent=t.steps;const sm2=document.createElement('small');sm2.textContent='歩';st.appendChild(sm2);
+        r.append(no,nm,tr,st);box.appendChild(r);
+      });
+    }
+  }
+}
+function drawQr(){const q=qrcode(0,'M');q.addData(baseUrl);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:8,margin:2,scalable:true});}
+
+/* ---------- 管理 ---------- */
+function act(kind){
+  const c=clock();
+  if(kind==='start'&&c.p==='lobby')pubState({phase:'go',startAt:Date.now()+CD*1000});
+  if(kind==='reveal'&&c.p==='done')pubState({phase:'reveal'});
+  if(kind==='next')pubState({phase:'lobby',round:rand(),startAt:0});
+  if(kind==='wipe'){[...teams.keys()].forEach(id=>pub('team/'+id,null));pubState({phase:'lobby',round:rand(),session:rand(),startAt:0});}
+}
+let wipeArm=0;
+function adminTick(){
+  const c=clock(),l=list();
+  $('aStatus').textContent={lobby:'参加受付中（'+l.length+'チーム）',count:'カウントダウン中 '+(c.n||''),run:'計測中 残り'+(c.left||'')+'秒',done:'計測終了 送信済み '+l.filter(t=>t.done).length+' / '+l.length+' チーム',reveal:'結果発表中'}[c.p];
+  $('aStart').disabled=c.p!=='lobby'||!l.length;$('aReveal').disabled=c.p!=='done';
+  if(wipeArm&&Date.now()>wipeArm){wipeArm=0;$('aWipe').textContent='全チームを消去';}
+  const body=$('aRows');body.textContent='';
+  if(!l.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=3;td.textContent='まだ参加チームがありません';tr.appendChild(td);body.appendChild(tr);}
+  l.forEach(t=>{const tr=document.createElement('tr');[[t.name,''],[t.done?'送信済み':(c.p==='run'?'計測中':'待機中'),''],[t.steps+' 歩','n']].forEach(([v,k])=>{const td=document.createElement('td');td.textContent=v;if(k)td.className=k;tr.appendChild(td)});body.appendChild(tr)});
+}
+
+function onState(prev){dirty=true;}
+function tick(){if(mode==='phone')phoneTick();else if(mode==='screen')screenTick();else adminTick();}
+
+if(mode==='phone'){
+  $('name').value=me.name;$('join').onclick=join;
+  $('rename').onclick=()=>{me.joined=false;pub('team/'+me.id,null);};
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me.joined){try{if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}}});
+}else if(mode==='screen'){
+  $('v-phone').style.display='none';$('v-screen').style.display='block';drawQr();
+  document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const p=clock().p;if(p==='lobby'&&list().length)act('start');else if(p==='done')act('reveal');});
+}else{
+  $('v-phone').style.display='none';$('v-admin').classList.add('on');
+  $('aStart').onclick=()=>act('start');$('aReveal').onclick=()=>act('reveal');$('aNext').onclick=()=>act('next');
+  $('aWipe').onclick=()=>{if(wipeArm){wipeArm=0;$('aWipe').textContent='全チームを消去';act('wipe');}else{wipeArm=Date.now()+3000;$('aWipe').textContent='もう一度押すと消去';}};
+  const u=$('aUrls');[['スマホ用（QRの中身）',baseUrl],['投影用',baseUrl+'#screen'],['管理用',baseUrl+'#admin']].forEach(([k,v])=>{const d=document.createElement('div');d.textContent=k+'：'+v;u.appendChild(d)});
+}
+tick();setInterval(tick,100);
+connect();
+}
+</script>
+</body>
+</html>
