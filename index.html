@@ -207,6 +207,9 @@ body.adm .names input,body.adm .box select{border:1px solid #c5cad3;font-weight:
 body.adm .adj button{padding:2px 12px;background:#fff;color:#1f2328}
 body.adm .abtn{margin:10px 0 16px}
 body.adm{overflow:hidden}
+body.adm .top{display:none!important}
+body.adm .labrow{display:flex;align-items:center;gap:10px}
+body.adm #aShow{padding:3px 18px;font-size:14px}
 body.adm #v-admin{max-width:none;height:100vh;height:100dvh;padding:10px 16px 12px;display:flex;flex-direction:column;gap:6px}
 body.adm .top{position:static;padding:0 0 8px;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:16px}
 body.adm .nowbox{padding:6px 16px}body.adm .nowbox b{font-size:20px}
@@ -221,13 +224,16 @@ body.adm .grow .gn{font-size:14px;font-weight:700;white-space:nowrap}
 body.adm .grow .ch{display:flex;gap:5px}
 body.adm #aList button{flex:1;width:auto;margin:0;padding:4px 2px;font-size:14px;text-align:center;white-space:nowrap}
 body.adm #aList button.sel::before{content:""}
+body.adm #aList button.sel:disabled{opacity:1}
 body.adm #aList .ro{flex:1;margin:0;padding:3px 2px;font-size:13px;text-align:center;white-space:nowrap}
 body.adm #aList{margin-bottom:6px}
 body.adm table.sum td,body.adm table.sum th{padding:2px 10px}
 body.adm table.sum th:first-child,body.adm table.sum td:first-child{width:30%}
-body.adm .cin{padding:2px 6px;font-size:15px;width:58px}
+body.adm .cin{padding:0 4px;font-size:19px;width:100%;max-width:96px;height:36px;text-align:center}
 body.adm table.sum tr.tot td{font-size:17px}
-body.adm .adj button{padding:0 7px;font-size:14px}
+body.adm .adj button{padding:1px 7px;font-size:16px}
+body.adm .adj span{min-width:1.5em;text-align:center;font-weight:700}
+body.adm table.sum td.n,body.adm table.sum th.n{text-align:center;padding-left:4px;padding-right:4px}
 body.adm .h{margin:10px 0 6px}
 body.adm .box{padding:8px 12px}body.adm .prow{margin:3px 0}
 body.adm .pick button{padding:9px 6px}
@@ -354,7 +360,7 @@ body.adm th,body.adm td{padding:7px 12px}
 <script>
 {
 const PREFIX='aidiot-bnk26-7f3k9q2x/';
-const VER='18';
+const VER='22';
 function verCheck(){fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(x=>{const m=x.match(/const VER='(\d+)'/);if(m&&m[1]!==VER&&!(typeof busy==='function'&&busy()))location.replace(location.pathname+'?v='+m[1]+location.hash);}).catch(()=>{});}
 verCheck();setInterval(verCheck,60000);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
@@ -369,7 +375,7 @@ window.addEventListener('hashchange',()=>location.reload());
 let state={phase:'lobby',round:'r0',session:'s0',ts:0,startAt:0};
 const EV=[['open','オープニング'],['cola1','1. コーラ 代表戦'],['cola2','2. コーラ 王決定戦'],['waru1','3. 万歩 個人戦'],['waru2','4. 万歩 ペア戦'],['quiz','5. この後クイズ'],['total','総合得点・発表']];
 const ev=()=>state.ev||'open';
-const grp=e=>e.startsWith('cola')?'cola':e.startsWith('waru')?'waru':e;
+const grp=e=>e==='now'?'total':e.startsWith('cola')?'cola':e.startsWith('waru')?'waru':e;
 const COL={cola:'#4a2015',waru:'#e03a1e',quiz:'#1d5bd1',total:'#16120e'};
 let localStart=0;
 const teams=new Map();
@@ -505,22 +511,22 @@ function h(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=
 let sKey='';
 function once(key,fn){if(key===sKey)return;const first=sKey.split('|')[0]!==key.split('|')[0];sKey=key;$('fx').textContent='';fn(first);}
 // items: {rank,label,frac(0-1|null),val,pt,last}
-function rankView(title,items,first){
+function rankView(title,items,first,plain){
   show($('v-screen'),'s-reveal');$('sRevTitle').textContent=title;
   const box=$('sRank');box.textContent='';
   box.style.setProperty('--fs','min('+(34/Math.max(items.length,4)).toFixed(1)+'vh,3.2vw)');
   items.forEach(t=>{
-    const row=h('div','row'+(t.rank===1?' top':t.last?' last':''));if(!first)row.style.animationName='none';
+    const row=h('div','row'+(plain?'':t.rank===1?' top':t.last?' last':''));if(!first)row.style.animationName='none';
     const nm=h('div','nm',t.label);
-    if(t.rank===1||t.last)nm.appendChild(h('span','badge',t.rank===1?'優勝':'ドンマイ…'));
+    if(!plain&&(t.rank===1||t.last))nm.appendChild(h('span','badge',t.rank===1?'優勝':'ドンマイ…'));
     if(t.pt!=null)nm.appendChild(h('span','pt','+'+t.pt+'点'));
     const tr=h('div',t.frac==null?'':'tr');if(t.frac!=null){const i=h('i');i.style.width=(t.frac*100)+'%';tr.appendChild(i);}
     const st=h('div','st',t.val);if(t.unit)st.appendChild(h('small','',t.unit));
     row.append(h('div','no',t.rank),nm,tr,st);
-    if(t.last)for(let k=0;k<14;k++){const d=h('i','drop');d.style.left=(3+Math.random()*94)+'%';d.style.animationDuration=(.7+Math.random()*.7)+'s';d.style.animationDelay=(1+Math.random())+'s';row.appendChild(d);}
+    if(t.last&&!plain)for(let k=0;k<14;k++){const d=h('i','drop');d.style.left=(3+Math.random()*94)+'%';d.style.animationDuration=(.7+Math.random()*.7)+'s';d.style.animationDelay=(1+Math.random())+'s';row.appendChild(d);}
     box.appendChild(row);
   });
-  if(first&&items.length)party();
+  if(first&&items.length&&!plain)party();
 }
 function markLast(a){const w=Math.max(0,...a.map(t=>t.rank));a.forEach(t=>{t.last=a.length>1&&t.rank===w&&t.rank>1});return a;}
 function info(title,sub,rules){show($('v-screen'),'s-info');$('iTitle').textContent=title;$('iSub').textContent=sub||'';const u=$('iRules');u.textContent='';rules.forEach((r,i)=>{const li=h('li');li.append(h('b','',i+1),h('span','',r));u.appendChild(li)});}
@@ -558,6 +564,14 @@ function screenTick(){
     });return;
   }
   if(e==='quiz'){const st=state.qs||'title';once('quiz'+st+'|',()=>{if(st==='title')titleCard(e);else info('この後〇〇さんは何と言った？','',['映像を見て、この後何と言ったかを予想','答えは4択。班で相談して決める','正解した班に3点。全3問'])});return;}
+  if(e==='now'){
+    const {p}=pts();
+    once('now|'+JSON.stringify(p),first=>{
+      const max=Math.max(1,...Object.values(p));
+      const a=TEAMS.map(t=>({label:tn(t),val:p[t],unit:'点',frac:Math.max(0,p[t])/max,v:p[t]}));a.forEach(t=>{t.rank=a.filter(x=>x.v>t.v).length+1});a.sort((x,y)=>x.rank-y.rank);
+      rankView('現在の得点',a,first,true);
+    });return;
+  }
   if(e==='total'){
     const {p}=pts();
     once('total'+(state.tshow?1:0)+'|'+JSON.stringify(p),first=>{
@@ -624,9 +638,9 @@ function flow(){ // いまの画面と、次に進む操作
   return state.tshow?{now:'総合結果',next:null}:{now:'発表前',next:{label:'総合結果を発表する',run:()=>pubState({tshow:true})}};
 }
 let pKey='',dKey='',lKey='',sumUI=null;const openT=new Set();
-const GN={open:'オープニング',cola1:'① コーラ 代表戦',cola2:'① コーラ 王決定戦',waru1:'② 万歩 個人戦',waru2:'② 万歩 ペア戦',quiz:'③ 何と言った？',total:'総合得点'};
-const NODES=[['open','title','タイトル'],['cola1','title','タイトル'],['cola1','rules','ルール'],['cola1','go','対決中'],['cola1','result','結果発表'],['cola2','title','タイトル'],['cola2','rules','ルール'],['cola2','go','出場者と予想'],['cola2','result','結果発表'],['waru1','title','タイトル'],['waru1','join','参加受付'],['waru2','title','タイトル'],['waru2','join','参加受付'],['quiz','title','タイトル'],['quiz','rules','ルール'],['total','hide','発表前'],['total','show','総合結果']];
-function curStep(){const e=ev();if(e==='open')return'title';if(e==='total')return state.tshow?'show':'hide';return state[SK[e]]||'title';}
+const GN={open:'オープニング',cola1:'① コーラ 代表戦',cola2:'① コーラ 王決定戦',waru1:'② 万歩 個人戦',waru2:'② 万歩 ペア戦',quiz:'③ 何と言った？',total:'総合得点',now:'途中経過'};
+const NODES=[['open','title','タイトル'],['cola1','title','タイトル'],['cola1','rules','ルール'],['cola1','go','対決中'],['cola1','result','結果発表'],['cola2','title','タイトル'],['cola2','rules','ルール'],['cola2','go','出場者と予想'],['cola2','result','結果発表'],['waru1','title','タイトル'],['waru1','join','参加受付'],['waru2','title','タイトル'],['waru2','join','参加受付'],['quiz','title','タイトル'],['quiz','rules','ルール'],['now','','現在の得点を映す'],['total','hide','発表前'],['total','show','総合結果']];
+function curStep(){const e=ev();if(e==='open')return'title';if(e==='now')return'';if(e==='total')return state.tshow?'show':'hide';return state[SK[e]]||'title';}
 function busy(){const c=clock().p;return ev().startsWith('waru')&&(c==='count'||c==='run');}
 function jump(e,st){
   if(busy())return;
@@ -644,8 +658,8 @@ function adminTick(){
     const bd=h('tbody');
     [['c1','cola1','1. コーラ 代表戦'],['c2','cola2','2. コーラ 王決定戦'],['w1','waru1','3. 万歩 個人戦'],['w2','waru2','4. 万歩 ペア戦'],['q','quiz','5. この後クイズ']].forEach(([k,evk,name])=>{
       const tr=h('tr');sumUI.row[evk]=tr;sumUI.inp[k]={};tr.appendChild(h('td','',name));
-      TEAMS.forEach(t=>{const td=h('td','n'),inp=h('input','cin');inp.type='number';inp.placeholder='–';inp.inputMode='numeric';
-        inp.onchange=()=>{const o=JSON.parse(JSON.stringify((state.sc||{}).ov||{}));o[k]=o[k]||{};const v=inp.value.trim();if(v==='')delete o[k][t];else o[k][t]=+v;setSc('ov',o);};
+      TEAMS.forEach(t=>{const td=h('td','n'),inp=h('input','cin');inp.type='text';inp.placeholder='–';inp.inputMode='numeric';inp.autocomplete='off';inp.onfocus=()=>inp.select();inp.onkeydown=ev2=>{if(ev2.key==='Enter')inp.blur();};
+        inp.onchange=()=>{const o=JSON.parse(JSON.stringify((state.sc||{}).ov||{}));o[k]=o[k]||{};const v=inp.value.trim().replace(/[０-９]/g,ch=>String.fromCharCode(ch.charCodeAt(0)-65248));if(v==='')delete o[k][t];else if(isFinite(+v))o[k][t]=+v;else{inp.value='';return;}setSc('ov',o);};
         sumUI.inp[k][t]=inp;td.appendChild(inp);tr.appendChild(td)});
       bd.appendChild(tr);});
     const ar=h('tr');ar.appendChild(h('td','','手動の調整'));
@@ -660,14 +674,15 @@ function adminTick(){
   }
   {const f=flow(),nb=$('aNext'),bk=$('aBack');$('aNow').textContent=GN[e].replace(/^[①②③] /,'')+' ／ '+f.now;const lb=f.next?'次へ ▶　'+f.next.label:'最後の画面です';if(nb.textContent!==lb)nb.textContent=lb;nb.disabled=!f.next||!!f.next.off;if(!nb.onclick){nb.onclick=()=>{const g=flow();if(g.next&&!g.next.off)g.next.run();};bk.onclick=back;}
     bk.disabled=busy()||(e==='open'&&curStep()==='title');
-    const st=curStep(),wp=e.startsWith('waru')?(c.p==='lobby'?'':(c.p==='reveal'?'rev':'run')):'',k=e+'|'+st+'|'+wp;
+    const st=curStep(),wp=e.startsWith('waru')?(c.p==='lobby'?'':(c.p==='reveal'?'rev':'run')):'',k=e+'|'+st+'|'+wp+'|'+c.p+'|'+(list().length>0);
     if(lKey!==k){lKey=k;const box=$('aList');box.textContent='';let g='',row=null;
       NODES.forEach(([ne,ns,nl])=>{
         if(ne!==g){g=ne;const r=h('div','grow');r.appendChild(h('div','gn',GN[ne]));row=h('div','ch');r.appendChild(row);box.appendChild(r);}
         const on=ne===e&&ns===st&&!wp;const b=h('button',on?'sel':'',nl);b.onclick=()=>jump(ne,ns);row.appendChild(b);
-        if(ne.startsWith('waru')&&ns==='join'){row.appendChild(h('div','ro'+(ne===e&&wp==='run'?' sel':''),'計測'));row.appendChild(h('div','ro'+(ne===e&&wp==='rev'?' sel':''),'結果発表'));}
+        if(ne.startsWith('waru')&&ns==='join'){const b1=h('button',ne===e&&wp==='run'?'sel':'','スタート'),b2=h('button',ne===e&&wp==='rev'?'sel':'','結果発表');b1.disabled=!(ne===e&&c.p==='lobby'&&list().length>0);b2.disabled=!(ne===e&&c.p==='done');b1.onclick=()=>act('start');b2.onclick=()=>act('reveal');row.append(b1,b2);}
       });}
-    $('aPanelLab').textContent={open:'入力',cola1:'コーラ 代表戦',cola2:'コーラ 王決定戦',waru1:'万歩 個人戦',waru2:'万歩 ペア戦',quiz:'クイズ',total:'総合得点'}[e];
+    document.querySelector('#v-admin .main').style.visibility=e==='open'?'hidden':'visible';
+    $('aPanelLab').textContent={open:'',cola1:'コーラ 代表戦',cola2:'コーラ 王決定戦',waru1:'万歩 個人戦',waru2:'万歩 ペア戦',quiz:'クイズ',total:'総合得点'}[e];
   }
   const panel=$('aPanel');
   if(pKey!==e){ // 骨組み（タブを変えたときだけ作る）
