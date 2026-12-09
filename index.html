@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>忘年会ゲーム</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+JP:wght@500;700;900&family=Yuji+Syuku&family=Zen+Kurenaido&display=swap" rel="stylesheet">
 <style>
 :root{--red:#e03a1e;--deep:#b62a12;--ink:#1b1210;--paper:#fff6e5;--yellow:#ffd23f}
 body[data-ev=cola]{--red:#4a2015;--deep:#2c110a;--yellow:#ff6a4d}
@@ -123,23 +123,6 @@ td.n,th.n{text-align:right;white-space:nowrap}
 tr.team{cursor:pointer;font-weight:900;font-size:22px}tr.team td:first-child::before{content:'▸ ';opacity:.5}tr.team.open td:first-child::before{content:'▾ '}tr.mem td{background:rgba(27,18,16,.06);font-size:17px;padding:9px 16px 9px 38px}
 @media(max-width:800px){.sgrid{grid-template-columns:1fr;text-align:center}.rules{font-size:18px}.stitle{font-size:44px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-body.scr{background:repeating-conic-gradient(from 0deg at 50% 50%,var(--red) 0 9deg,var(--deep) 9deg 18deg)}
-body.scr .stitle,body.scr #sRevTitle,body.scr #bText,body.scr .king,body.scr #sCount,body.scr #sLeft,body.scr #cTitle,body.scr #s-run>.d,body.scr #s-wait>.d,body.scr #s-king>.d{color:#fff!important;-webkit-text-stroke:.14em #111;paint-order:stroke fill;text-shadow:.08em .08em 0 var(--yellow)!important;letter-spacing:.02em}
-body.scr .stitle{transform:rotate(-2deg);transform-origin:left bottom}
-body.scr .isub,body.scr #bSub,body.scr #sSent,body.scr #kHit,body.scr #s-wait>div:last-child{color:#fff;-webkit-text-stroke:.22em #111;paint-order:stroke fill}
-body.scr .rules li{background:#fff;color:#111;border:.16em solid #111;border-radius:.45em;box-shadow:.22em .22em 0 #111}
-body.scr .rules b{background:#e60012;color:#fff}
-body.scr .mode{background:#ffe600;color:#111;border:.14em solid #111;-webkit-text-stroke:0;text-shadow:none}
-body.scr .qrbox,body.scr .pc{border:6px solid #111;box-shadow:10px 10px 0 #111;border-radius:16px}
-body.scr .chip{background:#ffe600;border:3px solid #111}
-body.scr .row{border:.1em solid #111;box-shadow:.16em .16em 0 #111;border-radius:.3em}
-body.scr .row.top{background:#ffe600}
-body.scr .bar{border:5px solid #111;background:#fff}body.scr .bar i{background:#e60012}
-body.scr::before,body.scr::after{content:"";position:fixed;left:0;right:0;height:6.5vh;z-index:6;background:repeating-linear-gradient(-45deg,#ffe600 0 3vh,#111 3vh 6vh)}
-body.scr::before{top:0;border-bottom:.9vh solid #111}body.scr::after{bottom:0;border-top:.9vh solid #111}
-body.scr #v-screen .view{padding:10vh 6vw}
-body.scr .qrbox{max-width:50vh}
-body.scr .d,body.scr .row .no,body.scr .row .st,body.scr .rules b{font-family:"Noto Sans JP",sans-serif;font-weight:900}
 .stbl{border-collapse:separate;border-spacing:0 1.3vh;width:min(88vw,1500px);table-layout:auto;background:none;border-radius:0;overflow:visible;font-size:min(2vw,4.2vh)}
 .stbl th{background:#111;color:#ffe600;font-weight:900;font-size:.72em;padding:.35em .8em;border:0;text-align:left}
 .stbl td{background:#fff;color:#111;font-weight:900;padding:.42em .8em;border:.14em solid #111;border-left-width:0;border-right-width:0;white-space:nowrap}
@@ -208,7 +191,14 @@ body.adm .adj button{padding:2px 12px;background:#fff;color:#1f2328}
 body.adm .abtn{margin:10px 0 16px}
 body.adm{overflow:hidden}
 body.adm .top{display:none!important}
-body.adm #aResetAll{margin-top:8px;padding:5px 16px;font-size:14px}
+body.adm #v-admin{justify-content:center;align-items:center}
+body.adm .cols{flex:0 1 auto;width:100%;max-width:1280px;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+body.adm .cols.solo{grid-template-columns:minmax(0,720px);justify-content:center}
+body.adm .cols.solo .main{display:none}
+body.adm .panel{min-height:300px}
+body.adm .sumbtn{display:flex;gap:8px;margin-top:8px}
+body.adm .sumbtn button{padding:6px 16px;font-size:14px}
+body.adm #aNowBtn{flex:1}
 body.adm .labrow{display:flex;align-items:center;gap:10px}
 body.adm #aShow{padding:3px 18px;font-size:14px}
 body.adm #v-admin{max-width:none;height:100vh;height:100dvh;padding:10px 16px 12px;display:flex;flex-direction:column;gap:6px}
@@ -229,11 +219,12 @@ body.adm #aList button.sel:disabled{opacity:1}
 body.adm #aList .ro{flex:1;margin:0;padding:3px 2px;font-size:13px;text-align:center;white-space:nowrap}
 body.adm #aList{margin-bottom:6px}
 body.adm table.sum td,body.adm table.sum th{padding:2px 10px}
-body.adm table.sum th:first-child,body.adm table.sum td:first-child{width:30%}
+body.adm table.sum th:first-child,body.adm table.sum td:first-child{width:26%}
 body.adm .cin{padding:0 4px;font-size:19px;width:100%;max-width:96px;height:36px;text-align:center}
 body.adm table.sum tr.tot td{font-size:17px}
-body.adm .adj button{padding:1px 7px;font-size:16px}
-body.adm .adj span{min-width:1.5em;text-align:center;font-weight:700}
+body.adm .adj{gap:2px}
+body.adm .adj button{padding:1px 6px;font-size:15px}
+body.adm .adj span{min-width:1.3em;font-size:15px;text-align:center;font-weight:700}
 body.adm table.sum td.n,body.adm table.sum th.n{text-align:center;padding-left:4px;padding-right:4px}
 body.adm .h{margin:10px 0 6px}
 body.adm .box{padding:8px 12px}body.adm .prow{margin:3px 0}
@@ -246,6 +237,40 @@ body.adm .abtn{margin:8px 0}body.adm .abtn button{padding:8px;width:auto}
 body.adm th,body.adm td{padding:7px 12px}
 @media(max-width:860px){body.adm{overflow:auto}body.adm #v-admin{height:auto}body.adm .cols,body.adm .top{grid-template-columns:1fr}}
 @media(max-height:660px){body.adm{overflow:auto}body.adm #v-admin{height:auto}}
+
+/* ---- 投影：教室の黒板 ---- */
+body.scr{--chalk:#ffe27a;background:radial-gradient(ellipse at 28% 18%,rgba(255,255,255,.09),transparent 58%),radial-gradient(ellipse at 82% 88%,rgba(255,255,255,.06),transparent 55%),#1f4a3a;color:#f6f6ec;font-family:"Zen Kurenaido","Yuji Syuku","Noto Sans JP",sans-serif}
+body.scr[data-ev=cola]{--chalk:#ffa3b5}body.scr[data-ev=quiz]{--chalk:#a6dcff}body.scr[data-ev=total]{--chalk:#ffffff}
+body.scr::before{content:"";position:fixed;inset:0;border:2.8vh solid #8b5a2b;box-shadow:inset 0 0 0 .5vh #5f3b19,inset 0 0 6vh rgba(0,0,0,.35);pointer-events:none;z-index:6}
+body.scr::after{content:"";position:fixed;left:0;right:0;bottom:0;height:4.2vh;background:linear-gradient(#a06a35,#7a4d22);border-top:.6vh solid #5f3b19;z-index:7}
+body.scr #v-screen::after{content:"十二月十八日（金）　日直　幹事";position:fixed;right:3.6vh;top:6.5vh;writing-mode:vertical-rl;font-family:"Yuji Syuku",serif;font-size:2.9vh;letter-spacing:.12em;color:rgba(255,255,255,.72);border-left:.25vh solid rgba(255,255,255,.45);padding-left:1vh;z-index:5}
+body.scr #v-screen .view{padding:9vh 7vw 11vh}
+body.scr .d,body.scr .row .no,body.scr .row .st,body.scr .tname,body.scr .tlab,body.scr .tsub{font-family:"Yuji Syuku","Noto Serif JP",serif;font-weight:400}
+body.scr .stitle,body.scr #sRevTitle,body.scr #bText,body.scr .king,body.scr #sCount,body.scr #sLeft,body.scr #cTitle,body.scr #s-run>.d,body.scr #s-wait>.d,body.scr #s-king>.d{color:var(--chalk)!important;text-shadow:0 0 .03em rgba(255,255,255,.55)!important;-webkit-text-stroke:0}
+body.scr .isub,body.scr #bSub,body.scr #sSent,body.scr #kHit,body.scr #s-wait>div:last-child{color:#f6f6ec}
+body.scr .rank{max-width:80vw}
+body.scr .cards{max-width:80vw}
+body.scr .rules{gap:1.1vh}
+body.scr .rules li{background:none;color:#f6f6ec;border:0;border-bottom:.12em dashed rgba(255,255,255,.38);border-radius:0;box-shadow:none;padding:.35em .2em;font-weight:400}
+body.scr .rules b{background:none;border:.09em solid var(--chalk);color:var(--chalk);font-family:"Yuji Syuku",serif;font-weight:400}
+body.scr .mode{background:none;border:.1em solid var(--chalk);color:var(--chalk);border-radius:.3em;text-shadow:none}
+body.scr .tcard{background:none;border:0;box-shadow:none;color:#fdfdf5;gap:3vh}
+body.scr .tlab{background:none;border:.5vh solid var(--chalk);color:var(--chalk);border-radius:.25em;transform:none;font-size:5.5vh;padding:.1em 1.2em}
+body.scr .tname{color:#fdfdf5;text-shadow:0 0 .03em rgba(255,255,255,.6)}
+body.scr .tsub{color:var(--chalk)}
+body.scr .qrbox,body.scr .pc{border:0;border-radius:4px;box-shadow:7px 9px 0 rgba(0,0,0,.35);max-width:48vh;background:#fbf7ea;font-family:"Yuji Syuku",serif}
+body.scr .pc{max-width:22vw}
+body.scr .chip{background:none;border:2px solid var(--chalk);color:var(--chalk);font-weight:400}
+body.scr .tchip{background:#d7261e}
+body.scr .row{background:#fbf7ea;color:#1b1210;border:0;border-radius:4px;box-shadow:6px 7px 0 rgba(0,0,0,.35);font-family:"Yuji Syuku",serif;font-weight:400}
+body.scr .row.top{background:#fff3a8}
+body.scr .row .tr i{background:#d7261e}
+body.scr .row.last .tr i{background:#5d7186}
+body.scr .pt{background:#d7261e;color:#fff}
+body.scr .badge{background:none;color:#d7261e;border:.12em solid #d7261e;border-radius:.2em;transform:rotate(-6deg)}
+body.scr .row.last .badge{background:none;color:#2b3947;border-color:#2b3947}
+body.scr .bar{border:.5vh solid #f6f6ec;background:none}
+body.scr .bar i{background:var(--chalk)}
 </style>
 </head>
 <body>
@@ -348,7 +373,7 @@ body.adm th,body.adm td{padding:7px 12px}
       <div id="aList"></div>
       <div class="lab">集計</div>
       <div class="score" id="aScore"></div>
-      <button id="aResetAll" class="line">得点をリセット</button>
+      <div class="sumbtn"><button id="aNowBtn">現在の得点を映す</button><button id="aResetAll" class="line">得点をリセット</button></div>
     </div>
     <div class="main">
       <div class="lab" id="aPanelLab">入力</div>
@@ -362,7 +387,7 @@ body.adm th,body.adm td{padding:7px 12px}
 <script>
 {
 const PREFIX='aidiot-bnk26-7f3k9q2x/';
-const VER='23';
+const VER='26';
 function verCheck(){fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(x=>{const m=x.match(/const VER='(\d+)'/);if(m&&m[1]!==VER&&!(typeof busy==='function'&&busy()))location.replace(location.pathname+'?v='+m[1]+location.hash);}).catch(()=>{});}
 verCheck();setInterval(verCheck,60000);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
@@ -516,7 +541,7 @@ function once(key,fn){if(key===sKey)return;const first=sKey.split('|')[0]!==key.
 function rankView(title,items,first,plain){
   show($('v-screen'),'s-reveal');$('sRevTitle').textContent=title;
   const box=$('sRank');box.textContent='';
-  box.style.setProperty('--fs','min('+(34/Math.max(items.length,4)).toFixed(1)+'vh,3.2vw)');
+  box.style.setProperty('--fs','min('+(26/Math.max(items.length,4)).toFixed(1)+'vh,3.2vw)');
   items.forEach(t=>{
     const row=h('div','row'+(plain?'':t.rank===1?' top':t.last?' last':''));if(!first)row.style.animationName='none';
     const nm=h('div','nm',t.label);
@@ -532,7 +557,7 @@ function rankView(title,items,first,plain){
 }
 function markLast(a){const w=Math.max(0,...a.map(t=>t.rank));a.forEach(t=>{t.last=a.length>1&&t.rank===w&&t.rank>1});return a;}
 function info(title,sub,rules){show($('v-screen'),'s-info');$('iTitle').textContent=title;$('iSub').textContent=sub||'';const u=$('iRules');u.textContent='';rules.forEach((r,i)=>{const li=h('li');li.append(h('b','',i+1),h('span','',r));u.appendChild(li)});}
-const TT={open:['アイディオット大忘年会','チーム対抗3番勝負！',''],cola1:['第1戦','コーラ早飲み対決','チーム代表戦'],cola2:['第1戦','早飲み王決定戦','誰が1位か、予想を当てろ'],waru1:['第2戦','悪あがきゲーム','個人戦'],waru2:['第2戦','悪あがきゲーム','ペア戦'],quiz:['第3戦','この後〇〇さんは何と言った？','全3問']};
+const TT={open:['アイディオット大忘年会','チーム対抗3番勝負！',''],cola1:['一限目','コーラ早飲み対決','チーム代表戦'],cola2:['一限目','早飲み王決定戦','誰が1位か、予想を当てろ'],waru1:['二限目','悪あがきゲーム','個人戦'],waru2:['二限目','悪あがきゲーム','ペア戦'],quiz:['三限目','この後〇〇さんは何と言った？','全3問']};
 const SK={open:'os',cola1:'c1s',cola2:'c2s',quiz:'qs',waru1:'ws',waru2:'ws'};
 function titleCard(e){const t=TT[e];show($('v-screen'),'s-title');$('tLab').textContent=t[0];$('tName').textContent=t[1];$('tName').style.fontSize='min('+(70/t[1].length).toFixed(1)+'vw,17vh)';$('tSub').textContent=t[2];}
 function big(t,sub){show($('v-screen'),'s-big');$('bText').textContent=t;$('bSub').textContent=sub||'';}
@@ -641,7 +666,7 @@ function flow(){ // いまの画面と、次に進む操作
 }
 let pKey='',dKey='',lKey='',sumUI=null;const openT=new Set();
 const GN={open:'オープニング',cola1:'① コーラ 代表戦',cola2:'① コーラ 王決定戦',waru1:'② 万歩 個人戦',waru2:'② 万歩 ペア戦',quiz:'③ 何と言った？',total:'総合得点',now:'途中経過'};
-const NODES=[['open','title','タイトル'],['cola1','title','タイトル'],['cola1','rules','ルール'],['cola1','go','対決中'],['cola1','result','結果発表'],['cola2','title','タイトル'],['cola2','rules','ルール'],['cola2','go','出場者と予想'],['cola2','result','結果発表'],['waru1','title','タイトル'],['waru1','join','参加受付'],['waru2','title','タイトル'],['waru2','join','参加受付'],['quiz','title','タイトル'],['quiz','rules','ルール'],['now','','現在の得点を映す'],['total','hide','発表前'],['total','show','総合結果']];
+const NODES=[['open','title','タイトル'],['cola1','title','タイトル'],['cola1','rules','ルール'],['cola1','go','対決中'],['cola1','result','結果発表'],['cola2','title','タイトル'],['cola2','rules','ルール'],['cola2','go','出場者と予想'],['cola2','result','結果発表'],['waru1','title','タイトル'],['waru1','join','参加受付'],['waru2','title','タイトル'],['waru2','join','参加受付'],['quiz','title','タイトル'],['quiz','rules','ルール'],['total','hide','発表前'],['total','show','総合結果']];
 function curStep(){const e=ev();if(e==='open')return'title';if(e==='now')return'';if(e==='total')return state.tshow?'show':'hide';return state[SK[e]]||'title';}
 function busy(){const c=clock().p;return ev().startsWith('waru')&&(c==='count'||c==='run');}
 function jump(e,st){
@@ -654,7 +679,7 @@ function jump(e,st){
 function back(){const e=ev(),st=curStep(),i=NODES.findIndex(n=>n[0]===e&&n[1]===st);if(i>0)jump(NODES[i-1][0],NODES[i-1][1]);}
 function adminTick(){
   const e=ev(),c=clock(),{p,d}=pts();
-  {const ra=$('aResetAll');if(!ra.onclick)arm(ra,'得点をリセット',()=>pubState({sc:{},tshow:false}));}
+  {const ra=$('aResetAll');if(!ra.onclick)arm(ra,'得点をリセット',()=>pubState({sc:{},tshow:false}));const nb2=$('aNowBtn');if(!nb2.onclick)nb2.onclick=()=>jump('now','');const cn=e==='now'?'sel':'';if(nb2.className!==cn)nb2.className=cn;}
   if(!sumUI){
     sumUI={inp:{},adj:{},tot:{},row:{}};
     const tb=h('table','sum'),hd=h('tr');hd.appendChild(h('th','','ゲーム'));TEAMS.forEach(t=>hd.appendChild(h('th','n',tn(t))));tb.appendChild(h('thead')).appendChild(hd);
@@ -684,7 +709,7 @@ function adminTick(){
         const on=ne===e&&ns===st&&!wp;const b=h('button',on?'sel':'',nl);b.onclick=()=>jump(ne,ns);row.appendChild(b);
         if(ne.startsWith('waru')&&ns==='join'){const b1=h('button',ne===e&&wp==='run'?'sel':'','スタート'),b2=h('button',ne===e&&wp==='rev'?'sel':'','結果発表');b1.disabled=!(ne===e&&c.p==='lobby'&&list().length>0);b2.disabled=!(ne===e&&c.p==='done');b1.onclick=()=>act('start');b2.onclick=()=>act('reveal');row.append(b1,b2);}
       });}
-    document.querySelector('#v-admin .main').style.visibility=['open','now','total'].includes(e)?'hidden':'visible';
+    document.querySelector('#v-admin .cols').classList.toggle('solo',['open','now','total'].includes(e));
     $('aPanelLab').textContent={open:'',cola1:'コーラ 代表戦',cola2:'コーラ 王決定戦',waru1:'万歩 個人戦',waru2:'万歩 ペア戦',quiz:'クイズ',total:'総合得点'}[e];
   }
   const panel=$('aPanel');
