@@ -482,6 +482,16 @@ body.scr #s-reveal #sRevTitle{font-size:9vh!important;animation:stampin .9s cubi
 .boomfx .bdon{position:relative;font-family:"Yuji Boku",serif;font-weight:400;font-size:34vh;color:#fff;-webkit-text-stroke:.03em #fff;filter:drop-shadow(.04em .05em 0 #000) drop-shadow(0 0 .2em var(--acc));animation:bdon 1.4s cubic-bezier(.2,1.6,.4,1) both;transform:rotate(-8deg)}
 @keyframes bdon{0%{transform:rotate(-8deg) scale(.2);opacity:0}25%{transform:rotate(-8deg) scale(1.15);opacity:1}70%{transform:rotate(-8deg) scale(1);opacity:1}100%{transform:rotate(-8deg) scale(1.3);opacity:0}}
 .boomfx.out{opacity:0;transition:opacity .5s}
+
+/* 得点の数字を見やすく */
+body.scr .row .st{font-family:"Dela Gothic One",sans-serif!important;font-weight:400;font-size:1.55em;line-height:1;letter-spacing:.02em}
+body.scr .row .st small{font-family:var(--go);font-weight:900;font-size:.5em;margin-left:.15em}
+body.scr .row .no{font-family:"Dela Gothic One",sans-serif!important;font-size:1.3em}
+body.scr .row .st.pop{animation:stpop .45s cubic-bezier(.2,1.8,.4,1)}
+@keyframes stpop{0%{transform:scale(1.6)}100%{transform:scale(1)}}
+body.scr #sRevTitle.pop{animation:stampin .9s cubic-bezier(.2,1.6,.4,1) both}
+
+body.scr .row .nm{font-size:1.2em}
 </style>
 </head>
 <body>
@@ -2909,7 +2919,7 @@ var qrcode = function() {
 <script>
 {
 const PREFIX='aidiot-bnk26-7f3k9q2x/';
-const VER='43';
+const VER='44';
 function verCheck(){fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(x=>{const m=x.match(/const VER='(\d+)'/);if(m&&m[1]!==VER&&!(typeof busy==='function'&&busy()))location.replace(location.pathname+'?v='+m[1]+location.hash);}).catch(()=>{});}
 verCheck();setInterval(verCheck,60000);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
@@ -3083,6 +3093,10 @@ function rankView(title,items,first,plain){
     const rows=[...box.children],n=rows.length,G=1.3,T0=1.2;let champAt=0;
     rows.forEach((r,i)=>{const d=T0+(n-1-i)*G;const top=r.classList.contains('top');r.style.animation=(top?'champ 1.1s cubic-bezier(.2,1.3,.4,1) ':'slamin .8s cubic-bezier(.2,1.3,.4,1) ')+d+'s both'+(top?',lvglow 1.6s ease-in-out '+(d+1.2)+'s infinite alternate':'');if(top)champAt=Math.max(champAt,d);r.querySelectorAll('.drop').forEach(x=>x.style.animationDelay=(d+.9+Math.random())+'s');});
     clearTimeout(window.__boomT);window.__boomT=setTimeout(()=>{boom();party();},(champAt+.35)*1000);
+  }
+  if(first&&items.length&&plain){
+    [...box.children].forEach((r,i)=>{const d=.4+i*.35;r.style.animation='slamin .7s cubic-bezier(.2,1.3,.4,1) '+d+'s both'+(r.classList.contains('r1')?',lvglow 1.4s ease-in-out '+(d+.8)+'s infinite alternate':'');const st=r.querySelector('.st');const v=parseFloat(st&&st.firstChild&&st.firstChild.nodeValue);if(st&&isFinite(v)){const tn0=st.firstChild;tn0.nodeValue='0';setTimeout(()=>{const t0=performance.now(),D=1100;const f=now=>{const k=Math.min(1,(now-t0)/D);tn0.nodeValue=String(Math.round(v*(1-Math.pow(1-k,3))));if(k<1)requestAnimationFrame(f);else{st.classList.remove('pop');void st.offsetWidth;st.classList.add('pop')}};requestAnimationFrame(f)},(d+.3)*1000)}});
+    if(first)setTimeout(()=>{const b=$('sRevTitle');b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')},50);
   }
 }
 function boom(){const v=$('s-reveal');let f=v.querySelector('.boomfx');if(f)f.remove();f=h('div','boomfx');f.append(h('i','bfl'),h('i','brays'),h('b','bdon','ドン！'));v.appendChild(f);$('v-screen').classList.remove('shake');void $('v-screen').offsetWidth;$('v-screen').classList.add('shake');setTimeout(()=>{f.classList.add('out')},1500);}
