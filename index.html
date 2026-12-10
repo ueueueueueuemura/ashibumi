@@ -246,7 +246,8 @@ body.adm .panel{flex:0 1 auto}
 }
 /* ---- 投影：特攻服の刺繍（黒×金×差し色） ---- */
 body.scr{--acc:#d4121e;--gold:#e2bf6a;--gold2:#a8802f;--acc2:var(--gold);--bgc:#0a0a0b;--yellow:var(--gold);--red:var(--acc);--paper:#fff;--ink:#111;--mi:"Zen Old Mincho","Shippori Mincho B1",serif;--go:"Zen Kaku Gothic New","Noto Sans JP",sans-serif;--num:"Anton","Zen Kaku Gothic New",sans-serif;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(ellipse 70% 60% at 50% 45%,color-mix(in srgb,var(--acc) 22%,transparent),transparent 70%),radial-gradient(ellipse at 50% 50%,#17161a,#060607 75%);color:#f3eee4;font-family:var(--go);overflow:hidden}
-body.scr[data-ev=open]{--acc:#7a2fb8}
+body.scr[data-ev=open]{--acc:#d0101a}
+body.scr[data-ev=waru]{--acc:#7a2fb8}
 body.scr[data-ev=cola]{--acc:#e0781e}
 body.scr[data-ev=quiz]{--acc:#2a86d1}
 body.scr[data-ev=total]{--acc:#b8902f}
@@ -387,6 +388,10 @@ body.scr #s-title.op .lb::after{content:"";position:absolute;top:-20%;bottom:-20
 body.scr #s-title.op .crest{position:relative}
 body.scr #s-title.op .crest::after{content:"";position:absolute;right:-.6vh;top:-.6vh;width:5vh;height:5vh;background:#fff;clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%);filter:drop-shadow(0 0 .6vh #fff);transform:scale(0);animation:kira 3.6s ease-in-out infinite;animation-delay:.3s}
 body.scr #bText,body.scr #s-run>.d:first-child{position:relative}
+
+body.scr[data-ev=open]{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .02' numOctaves='5' seed='11'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)' opacity='.25'/%3E%3C/svg%3E"),radial-gradient(ellipse at 50% 45%,#7a0d12,#3a0508 55%,#140203)!important}
+body.scr[data-ev=open]::before{color:#ff2a2a;opacity:.16}
+body.scr[data-ev=open] #s-title .tname::before{background:#d0101a;filter:drop-shadow(0 .6vh 0 #000)}
 </style>
 </head>
 <body>
@@ -2814,7 +2819,7 @@ var qrcode = function() {
 <script>
 {
 const PREFIX='aidiot-bnk26-7f3k9q2x/';
-const VER='32';
+const VER='33';
 function verCheck(){fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(x=>{const m=x.match(/const VER='(\d+)'/);if(m&&m[1]!==VER&&!(typeof busy==='function'&&busy()))location.replace(location.pathname+'?v='+m[1]+location.hash);}).catch(()=>{});}
 verCheck();setInterval(verCheck,60000);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
