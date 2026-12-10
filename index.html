@@ -653,6 +653,17 @@ body.scr[data-ev=total][data-view=s-reveal] .row.hid .no{background:#3a2a10!impo
 body.scr .row .nm{padding-block:.2em}
 
 body.scr[data-ev=total] #v-screen::after{display:none!important}
+
+body.scr[data-ev=total][data-view=s-reveal] #sRank .row.hid{background:rgba(14,8,9,.82)!important;border:.22vh dashed rgba(255,255,255,.22)!important;box-shadow:none!important;opacity:1}
+body.scr[data-ev=total][data-view=s-reveal] #sRank .row.r1.hid{border:.3vh dashed #e7b93c!important}
+body.scr[data-ev=total][data-view=s-reveal] #sRank .row.r2.hid{border:.25vh dashed #cfd5de!important}
+body.scr[data-ev=total][data-view=s-reveal] #sRank .row.r3.hid{border:.25vh dashed #c98450!important}
+body.scr[data-ev=total][data-view=s-reveal] #sRank .row.hid::before,body.scr[data-ev=total][data-view=s-reveal] #sRank .row.hid::after{display:none!important}
+body.scr[data-ev=total][data-view=s-reveal] #sRank .row.hid .nm{color:#8f887c!important;text-shadow:none!important}
+body.scr[data-ev=total][data-view=s-reveal] #sRank .row.r1.hid .no{background:radial-gradient(circle at 35% 30%,#fff6c8,#f2c94c 45%,#a87912)!important;color:#1a1205!important}
+body.scr[data-ev=total][data-view=s-reveal] #sRank .row.r2.hid .no{background:radial-gradient(circle at 35% 30%,#fff,#c9ced6 50%,#7d848e)!important;color:#111!important}
+body.scr[data-ev=total][data-view=s-reveal] #sRank .row.r3.hid .no{background:radial-gradient(circle at 35% 30%,#ffe0c2,#c98450 50%,#7a4420)!important;color:#170c04!important}
+body.scr[data-ev=total][data-view=s-reveal] #sRank .row.r4.hid .no,body.scr[data-ev=total][data-view=s-reveal] #sRank .row.r5.hid .no{background:#3a3436!important;color:#d8d2c6!important}
 </style>
 </head>
 <body>
@@ -3244,7 +3255,7 @@ function rankView(title,items,first,plain,step){
    const fitV=()=>{for(let i=0;i<24;i++){const top=Math.min(tt.offsetTop,box.offsetTop),bot=box.offsetTop+box.offsetHeight,H=window.innerHeight;if(bot-top<=H*.93&&top>=H*.02&&bot<=H*.985)break;k*=.95;box.style.setProperty('--fs','calc('+base+'*'+k.toFixed(3)+')');tt.style.setProperty('--tk',Math.max(.6,k).toFixed(3));}};
    setTimeout(fitV,0);setTimeout(fitV,450);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitV);}
   items.forEach(t=>{
-    if(t.hide){const row=h('div','row r5 hid');row.style.animationName='none';row.append(h('div','no','？'),h('div','nm','？？？'),h('div',''),h('div','st',''));box.appendChild(row);return;}
+    if(t.hide){const row=h('div','row r'+Math.min(t.rank,5)+' hid');row.style.animationName='none';row.append(h('div','no',t.rank+'位'),h('div','nm','？？？'),h('div',''),h('div','st',''));box.appendChild(row);return;}
     const row=h('div','row r'+Math.min(t.rank,5)+(plain?'':t.rank===1?' top':t.last?' last':''));if(!first||step)row.style.animationName='none';
     const nm=h('div','nm',t.label);
     if(t.spit){row.classList.add('spit');nm.appendChild(h('span','badge','吹き出し'));}else if(!plain&&(t.rank===1||t.last))nm.appendChild(h('span','badge',t.rank===1?(step?'祝 優勝':'優勝'):(step?'ナイスファイト！':'ドンマイ…')));
