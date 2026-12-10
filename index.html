@@ -593,6 +593,15 @@ body.scr[data-ev=total] #s-big #bText::before{content:"";position:absolute;left:
 body.scr[data-ev=total] #s-big #bSub{position:relative;z-index:1;font-size:5vh;animation:rise .8s ease-out .9s both}
 
 body.adm .qcfg input{width:100%!important;max-width:none!important;text-align:left!important;background:#fff!important;box-sizing:border-box}
+
+#bYell{display:none}
+body.scr[data-ev=total] #s-big #bYell{display:block;order:-1;position:relative;z-index:1;height:46vh;margin-bottom:-3vh;animation:stampin .8s cubic-bezier(.2,1.6,.4,1) both}
+#bYell svg{height:100%;width:auto;display:block;filter:drop-shadow(.6vh .8vh 0 #000)}
+#bYell .yb{transform-box:fill-box;transform-origin:50% 100%;animation:ybob .3s ease-in-out infinite alternate}
+#bYell .ym{transform-box:fill-box;transform-origin:50% 0;animation:yap .2s steps(1,end) infinite alternate}
+@keyframes yap{from{transform:scaleY(.22)}to{transform:scaleY(1)}}
+@keyframes ybob{from{transform:translateY(0) rotate(-1.5deg)}to{transform:translateY(-1.2%) rotate(1.5deg)}}
+body.scr[data-ev=total] #s-big #bText{font-size:min(13vw,24vh)!important}
 </style>
 </head>
 <body>
@@ -681,7 +690,7 @@ body.adm .qcfg input{width:100%!important;max-width:none!important;text-align:le
     <div style="font-size:5vh;font-weight:900" id="kHit"></div>
   </section>
   <section class="view" id="s-qv"><video id="qv" playsinline preload="auto"></video><div id="qvOv"></div><button id="qvSnd" type="button">🔊 クリックで音を出す</button></section>
-  <section class="view" id="s-big"><div class="d huge" id="bText" style="font-size:min(20vw,36vh);color:var(--yellow);text-shadow:0 .06em 0 var(--ink)"></div><div style="font-size:5vh;font-weight:900" id="bSub"></div></section>
+  <section class="view" id="s-big"><div class="d huge" id="bText" style="font-size:min(20vw,36vh);color:var(--yellow);text-shadow:0 .06em 0 var(--ink)"></div><div style="font-size:5vh;font-weight:900" id="bSub"></div><div id="bYell"><svg viewBox="0 0 400 400" aria-hidden="true"><g class="yb"><path d="M70 400c0-70 50-112 130-112s130 42 130 112z" fill="#15151a"/><path d="M168 288h64l-32 52z" fill="#f4f1ea"/><circle cx="200" cy="352" r="7" fill="#e7b93c"/><circle cx="200" cy="384" r="7" fill="#e7b93c"/><ellipse cx="200" cy="196" rx="104" ry="112" fill="#f6c9a0"/><ellipse cx="94" cy="204" rx="16" ry="24" fill="#f6c9a0"/><ellipse cx="306" cy="204" rx="16" ry="24" fill="#f6c9a0"/><path d="M92 150c-8-70 50-112 118-108 60-22 128 10 132 62 10 22 2 44-34 40-60-8-140-10-216 6z" fill="#1b1b22"/><path d="M100 140h204v22H100z" fill="#c8141c"/><path d="M128 178l52 16" stroke="#1b1b22" stroke-width="13" stroke-linecap="round"/><path d="M272 178l-52 16" stroke="#1b1b22" stroke-width="13" stroke-linecap="round"/><circle cx="158" cy="208" r="10" fill="#1b1b22"/><circle cx="242" cy="208" r="10" fill="#1b1b22"/><g class="ym"><ellipse cx="200" cy="262" rx="40" ry="34" fill="#3a0b0b"/><ellipse cx="200" cy="280" rx="24" ry="13" fill="#e4504e"/><path d="M168 240q32-12 64 0v8h-64z" fill="#fff"/></g></g></svg></div></section>
 </div>
 
 <!-- 管理画面 -->
@@ -3305,7 +3314,7 @@ function screenTick(){
   if(e==='total'){
     const {p}=pts();
     once('total'+(state.tshow?1:0)+'|'+JSON.stringify(p),first=>{
-      if(!state.tshow){big('結果発表！','テッペン獲ったのはどの班だ！？');return}
+      if(!state.tshow){big('結果発表！','');return}
       const max=Math.max(1,...Object.values(p));
       const a=TEAMS.map(t=>({label:tn(t),val:p[t],unit:'点',frac:p[t]/max,v:p[t]}));a.forEach(t=>{t.rank=a.filter(x=>x.v>t.v).length+1});a.sort((x,y)=>x.rank-y.rank);
       rankView('総合結果発表！',markLast(a),first);
