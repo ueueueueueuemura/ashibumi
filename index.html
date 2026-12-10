@@ -492,6 +492,8 @@ body.scr .row .st.pop{animation:stpop .45s cubic-bezier(.2,1.8,.4,1)}
 body.scr #sRevTitle.pop{animation:stampin .9s cubic-bezier(.2,1.6,.4,1) both}
 
 body.scr .row .nm{font-size:1.2em}
+
+@keyframes fadeup{from{transform:translateY(3vh);opacity:0}to{transform:none;opacity:1}}
 </style>
 </head>
 <body>
@@ -2919,7 +2921,7 @@ var qrcode = function() {
 <script>
 {
 const PREFIX='aidiot-bnk26-7f3k9q2x/';
-const VER='44';
+const VER='45';
 function verCheck(){fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(x=>{const m=x.match(/const VER='(\d+)'/);if(m&&m[1]!==VER&&!(typeof busy==='function'&&busy()))location.replace(location.pathname+'?v='+m[1]+location.hash);}).catch(()=>{});}
 verCheck();setInterval(verCheck,60000);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
@@ -3095,8 +3097,7 @@ function rankView(title,items,first,plain){
     clearTimeout(window.__boomT);window.__boomT=setTimeout(()=>{boom();party();},(champAt+.35)*1000);
   }
   if(first&&items.length&&plain){
-    [...box.children].forEach((r,i)=>{const d=.4+i*.35;r.style.animation='slamin .7s cubic-bezier(.2,1.3,.4,1) '+d+'s both'+(r.classList.contains('r1')?',lvglow 1.4s ease-in-out '+(d+.8)+'s infinite alternate':'');const st=r.querySelector('.st');const v=parseFloat(st&&st.firstChild&&st.firstChild.nodeValue);if(st&&isFinite(v)){const tn0=st.firstChild;tn0.nodeValue='0';setTimeout(()=>{const t0=performance.now(),D=1100;const f=now=>{const k=Math.min(1,(now-t0)/D);tn0.nodeValue=String(Math.round(v*(1-Math.pow(1-k,3))));if(k<1)requestAnimationFrame(f);else{st.classList.remove('pop');void st.offsetWidth;st.classList.add('pop')}};requestAnimationFrame(f)},(d+.3)*1000)}});
-    if(first)setTimeout(()=>{const b=$('sRevTitle');b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')},50);
+    const rows=[...box.children],n=rows.length;rows.forEach((r,i)=>{const d=.3+(n-1-i)*.6;r.style.animation='fadeup .7s ease-out '+d+'s both';});
   }
 }
 function boom(){const v=$('s-reveal');let f=v.querySelector('.boomfx');if(f)f.remove();f=h('div','boomfx');f.append(h('i','bfl'),h('i','brays'),h('b','bdon','ドン！'));v.appendChild(f);$('v-screen').classList.remove('shake');void $('v-screen').offsetWidth;$('v-screen').classList.add('shake');setTimeout(()=>{f.classList.add('out')},1500);}
