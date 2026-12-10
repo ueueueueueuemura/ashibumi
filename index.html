@@ -607,6 +607,9 @@ body.scr[data-ev=total] #s-big #bSpk{display:block;position:absolute;inset:0;z-i
 
 body.scr .row.hid{opacity:.5}
 body.scr .row.hid .nm{letter-spacing:.2em;color:#9a958c!important}
+
+body.adm #aList button.rev{grid-column:span 2;font-weight:700}
+body.adm #aList button.rev:not(:disabled){background:#1f6feb;border-color:#1f6feb;color:#fff}
 </style>
 </head>
 <body>
@@ -3432,12 +3435,13 @@ function adminTick(){
   }
   {const f=flow(),nb=$('aNext'),bk=$('aBack');$('aNow').textContent=GN[e].replace(/^[①②③] /,'')+' ／ '+f.now;const lb=f.next?'次へ ▶　'+f.next.label:'最後の画面です';if(nb.textContent!==lb)nb.textContent=lb;nb.disabled=!f.next||!!f.next.off;if(!nb.onclick){nb.onclick=()=>{const g=flow();if(g.next&&!g.next.off)g.next.run();};bk.onclick=back;}
     bk.disabled=busy()||(e==='open'&&curStep()==='title');
-    const st=curStep(),wp=e.startsWith('waru')?(c.p==='lobby'?'':(c.p==='reveal'?'rev':'run')):'',k=e+'|'+st+'|'+wp+'|'+c.p+'|'+(list().length>0);
+    const st=curStep(),wp=e.startsWith('waru')?(c.p==='lobby'?'':(c.p==='reveal'?'rev':'run')):'',k=e+'|'+st+'|'+wp+'|'+c.p+'|'+(list().length>0)+'|'+(state.trev||0);
     if(lKey!==k){lKey=k;const box=$('aList');box.textContent='';let g='',row=null;
       NODES.forEach(([ne,ns,nl])=>{
         if(ne!==g){g=ne;const r=h('div','grow');r.appendChild(h('div','gn',GN[ne]));row=h('div','ch');r.appendChild(row);box.appendChild(r);}
         const on=ne===e&&ns===st&&!wp;const b=h('button',on?'sel':'',nl);b.onclick=()=>jump(ne,ns);row.appendChild(b);
         if(ne.startsWith('waru')&&ns==='join'){const b1=h('button',ne===e&&wp==='run'?'sel':'','スタート'),b2=h('button',ne===e&&wp==='rev'?'sel':'','結果発表');b1.disabled=!(ne===e&&c.p==='lobby'&&list().length>0);b2.disabled=!(ne===e&&c.p==='done');b1.onclick=()=>act('start');b2.onclick=()=>act('reveal');row.append(b1,b2);}
+        if(ne==='total'&&ns==='show'){const S=Math.max(1,TEAMS.length-1),tr=Math.min(S,+state.trev||0),act2=e==='total'&&state.tshow&&tr<S;const b3=h('button','rev',!(e==='total'&&state.tshow)?'順位を発表 ▶':tr>=S?'全順位を発表済み':tr>=S-1?'2位と1位を発表 ▶':(TEAMS.length-tr)+'位を発表 ▶');b3.disabled=!act2;b3.onclick=()=>pubState({trev:tr+1});row.appendChild(b3);}
       });}
     document.querySelector('#v-admin .cols').classList.toggle('solo',['open','now','total'].includes(e));
     $('aPanelLab').textContent={open:'',cola1:'コーラ早飲み',cola2:'コーラ 王決定戦',waru1:'万歩計不離不離 個人戦',waru2:'万歩計不離不離',quiz:'あの人はこの後xxx！？',total:'総合得点'}[e];
@@ -3538,9 +3542,9 @@ if(mode==='phone'){
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me.joined){try{if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}}});
 }else if(mode==='screen'){
   $('v-phone').style.display='none';$('v-screen').style.display='block';document.body.classList.add('scr');$('qvSnd').onclick=ev2=>{ev2.stopPropagation();const v=$('qv');v.muted=false;$('qvSnd').classList.remove('on');};drawQr();{const KW=['喧嘩上等','夜露死苦','天下無敵','全国制覇','愛羅武勇','仏恥義理'];for(let k=0;k<10;k++){const x=h('i','hrt',KW[k%KW.length]);x.style.left=(3+Math.random()*90)+'vw';x.style.fontSize=(3.5+Math.random()*4)+'vh';x.style.animationDuration=(14+Math.random()*14)+'s';x.style.animationDelay=(-Math.random()*26)+'s';document.body.appendChild(x);}}
-  document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(ev()==='total'){const g=flow();if(g.next&&!g.next.off)g.next.run();return;}const p=clock().p;if(!ev().startsWith('waru'))return;if(p==='lobby'&&list().length)act('start');else if(p==='done')act('reveal');});
+  document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const p=clock().p;if(!ev().startsWith('waru'))return;if(p==='lobby'&&list().length)act('start');else if(p==='done')act('reveal');});
 }else{
-  $('v-phone').style.display='none';$('v-admin').classList.add('on');document.body.classList.add('adm');document.addEventListener('keydown',e=>{if(e.key!=='Enter'||ev()!=='total')return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA'||t==='BUTTON'||t==='SELECT')return;const g=flow();if(g.next&&!g.next.off)g.next.run();});
+  $('v-phone').style.display='none';$('v-admin').classList.add('on');document.body.classList.add('adm');
 }
 tick();setInterval(tick,100);
 connect();
