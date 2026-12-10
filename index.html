@@ -506,6 +506,20 @@ body.scr .row.r1{overflow:hidden;animation-name:none}
 body.scr .row.r1::after{content:"";position:absolute;top:-30%;bottom:-30%;left:-30%;width:16%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.95),transparent);transform:skewX(-20deg);animation:lvshine 2.2s ease-in-out infinite;pointer-events:none}
 body.scr .row.r1::before{content:"";position:absolute;right:16%;top:12%;width:1.1em;height:1.1em;background:#fff;clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%);filter:drop-shadow(0 0 .2em #fff);animation:kira 2.2s ease-in-out infinite;pointer-events:none}
 body.scr .row.r1{box-shadow:0 0 3vh rgba(255,226,140,.75),0 0 7vh rgba(255,200,60,.35)}
+
+/* ランキング：直感的に（メダル＋大きい班名） */
+body.scr .rank{gap:1.4vh}
+body.scr .row,body.scr .row.r2,body.scr .row.r3,body.scr .row.r4,body.scr .row.r5,body.scr .row.last{background:rgba(10,10,12,.72)!important;color:#fff!important;border:.2vh solid rgba(255,255,255,.18)!important;grid-template-columns:2.4em minmax(0,1fr) auto!important;column-gap:1em;padding:.3em 1.2em}
+body.scr .row .no{display:grid;place-items:center;width:2em;height:2em;border-radius:50%;font-size:.95em!important;line-height:1;color:#1a1205!important;background:#3a3a40;box-shadow:inset 0 0 0 .12em rgba(255,255,255,.35)}
+body.scr .row.r4 .no,body.scr .row.r5 .no{color:#fff!important;background:#2a2a2f}
+body.scr .row.r1 .no{background:radial-gradient(circle at 35% 30%,#fff6c8,#f2c94c 45%,#a87912)}
+body.scr .row.r2 .no{background:radial-gradient(circle at 35% 30%,#fff,#c9ced6 50%,#7d848e)}
+body.scr .row.r3 .no{background:radial-gradient(circle at 35% 30%,#ffe0c2,#c98450 50%,#7a4420)}
+body.scr .row .nm{font-size:1.35em!important;color:#fff}
+body.scr .row .st{color:#fff;font-size:1.6em!important}
+body.scr .row.r1{background:linear-gradient(90deg,rgba(242,201,76,.38),rgba(242,201,76,.12) 60%,rgba(242,201,76,.3))!important;border:.3vh solid #f2c94c!important}
+body.scr .row.r1 .nm,body.scr .row.r1 .st{color:#ffe27a!important;text-shadow:0 0 .3em rgba(255,210,80,.6)}
+body.scr .row.last .nm,body.scr .row.last .st{color:#9a9aa2!important}
 </style>
 </head>
 <body>
@@ -2933,7 +2947,7 @@ var qrcode = function() {
 <script>
 {
 const PREFIX='aidiot-bnk26-7f3k9q2x/';
-const VER='47';
+const VER='48';
 function verCheck(){fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(x=>{const m=x.match(/const VER='(\d+)'/);if(m&&m[1]!==VER&&!(typeof busy==='function'&&busy()))location.replace(location.pathname+'?v='+m[1]+location.hash);}).catch(()=>{});}
 verCheck();setInterval(verCheck,60000);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
