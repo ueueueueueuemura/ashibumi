@@ -522,6 +522,21 @@ body.scr .row.r1 .nm,body.scr .row.r1 .st{color:#ffe27a!important;text-shadow:0 
 body.scr .row.last .nm,body.scr .row.last .st{color:#9a9aa2!important}
 
 body.scr #s-title .tname .tl .num{font-family:"Dela Gothic One",sans-serif!important;color:#fff!important;-webkit-text-stroke:0;font-size:1.08em;line-height:1;margin:0 .04em;transform:rotate(-4deg);display:inline-block;filter:none}
+
+/* 参加受付：QRだけ */
+body.scr #s-lobby .sgrid{grid-template-columns:1fr;max-width:none;justify-items:center;text-align:center}
+body.scr #s-lobby .sgrid>div:first-child,body.scr #s-lobby .chips{display:none}
+body.scr #s-lobby::before{content:"参加受付中！";display:block;font-family:var(--brush);font-size:9vh;line-height:1.1;color:#fff;-webkit-text-stroke:.035em #fff;filter:drop-shadow(.04em .05em 0 #000);margin-bottom:3vh;animation:rise .8s ease-out both}
+body.scr #s-lobby .qrbox{width:52vh;max-width:52vh;padding:2.2vh;animation:rise .8s ease-out .3s both}
+body.scr #s-lobby .qrbox p{font-family:var(--go);font-weight:900;font-size:3.6vh;letter-spacing:.1em;margin-top:1vh}
+/* ルールの番号も読みやすく */
+body.scr .rules b{font-family:var(--go)!important;font-weight:900}
+/* 右上ののぼり：画面ごと */
+body.scr[data-view=s-info] #v-screen::after{content:"掟ハ絶対"}
+body.scr[data-view=s-lobby] #v-screen::after{content:"参戦上等"}
+body.scr[data-view=s-cards] #v-screen::after{content:"挑戦上等"}
+body.scr[data-view=s-count] #v-screen::after,body.scr[data-view=s-run] #v-screen::after,body.scr[data-view=s-big] #v-screen::after{content:"全力上等"}
+body.scr[data-view=s-reveal] #v-screen::after{content:"天下無敵"}
 </style>
 </head>
 <body>
@@ -575,7 +590,7 @@ body.scr #s-title .tname .tl .num{font-family:"Dela Gothic One",sans-serif!impor
         </ul>
       </div>
       <div>
-        <div class="qrbox"><div id="qr"></div><p>スマホで読み込んで参加</p></div>
+        <div class="qrbox"><div id="qr"></div><p>スマホで読み込め！</p></div>
         <div class="chips" id="sChips"></div>
       </div>
     </div>
@@ -2949,7 +2964,7 @@ var qrcode = function() {
 <script>
 {
 const PREFIX='aidiot-bnk26-7f3k9q2x/';
-const VER='49';
+const VER='50';
 function verCheck(){fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(x=>{const m=x.match(/const VER='(\d+)'/);if(m&&m[1]!==VER&&!(typeof busy==='function'&&busy()))location.replace(location.pathname+'?v='+m[1]+location.hash);}).catch(()=>{});}
 verCheck();setInterval(verCheck,60000);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
@@ -3028,7 +3043,7 @@ function clock(){ // 今の進行状況
   if(now<end)return{p:'run',left:Math.ceil((end-now)/1000),frac:(end-now)/(DUR*1000)};
   return{p:'done'};
 }
-function show(root,id){root.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===id));}
+function show(root,id){root.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===id));if(root.id==='v-screen')document.body.dataset.view=id;}
 let dirty=true;
 
 /* ---------- スマホ ---------- */
