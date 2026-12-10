@@ -277,6 +277,9 @@ body.scr .qrbox p{font-family:"Mochiy Pop One",sans-serif;font-weight:400}
 body.scr .pc{max-width:22vw;animation:don .5s cubic-bezier(.2,1.6,.4,1) both}
 body.scr .pc .pn{font-family:"Reggae One",sans-serif;font-weight:400}
 body.scr .pc .tchip{font-size:min(2.4vw,4.2vh)}
+body.scr .pc.wait{background:#e9e9e9}
+body.scr .pc.wait .pn{color:#9a9a9a}
+body.scr .pc.wait .done{color:#777;border-color:#777;transform:none}
 body.scr .pc .done{display:inline-block;margin-top:1.6vh;padding:.1em .8em;font-family:"Mochiy Pop One",sans-serif;font-size:min(1.5vw,2.7vh);white-space:nowrap;color:#d7261e;border:.14em solid #d7261e;border-radius:.3em;transform:rotate(-5deg)}
 body.scr .chip{background:#fff;color:#000;border:.3vh solid #000;box-shadow:.4vh .4vh 0 var(--acc);font-family:"Mochiy Pop One",sans-serif;font-weight:400}
 body.scr .tchip{background:var(--acc);color:#fff}
@@ -600,6 +603,10 @@ function screenTick(){
     once('c1'+st+'|'+o.join('')+JSON.stringify(c1n),first=>{
       if(st==='title')titleCard(e);
       else if(st==='rules')info('コーラ早飲み対決','チーム代表戦',['各班の代表1人が前へ','合図で一斉にスタート','いちばん早く飲み干した人の勝ち','1位5点、2位4点 … 5位1点']);
+      else if(st==='entry'){
+        show(root,'s-cards');$('cTitle').textContent='エントリー受付中　挑戦者、求ム！';const box=$('cCards');box.textContent='';
+        TEAMS.forEach(t=>{const c=h('div','pc'+(c1n[t]?'':' wait'));if(!first)c.style.animationName='none';c.style.minWidth='13vw';c.style.flex='1 1 13vw';const pv=h('div','pv');pv.style.cssText='margin:0 0 1vh;min-height:0';pv.appendChild(h('span','tchip',tn(t)));c.appendChild(pv);c.appendChild(h('div','pn',c1n[t]||'？'));c.appendChild(h('div','done',c1n[t]?'エントリー済み':'受付中'));box.appendChild(c)});
+      }
       else if(st==='go')big('対決中！','いちばん早く飲み干すのは誰だ');
       else if(st==='end')big('対決終了！','結果発表をお待ちください');
       else rankView('コーラ早飲み 結果発表',markLast(o.map((t,i)=>({rank:i+1,label:tn(t)+(c1n[t]?'　'+c1n[t]:''),frac:null,val:'',pt:Math.max(0,5-i)}))),first);
@@ -613,7 +620,7 @@ function screenTick(){
       else if(st==='fight')big('対決中！','早飲み王は誰だ');
       else if(st==='end')big('対決終了！','結果発表をお待ちください');
       else if(st==='entry'){
-        show(root,'s-cards');$('cTitle').textContent='挑戦者、求ム！';const box=$('cCards');box.textContent='';
+        show(root,'s-cards');$('cTitle').textContent='エントリー受付中　挑戦者、求ム！';const box=$('cCards');box.textContent='';
         const q=h('div','qrbox');q.innerHTML=$('qr').innerHTML;q.appendChild(h('p','','QRからエントリー'));q.style.flex='0 0 34vh';box.appendChild(q);
         entrants().forEach(x=>{const c=h('div','pc');if(!first)c.style.animationName='none';const pv=h('div','pv');pv.style.cssText='margin:0 0 1vh;min-height:0';pv.appendChild(h('span','tchip',tn(x.team)));c.appendChild(pv);c.appendChild(h('div','pn',x.name));c.appendChild(h('div','done','エントリー済み'));box.appendChild(c)});
       }else if(st==='go'){
@@ -684,7 +691,7 @@ function setEv(e){
 const setSc=(k,v)=>pubState({sc:Object.assign({},state.sc,{[k]:v})});
 function arm(btn,label,fn){btn.onclick=()=>{if(btn.dataset.arm&&Date.now()<+btn.dataset.arm){btn.dataset.arm='';btn.textContent=label;fn();}else{btn.dataset.arm=Date.now()+3000;btn.textContent='もう一度押すと実行';setTimeout(()=>{if(btn.dataset.arm){btn.dataset.arm='';btn.textContent=label;}},3000);}};}
 function stepBtns(key,cur,labels){const d=h('div','steps');labels.forEach(([v,t])=>{const b=h('button',cur===v?'sel':'',t);b.onclick=()=>pubState({[key]:v});d.appendChild(b)});return d;}
-const C1=[['title','タイトル'],['rules','ルール'],['go','対決中'],['end','対決終了'],['result','結果発表']],C2=[['title','タイトル'],['rules','ルール'],['entry','エントリー受付'],['go','出場者と予想'],['fight','対決中'],['end','対決終了'],['result','結果発表']];const c2Inp=[];
+const C1=[['title','タイトル'],['rules','ルール'],['entry','エントリー受付'],['go','対決中'],['end','対決終了'],['result','結果発表']],C2=[['title','タイトル'],['rules','ルール'],['entry','エントリー受付'],['go','出場者と予想'],['fight','対決中'],['end','対決終了'],['result','結果発表']];const c2Inp=[];
 const nameOf=e=>EV.find(x=>x[0]===e)[1].replace(/^\d\. /,'');
 function flow(){ // いまの画面と、次に進む操作
   const e=ev(),c=clock(),i=EV.findIndex(x=>x[0]===e),nx=EV[i+1];
@@ -704,7 +711,7 @@ function flow(){ // いまの画面と、次に進む操作
 }
 let pKey='',dKey='',lKey='',sumUI=null;const openT=new Set();
 const GN={open:'オープニング',cola1:'② コーラ 代表戦',cola2:'② コーラ 王決定戦',waru1:'① 万歩 個人戦',waru2:'① 万歩 ペア戦',quiz:'③ 何と言った？',total:'総合得点',now:'途中経過'};
-const NODES=[['open','title','タイトル'],['waru1','title','タイトル'],['waru1','join','参加受付'],['waru2','title','タイトル'],['waru2','join','参加受付'],['cola1','title','タイトル'],['cola1','rules','ルール'],['cola1','go','対決中'],['cola1','end','対決終了'],['cola1','result','結果発表'],['cola2','title','タイトル'],['cola2','rules','ルール'],['cola2','entry','エントリー受付'],['cola2','go','出場者と予想'],['cola2','fight','対決中'],['cola2','end','対決終了'],['cola2','result','結果発表'],['quiz','title','タイトル'],['quiz','rules','ルール'],['total','hide','発表前'],['total','show','総合結果']];
+const NODES=[['open','title','タイトル'],['waru1','title','タイトル'],['waru1','join','参加受付'],['waru2','title','タイトル'],['waru2','join','参加受付'],['cola1','title','タイトル'],['cola1','rules','ルール'],['cola1','entry','エントリー受付'],['cola1','go','対決中'],['cola1','end','対決終了'],['cola1','result','結果発表'],['cola2','title','タイトル'],['cola2','rules','ルール'],['cola2','entry','エントリー受付'],['cola2','go','出場者と予想'],['cola2','fight','対決中'],['cola2','end','対決終了'],['cola2','result','結果発表'],['quiz','title','タイトル'],['quiz','rules','ルール'],['total','hide','発表前'],['total','show','総合結果']];
 function curStep(){const e=ev();if(e==='open')return'title';if(e==='now')return'';if(e==='total')return state.tshow?'show':'hide';return state[SK[e]]||'title';}
 function busy(){const c=clock().p;return ev().startsWith('waru')&&(c==='count'||c==='run');}
 function jump(e,st){
