@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>忘年会ゲーム</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+JP:wght@500;700;900&family=Yuji+Syuku&family=Zen+Kurenaido&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+JP:wght@500;700;900&family=Reggae+One&family=Mochiy+Pop+One&display=swap" rel="stylesheet">
 <style>
 :root{--red:#e03a1e;--deep:#b62a12;--ink:#1b1210;--paper:#fff6e5;--yellow:#ffd23f}
 body[data-ev=cola]{--red:#4a2015;--deep:#2c110a;--yellow:#ff6a4d}
@@ -238,39 +238,56 @@ body.adm th,body.adm td{padding:7px 12px}
 @media(max-width:860px){body.adm{overflow:auto}body.adm #v-admin{height:auto}body.adm .cols,body.adm .top{grid-template-columns:1fr}}
 @media(max-height:660px){body.adm{overflow:auto}body.adm #v-admin{height:auto}}
 
-/* ---- 投影：教室の黒板 ---- */
-body.scr{--chalk:#ffe27a;background:radial-gradient(ellipse at 28% 18%,rgba(255,255,255,.09),transparent 58%),radial-gradient(ellipse at 82% 88%,rgba(255,255,255,.06),transparent 55%),#1f4a3a;color:#f6f6ec;font-family:"Zen Kurenaido","Yuji Syuku","Noto Sans JP",sans-serif}
-body.scr[data-ev=cola]{--chalk:#ffa3b5}body.scr[data-ev=quiz]{--chalk:#a6dcff}body.scr[data-ev=total]{--chalk:#ffffff}
-body.scr::before{content:"";position:fixed;inset:0;border:2.8vh solid #8b5a2b;box-shadow:inset 0 0 0 .5vh #5f3b19,inset 0 0 6vh rgba(0,0,0,.35);pointer-events:none;z-index:6}
-body.scr::after{content:"";position:fixed;left:0;right:0;bottom:0;height:4.2vh;background:linear-gradient(#a06a35,#7a4d22);border-top:.6vh solid #5f3b19;z-index:7}
-body.scr #v-screen::after{content:"十二月十八日（金）　日直　幹事";position:fixed;right:3.6vh;top:6.5vh;writing-mode:vertical-rl;font-family:"Yuji Syuku",serif;font-size:2.9vh;letter-spacing:.12em;color:rgba(255,255,255,.72);border-left:.25vh solid rgba(255,255,255,.45);padding-left:1vh;z-index:5}
-body.scr #v-screen .view{padding:9vh 7vw 11vh}
-body.scr .d,body.scr .row .no,body.scr .row .st,body.scr .tname,body.scr .tlab,body.scr .tsub{font-family:"Yuji Syuku","Noto Serif JP",serif;font-weight:400}
-body.scr .stitle,body.scr #sRevTitle,body.scr #bText,body.scr .king,body.scr #sCount,body.scr #sLeft,body.scr #cTitle,body.scr #s-run>.d,body.scr #s-wait>.d,body.scr #s-king>.d{color:var(--chalk)!important;text-shadow:0 0 .03em rgba(255,255,255,.55)!important;-webkit-text-stroke:0}
-body.scr .isub,body.scr #bSub,body.scr #sSent,body.scr #kHit,body.scr #s-wait>div:last-child{color:#f6f6ec}
-body.scr .rank{max-width:80vw}
-body.scr .cards{max-width:80vw}
-body.scr .rules{gap:1.1vh}
-body.scr .rules li{background:none;color:#f6f6ec;border:0;border-bottom:.12em dashed rgba(255,255,255,.38);border-radius:0;box-shadow:none;padding:.35em .2em;font-weight:400}
-body.scr .rules b{background:none;border:.09em solid var(--chalk);color:var(--chalk);font-family:"Yuji Syuku",serif;font-weight:400}
-body.scr .mode{background:none;border:.1em solid var(--chalk);color:var(--chalk);border-radius:.3em;text-shadow:none}
-body.scr .tcard{background:none;border:0;box-shadow:none;color:#fdfdf5;gap:3vh}
-body.scr .tlab{background:none;border:.5vh solid var(--chalk);color:var(--chalk);border-radius:.25em;transform:none;font-size:5.5vh;padding:.1em 1.2em}
-body.scr .tname{color:#fdfdf5;text-shadow:0 0 .03em rgba(255,255,255,.6)}
-body.scr .tsub{color:var(--chalk)}
-body.scr .qrbox,body.scr .pc{border:0;border-radius:4px;box-shadow:7px 9px 0 rgba(0,0,0,.35);max-width:48vh;background:#fbf7ea;font-family:"Yuji Syuku",serif}
-body.scr .pc{max-width:22vw}
-body.scr .chip{background:none;border:2px solid var(--chalk);color:var(--chalk);font-weight:400}
-body.scr .tchip{background:#d7261e}
-body.scr .row{background:#fbf7ea;color:#1b1210;border:0;border-radius:4px;box-shadow:6px 7px 0 rgba(0,0,0,.35);font-family:"Yuji Syuku",serif;font-weight:400}
-body.scr .row.top{background:#fff3a8}
-body.scr .row .tr i{background:#d7261e}
-body.scr .row.last .tr i{background:#5d7186}
-body.scr .pt{background:#d7261e;color:#fff}
-body.scr .badge{background:none;color:#d7261e;border:.12em solid #d7261e;border-radius:.2em;transform:rotate(-6deg)}
-body.scr .row.last .badge{background:none;color:#2b3947;border-color:#2b3947}
-body.scr .bar{border:.5vh solid #f6f6ec;background:none}
-body.scr .bar i{background:var(--chalk)}
+/* ---- 投影：ラブ上等 × バラエティ ---- */
+body.scr{--acc:#ff2e7e;--acc2:#ffd34d;--bgc:#1a050c;--yellow:#ffd34d;--red:var(--acc);--paper:#fff;--ink:#12060a;background:radial-gradient(ellipse at 50% 42%,color-mix(in srgb,var(--acc) 42%,transparent),transparent 64%),var(--bgc);color:#fff;font-family:"Noto Sans JP",sans-serif;overflow:hidden}
+body.scr[data-ev=cola]{--acc:#ff5a1f;--bgc:#1c0a04}
+body.scr[data-ev=quiz]{--acc:#22a8ff;--bgc:#04101f}
+body.scr[data-ev=total]{--acc:#ff9d00;--bgc:#0d0a02}
+body.scr::before{content:"";position:fixed;inset:-60%;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.06) 0 7deg,transparent 7deg 14deg);animation:lvspin 70s linear infinite;z-index:0;pointer-events:none}
+body.scr::after{content:"";position:fixed;inset:0;border:2vh solid var(--acc);box-shadow:inset 0 0 0 .5vh #fff,inset 0 0 0 1.1vh #000,inset 0 0 10vh rgba(0,0,0,.65);pointer-events:none;z-index:6}
+body.scr #v-screen{position:relative;z-index:2}
+body.scr #v-screen::before{content:"♥ AI（愛）上等 ♥";position:fixed;top:3vh;left:5vw;background:#000;color:var(--acc2);font-family:"Reggae One",sans-serif;font-size:3.4vh;line-height:1;padding:1.2vh 2vw;border:.45vh solid #fff;border-radius:999px;transform:rotate(-3deg);box-shadow:.5vh .5vh 0 var(--acc);z-index:7}
+body.scr #v-screen::after{content:"♥ アイディオット大忘年会2026　♥ AI（愛）上等　♥ チーム対抗3番勝負　♥ 優勝するのはどの班だ　♥ アイディオット大忘年会2026　♥ AI（愛）上等　♥ チーム対抗3番勝負　♥ 優勝するのはどの班だ　♥ アイディオット大忘年会2026　♥ AI（愛）上等　♥ チーム対抗3番勝負　♥ 優勝するのはどの班だ　♥ アイディオット大忘年会2026　♥ AI（愛）上等　♥ チーム対抗3番勝負　♥ 優勝するのはどの班だ　";position:fixed;left:0;bottom:3.1vh;white-space:nowrap;width:max-content;background:#000;color:#fff;font-family:"Mochiy Pop One",sans-serif;font-size:2.5vh;line-height:4.6vh;height:4.6vh;border-block:.3vh solid var(--acc);animation:lvtick 46s linear infinite;z-index:5}
+@keyframes lvspin{to{transform:rotate(360deg)}}
+@keyframes lvtick{to{transform:translateX(-50%)}}
+@keyframes lvbeat{0%,100%{transform:scale(1)}12%{transform:scale(1.1)}24%{transform:scale(1)}36%{transform:scale(1.07)}}
+@keyframes lvup{from{transform:translateY(0) rotate(-12deg)}to{transform:translateY(-125vh) rotate(14deg)}}
+@keyframes lvin{from{transform:translateX(-8vw) skewX(-6deg);opacity:0}}
+.hrt{position:fixed;bottom:-12vh;color:var(--acc);opacity:.5;animation:lvup linear infinite;z-index:1;pointer-events:none;line-height:1}
+body.scr #v-screen .view{padding:11vh 7vw 12vh;position:relative}
+body.scr .d{font-family:"Reggae One","Dela Gothic One",sans-serif;font-weight:400}
+body.scr .stitle,body.scr #sRevTitle,body.scr #bText,body.scr .king,body.scr #cTitle,body.scr .tname,body.scr #s-run>.d:first-child,body.scr #s-wait>.d,body.scr #s-king>.d:first-child{font-family:"Reggae One",sans-serif;font-weight:400;color:#fff!important;-webkit-text-stroke:.1em var(--acc);paint-order:stroke fill;text-shadow:.07em .09em 0 #000,0 0 .6em color-mix(in srgb,var(--acc) 75%,transparent)!important;letter-spacing:.03em;line-height:1.2}
+body.scr #sCount,body.scr #sLeft{font-family:"Dela Gothic One",sans-serif;color:var(--acc2)!important;-webkit-text-stroke:.05em #000;paint-order:stroke fill;text-shadow:.05em .06em 0 var(--acc)!important;animation:lvbeat 1s ease-in-out infinite;line-height:1}
+body.scr .king{color:var(--acc2)!important;-webkit-text-stroke:.1em #000}
+body.scr #s-title::before,body.scr #s-big::before,body.scr #s-king::before{content:"♥";position:absolute;left:50%;top:50%;margin:-.56em 0 0 -.5em;width:1em;text-align:center;font-size:92vh;line-height:1.1;color:color-mix(in srgb,var(--acc) 34%,transparent);animation:lvbeat 1.2s ease-in-out infinite;z-index:-1}
+body.scr .isub,body.scr #bSub,body.scr #sSent,body.scr #kHit,body.scr #s-wait>div:last-child,body.scr .tsub{font-family:"Mochiy Pop One",sans-serif;font-weight:400;color:#fff;background:#000;width:fit-content;padding:.15em 1em;border:.12em solid var(--acc);transform:skewX(-7deg)}
+body.scr #bSub:empty,body.scr .tsub:empty,body.scr .isub:empty{display:none}
+body.scr .tcard{background:none;border:0;box-shadow:none;display:flex;flex-direction:column;align-items:center;gap:3.4vh;animation:don .6s cubic-bezier(.2,1.6,.4,1) both;color:#fff}
+body.scr .tlab{font-family:"Dela Gothic One",sans-serif;font-weight:400;font-size:5.2vh;background:var(--acc2);color:#000;padding:.1em 1.3em;border:.5vh solid #000;border-radius:999px;transform:rotate(-3deg);box-shadow:.7vh .7vh 0 #000}
+body.scr .tname{white-space:nowrap}
+body.scr .tsub{font-size:5vh}
+body.scr .rank,body.scr .cards{max-width:82vw}
+body.scr .rules{gap:1.6vh}
+body.scr .rules li{background:#fff;color:#12060a;border:.14em solid #000;border-radius:.25em;box-shadow:.3em .3em 0 var(--acc);transform:skewX(-6deg);padding:.4em .8em;font-weight:900;animation:lvin .5s cubic-bezier(.2,1.2,.4,1) both}
+body.scr .rules li>*{transform:skewX(6deg)}
+body.scr .rules li:nth-child(2){animation-delay:.12s}body.scr .rules li:nth-child(3){animation-delay:.24s}body.scr .rules li:nth-child(4){animation-delay:.36s}body.scr .rules li:nth-child(5){animation-delay:.48s}
+body.scr .rules b{background:var(--acc);color:#fff;border:0;font-family:"Dela Gothic One",sans-serif;font-weight:400}
+body.scr .mode{background:var(--acc2);color:#000;border:.12em solid #000;border-radius:.3em;transform:rotate(-4deg);font-family:"Mochiy Pop One",sans-serif;font-weight:400;-webkit-text-stroke:0;text-shadow:none;letter-spacing:0}
+body.scr .qrbox,body.scr .pc{background:#fff;color:#12060a;border:.6vh solid #000;border-radius:2vh;box-shadow:1vh 1vh 0 var(--acc);max-width:46vh}
+body.scr .qrbox p{font-family:"Mochiy Pop One",sans-serif;font-weight:400}
+body.scr .pc{max-width:22vw;animation:don .5s cubic-bezier(.2,1.6,.4,1) both}
+body.scr .pc .pn{font-family:"Reggae One",sans-serif;font-weight:400}
+body.scr .chip{background:#fff;color:#000;border:.3vh solid #000;box-shadow:.4vh .4vh 0 var(--acc);font-family:"Mochiy Pop One",sans-serif;font-weight:400}
+body.scr .tchip{background:var(--acc);color:#fff}
+body.scr .row{background:#fff;color:#12060a;border:.12em solid #000;border-radius:.35em;box-shadow:.22em .22em 0 var(--acc)}
+body.scr .row .nm{font-family:"Reggae One",sans-serif;font-weight:400}
+body.scr .row .no{color:var(--acc)}
+body.scr .row.top{background:linear-gradient(90deg,#fff6b0,#ffd34d)}
+body.scr .row.last{background:#aebccb;box-shadow:.22em .22em 0 #2b3947}
+body.scr .badge{background:#000;color:var(--acc2);transform:rotate(-6deg)}
+body.scr .pt{background:var(--acc);color:#fff}
+body.scr .bar{border:.5vh solid #fff;background:rgba(0,0,0,.55);height:6vh}
+body.scr .bar i{background:repeating-linear-gradient(-45deg,var(--acc) 0 2.2vh,var(--acc2) 2.2vh 4.4vh)}
 </style>
 </head>
 <body>
@@ -279,7 +296,7 @@ body.scr .bar i{background:var(--chalk)}
 <!-- スマホ画面 -->
 <div id="v-phone">
   <section class="view" id="p-join">
-    <div class="d mid" style="color:var(--yellow)">悪あがきゲーム</div>
+    <div class="d mid" id="joinTitle" style="color:var(--yellow)">悪あがきゲーム</div>
     <div class="card">
       <div class="lbl">班<span class="req">必須</span></div>
       <div class="tsel" id="tsel"><button type="button" data-t="1">1班</button><button type="button" data-t="2">2班</button><button type="button" data-t="3">3班</button><button type="button" data-t="4">4班</button><button type="button" data-t="5">5班</button></div>
@@ -291,7 +308,7 @@ body.scr .bar i{background:var(--chalk)}
   </section>
   <section class="view" id="p-wait">
     <div class="d mid" id="myName"></div>
-    <div class="card"><div style="font-size:26px;font-weight:900;line-height:1.5">ゲームスタートまで<br>お待ちください</div></div>
+    <div class="card"><div id="waitMsg" style="font-size:26px;font-weight:900;line-height:1.5">ゲームスタートまで<br>お待ちください</div></div>
     <div class="note" id="sensorNote"></div>
   </section>
   <section class="view" id="p-count"><div class="d big" id="pCount" style="color:var(--yellow)">3</div><div class="mid d">よーい…</div></section>
@@ -319,7 +336,7 @@ body.scr .bar i{background:var(--chalk)}
           <li><b>1</b><span id="sR1">代表1人がスマホを持って前へ</span></li>
           <li><b>2</b><span>QRから、班と名前を入れて参加</span></li>
           <li><b>3</b><span>合図でスタート。30秒間、足踏み！</span></li>
-          <li><b>4</b><span>歩数は秘密。最後に「せーの」で一斉発表</span></li>
+          <li><b>4</b><span>歩数は秘密。最後に一斉発表</span></li>
           <li><b>5</b><span>1位5点、2位4点 … 5位1点</span></li>
         </ul>
       </div>
@@ -435,10 +452,11 @@ function connect(){
 }
 const TEAMS=['1','2','3','4','5'];const tn=t=>t+'班';
 function list(){ // 参加者
-  return [...teams.entries()].filter(([,t])=>t.session===state.session&&t.name&&TEAMS.includes(t.team))
+  return [...teams.entries()].filter(([,t])=>t.session===state.session&&t.name&&TEAMS.includes(t.team)&&t.g!=='cola')
     .map(([id,t])=>({id,team:t.team,name:String(t.name).slice(0,12),steps:t.round===state.round?(+t.steps||0):0,done:t.round===state.round&&!!t.done}))
     .sort((a,b)=>b.steps-a.steps||a.name.localeCompare(b.name,'ja'));
 }
+function entrants(){return [...teams.entries()].filter(([,t])=>t.session===state.session&&t.name&&TEAMS.includes(t.team)&&t.g==='cola').map(([id,t])=>({id,team:t.team,name:String(t.name).slice(0,12)})).sort((a,b)=>a.name.localeCompare(b.name,'ja'));}
 function agg(){ // チーム集計
   const l=list();
   return TEAMS.map(k=>{const m=l.filter(x=>x.team===k);return{team:k,members:m,count:m.length,total:m.reduce((s,x)=>s+x.steps,0)}});
@@ -471,7 +489,7 @@ let dirty=true;
 /* ---------- スマホ ---------- */
 const me={id:ls.get('sb-id')||rand()+rand(),name:ls.get('sb-name')||'',team:ls.get('sb-team')||'',joined:false,steps:0,done:false,round:'',session:'',seq:0,trial:0};
 ls.set('sb-id',me.id);
-function pubMe(){me.seq++;pub('team/'+me.id,{team:me.team,name:me.name,steps:me.steps,done:me.done,round:me.round,session:me.session,seq:me.seq});}
+function pubMe(){me.seq++;pub('team/'+me.id,{g:me.g||'waru',team:me.team,name:me.name,steps:me.steps,done:me.done,round:me.round,session:me.session,seq:me.seq});}
 let lastMotion=0,sm=9.8,base=9.8,armed=true,lastStep=0;
 function onMotion(e){
   const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;
@@ -498,15 +516,18 @@ async function join(){
   window.removeEventListener('devicemotion',onMotion);window.addEventListener('devicemotion',onMotion);
   try{if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}
   me.name=name.slice(0,12);ls.set('sb-name',me.name);ls.set('sb-team',me.team);
-  me.joined=true;me.session=state.session;me.round=state.round;me.steps=0;me.done=false;me.trial=0;
+  me.g=ev()==='cola2'?'cola':'waru';me.joined=true;me.session=state.session;me.round=state.round;me.steps=0;me.done=false;me.trial=0;
   $('myName').textContent=tn(me.team)+'　'+me.name;lastMotion=0;joinedAt=Date.now();
   pubMe();
 }
 let joinedAt=0,lastPub=0,lastSteps=-1;
 function phoneTick(){
   const root=$('v-phone');
+  const curG=ev()==='cola2'?'cola':'waru';$('joinTitle').textContent=curG==='cola'?'早飲み王 エントリー':'悪あがきゲーム';
   if(!me.joined){show(root,'p-join');return}
-  if(me.session!==state.session){me.joined=false;show(root,'p-join');return}
+  if(me.session!==state.session||me.g!==curG){me.joined=false;show(root,'p-join');return}
+  if(me.g==='cola'){show(root,'p-wait');$('waitMsg').innerHTML='エントリー完了！<br>名前が呼ばれたら前へ';$('sensorNote').textContent='';return}
+  $('waitMsg').innerHTML='ゲームスタートまで<br>お待ちください';
   if(me.round!==state.round){me.round=state.round;me.steps=0;me.done=false;pubMe();}
   const c=clock(),now=Date.now();
   if(c.p==='lobby'){
@@ -557,7 +578,7 @@ function rankView(title,items,first,plain){
 }
 function markLast(a){const w=Math.max(0,...a.map(t=>t.rank));a.forEach(t=>{t.last=a.length>1&&t.rank===w&&t.rank>1});return a;}
 function info(title,sub,rules){show($('v-screen'),'s-info');$('iTitle').textContent=title;$('iSub').textContent=sub||'';const u=$('iRules');u.textContent='';rules.forEach((r,i)=>{const li=h('li');li.append(h('b','',i+1),h('span','',r));u.appendChild(li)});}
-const TT={open:['アイディオット大忘年会','チーム対抗3番勝負！',''],cola1:['一限目','コーラ早飲み対決','チーム代表戦'],cola2:['一限目','早飲み王決定戦','誰が1位か、予想を当てろ'],waru1:['二限目','悪あがきゲーム','個人戦'],waru2:['二限目','悪あがきゲーム','ペア戦'],quiz:['三限目','この後〇〇さんは何と言った？','全3問']};
+const TT={open:['アイディオット大忘年会 2026','チーム対抗3番勝負！','優勝するのはどの班だ'],cola1:['ROUND 1','コーラ早飲み対決','チーム代表戦'],cola2:['ROUND 1 延長戦','早飲み王決定戦','誰が1位か、予想を当てろ'],waru1:['ROUND 2','悪あがきゲーム','個人戦'],waru2:['ROUND 2','悪あがきゲーム','ペア戦'],quiz:['ROUND 3','この後〇〇さんは何と言った？','全3問']};
 const SK={open:'os',cola1:'c1s',cola2:'c2s',quiz:'qs',waru1:'ws',waru2:'ws'};
 function titleCard(e){const t=TT[e];show($('v-screen'),'s-title');$('tLab').textContent=t[0];$('tName').textContent=t[1];$('tName').style.fontSize='min('+(70/t[1].length).toFixed(1)+'vw,17vh)';$('tSub').textContent=t[2];}
 function big(t,sub){show($('v-screen'),'s-big');$('bText').textContent=t;$('bSub').textContent=sub||'';}
@@ -575,10 +596,14 @@ function screenTick(){
   }
   if(e==='cola2'){
     const st=state.c2s||'title',c2=sc.c2||{},names=c2.names||[],pred=c2.pred||{};
-    once('c2'+st+'|'+JSON.stringify(c2),first=>{
+    once('c2'+st+'|'+JSON.stringify(c2)+(st==='entry'?JSON.stringify(entrants()):''),first=>{
       if(st==='title')titleCard(e);
       else if(st==='rules')info('早飲み王決定戦','コーラ早飲み 第2回戦',['有志が前に出て、早飲みで勝負','各班は「誰が1位になるか」を予想','予想が当たった班に3点']);
-      else if(st==='go'){
+      else if(st==='entry'){
+        show(root,'s-cards');$('cTitle').textContent='挑戦者、求ム！';const box=$('cCards');box.textContent='';
+        const q=h('div','qrbox');q.innerHTML=$('qr').innerHTML;q.appendChild(h('p','','QRからエントリー'));q.style.flex='0 0 34vh';box.appendChild(q);
+        entrants().forEach(x=>{const c=h('div','pc');if(!first)c.style.animationName='none';c.appendChild(h('div','pn',x.name));const pv=h('div','pv');pv.appendChild(h('span','tchip',tn(x.team)));c.appendChild(pv);box.appendChild(c)});
+      }else if(st==='go'){
         show(root,'s-cards');$('cTitle').textContent='出場者と各班の予想';const box=$('cCards');box.textContent='';
         names.forEach((n,i)=>{if(!n)return;const c=h('div','pc');c.appendChild(h('div','pn',n));const pv=h('div','pv');TEAMS.forEach(t=>{if(pred[t]===i)pv.appendChild(h('span','tchip',tn(t)))});c.appendChild(pv);box.appendChild(c)});
       }else{
@@ -646,7 +671,7 @@ function setEv(e){
 const setSc=(k,v)=>pubState({sc:Object.assign({},state.sc,{[k]:v})});
 function arm(btn,label,fn){btn.onclick=()=>{if(btn.dataset.arm&&Date.now()<+btn.dataset.arm){btn.dataset.arm='';btn.textContent=label;fn();}else{btn.dataset.arm=Date.now()+3000;btn.textContent='もう一度押すと実行';setTimeout(()=>{if(btn.dataset.arm){btn.dataset.arm='';btn.textContent=label;}},3000);}};}
 function stepBtns(key,cur,labels){const d=h('div','steps');labels.forEach(([v,t])=>{const b=h('button',cur===v?'sel':'',t);b.onclick=()=>pubState({[key]:v});d.appendChild(b)});return d;}
-const C1=[['title','タイトル'],['rules','ルール'],['go','対決中'],['result','結果発表']],C2=[['title','タイトル'],['rules','ルール'],['go','出場者と予想'],['result','結果発表']];
+const C1=[['title','タイトル'],['rules','ルール'],['go','対決中'],['result','結果発表']],C2=[['title','タイトル'],['rules','ルール'],['entry','エントリー受付'],['go','出場者と予想'],['result','結果発表']];const c2Inp=[];
 const nameOf=e=>EV.find(x=>x[0]===e)[1].replace(/^\d\. /,'');
 function flow(){ // いまの画面と、次に進む操作
   const e=ev(),c=clock(),i=EV.findIndex(x=>x[0]===e),nx=EV[i+1];
@@ -724,8 +749,8 @@ function adminTick(){
       panel.appendChild(h('div','','')).id='aSteps';
       panel.appendChild(h('div','h','出場者'));
       const nb=h('div','box names');const cur=((state.sc||{}).c2||{}).names||[];
-      for(let i=0;i<6;i++){const inp=h('input');inp.maxLength=10;inp.placeholder='出場者'+(i+1);inp.value=cur[i]||'';inp.onchange=()=>{const c2=Object.assign({names:[],pred:{}},(state.sc||{}).c2);const n=(c2.names||[]).slice();n[i]=inp.value.trim();setSc('c2',Object.assign({},c2,{names:n}));};nb.appendChild(inp);}
-      panel.appendChild(nb);panel.appendChild(h('div','','')).id='aBody';
+      for(let i=0;i<6;i++){const inp=h('input');inp.maxLength=10;inp.placeholder='出場者'+(i+1);inp.value=cur[i]||'';c2Inp[i]=inp;inp.onchange=()=>{const c2=Object.assign({names:[],pred:{}},(state.sc||{}).c2);const n=(c2.names||[]).slice();n[i]=inp.value.trim();setSc('c2',Object.assign({},c2,{names:n}));};nb.appendChild(inp);}
+      panel.appendChild(nb);panel.appendChild(h('div','pick','')).id='aEnt';panel.appendChild(h('div','','')).id='aBody';
     }else{panel.appendChild(h('div','','')).id='aBody';}
   }
   if(e.startsWith('waru')){
@@ -743,6 +768,7 @@ function adminTick(){
     });
     return;
   }
+  if(e==='cola2'){const en=entrants(),cur=((state.sc||{}).c2||{}).names||[],ek=JSON.stringify([en,cur]),box=$('aEnt');if(box&&box.dataset.k!==ek){box.dataset.k=ek;box.textContent='';en.forEach(x=>{const used=cur.includes(x.name);const b=h('button',used?'sel':'','＋ '+x.name+'（'+tn(x.team)+'）');b.disabled=used;b.onclick=()=>{const c2=Object.assign({names:[],pred:{}},(state.sc||{}).c2);const n=(c2.names||[]).slice();let i=0;while(i<6&&n[i])i++;if(i>=6)return;n[i]=x.name;if(c2Inp[i])c2Inp[i].value=x.name;setSc('c2',Object.assign({},c2,{names:n}));};box.appendChild(b)});}}
   const sc=state.sc||{},key=e+JSON.stringify([sc,state.c1s,state.c2s,state.tshow,state.qs]);if(key===dKey)return;dKey=key;
   const body=$('aBody');body.textContent='';
   if(e==='open'){return;}
@@ -783,7 +809,7 @@ if(mode==='phone'){
   $('name').addEventListener('input',chk);chk();
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me.joined){try{if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}}});
 }else if(mode==='screen'){
-  $('v-phone').style.display='none';$('v-screen').style.display='block';document.body.classList.add('scr');drawQr();
+  $('v-phone').style.display='none';$('v-screen').style.display='block';document.body.classList.add('scr');drawQr();for(let k=0;k<16;k++){const x=h('i','hrt','♥');x.style.left=(4+Math.random()*92)+'vw';x.style.fontSize=(4+Math.random()*9)+'vh';x.style.animationDuration=(9+Math.random()*12)+'s';x.style.animationDelay=(-Math.random()*20)+'s';document.body.appendChild(x);}
   document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const p=clock().p;if(!ev().startsWith('waru'))return;if(p==='lobby'&&list().length)act('start');else if(p==='done')act('reveal');});
 }else{
   $('v-phone').style.display='none';$('v-admin').classList.add('on');document.body.classList.add('adm');
