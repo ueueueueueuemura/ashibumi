@@ -567,6 +567,13 @@ body.scr #s-qv.view{padding:0!important;position:fixed;inset:0;z-index:5;backgro
 #qvOv .qvc{display:flex;align-items:center;gap:1.2vw;background:rgba(10,10,12,.85);border:.25vh solid rgba(255,255,255,.3);padding:1.2vh 1.6vw;font-family:var(--go);font-weight:900;font-size:4.2vh;color:#fff}
 #qvOv .qvc b{display:grid;place-items:center;width:1.6em;height:1.6em;flex:none;background:var(--acc);color:#fff;font-family:"Dela Gothic One",sans-serif}
 #qvOv.ans{background:rgba(0,0,0,.55)}
+#qvOv.rev{background:rgba(0,0,0,.78);gap:3.4vh;padding:5vh 5vw}
+#qvOv .qvrl{font-family:var(--brush);font-size:11vh;line-height:1.1;color:#fff;-webkit-text-stroke:.03em #fff;filter:drop-shadow(.04em .05em 0 var(--acc));animation:cpop .7s cubic-bezier(.2,1.6,.4,1) both}
+#qvOv .qvra{display:flex;align-items:center;gap:2vw;max-width:88vw;background:#ffd23f;color:#111;padding:2vh 3vw;box-shadow:.9vh .9vh 0 #000;font-family:var(--go);font-weight:900;font-size:min(9vh,var(--rfs,9vh));white-space:nowrap;animation:cpop .8s cubic-bezier(.2,1.6,.4,1) .9s both}
+#qvOv .qvra b{display:grid;place-items:center;width:1.5em;height:1.5em;flex:none;background:#111;color:#ffd23f;font-family:"Dela Gothic One",sans-serif}
+#qvOv .qvrt{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:1.6vh 1.4vw;max-width:88vw;font-family:var(--go);font-weight:900;font-size:5vh;color:#fff;animation:rise .6s ease-out 1.7s both}
+#qvOv .qvrt span{background:var(--acc);padding:.2em .8em}
+#qvOv .qvrt em{font-style:normal;background:#fff;color:#111;padding:.2em .7em}
 #qvOv .qvans{font-family:var(--brush);font-size:20vh;color:#fff;-webkit-text-stroke:.03em #fff;filter:drop-shadow(.04em .05em 0 var(--acc));animation:cpop .9s cubic-bezier(.2,1.6,.4,1) both}
 #qvSnd{display:none;position:fixed;left:2vw;bottom:2vh;z-index:9;padding:1vh 1.4vw;font-size:2.2vh;border-radius:999px;border:0;background:#fff;color:#111;font-weight:900;cursor:pointer}
 #qvSnd.on{display:block}
@@ -3209,7 +3216,7 @@ function qvPlay(v){v.muted=false;const p=v.play();if(p)p.catch(()=>{v.muted=true
 function qvStopUI(cfg){const ov=$('qvOv');ov.textContent='';ov.className='stop';const w=h('div','qvwait','ちょっと待て！');const q=h('div','qvq',cfg.q);ov.append(w,q);}
 function qvTick(n,ph){
   const root=$('v-screen'),cfg=qcfg(n),v=$('qv'),ov=$('qvOv');
-  once('qv'+n+ph,()=>{
+  once('qv'+n+ph+(ph==='rev'?'|'+(cfg.a||0)+'|'+JSON.stringify(((state.sc||{}).q||[])[n-1]||{}):''),()=>{
     show(root,'s-qv');const src='q'+n+'.mp4';if(v.dataset.src!==src){v.dataset.src=src;v.src=src;v.load();}
     window.__qv={n,ph,t0:performance.now(),stopped:false,end:false};ov.textContent='';ov.className='';
     const seek=t=>{try{v.currentTime=t}catch(e){}};
@@ -3222,6 +3229,8 @@ function qvTick(n,ph){
       ov.append(top,cnt,ch);}
     else if(ph==='ans'){v.pause();seek(Math.max(0,(cfg.stop||0)-(cfg.back||0)));ov.className='ans';ov.append(h('div','qvans','正解は…？'));
       setTimeout(()=>{if(window.__qv&&window.__qv.ph==='ans'&&window.__qv.n===n){ov.textContent='';ov.className='';qvPlay(v);}},1800);}
+    else if(ph==='rev'){v.pause();ov.className='rev';const ai=+cfg.a||0,tx=cfg.c[ai]||'';const ra=h('div','qvra');ra.append(h('b','','ABCD'[ai]),h('span','',tx));const w=[...tx].reduce((m,ch)=>m+(ch.charCodeAt(0)<128?.55:1),0)+2.6;ra.style.setProperty('--rfs',(78/w).toFixed(2)+'vw');ov.append(h('div','qvrl','第'+n+'問　正解発表！'),ra);
+      const ok=TEAMS.filter(t=>((state.sc||{}).q||[])[n-1]&&((state.sc||{}).q||[])[n-1][t]);if(ok.length){const rt=h('div','qvrt');rt.appendChild(h('em','','正解 +3点'));ok.forEach(t=>rt.appendChild(h('span','',tn(t))));ov.appendChild(rt);}}
   });
   const S=window.__qv;if(!S)return;
   if(ph==='play'&&!S.stopped&&cfg.stop>0&&v.currentTime>=cfg.stop){v.pause();S.stopped=true;qvStopUI(cfg);}
@@ -3469,7 +3478,7 @@ function adminTick(){
     const q=sc.q||[],qs=state.qs||'title',m=/^q([123])$/.exec(qs);
     if(m){const n=+m[1],cfg=qcfg(n),ph=state.qp||'ready';
       body.appendChild(h('div','h','第'+n+'問'));
-      const ctl=h('div','pick');[['play','▶ 再生'],['think','シンキングタイム'],['ans','正解は？']].forEach(([k,l])=>{const b=h('button',ph===k?'sel':'',l);b.onclick=()=>pubState({qp:k});ctl.appendChild(b)});body.appendChild(ctl);
+      const ctl=h('div','pick');[['play','▶ 再生'],['think','シンキングタイム'],['ans','正解は？'],['rev','正解発表']].forEach(([k,l])=>{const b=h('button',ph===k?'sel':'',l);b.onclick=()=>pubState({qp:k});ctl.appendChild(b)});body.appendChild(ctl);
       const save=patch=>{const all=[0,1,2].map(i=>Object.assign({},(state.qcfg||[])[i]));all[n-1]=Object.assign(all[n-1],patch);pubState({qcfg:all});};
       const grid=h('div','qcfg');
       const fld=(lab,val,fn,wide)=>{const w=h('label',wide?'wide':'');w.appendChild(h('span','',lab));const i=h('input');i.value=val;i.onchange=()=>fn(i.value);w.appendChild(i);grid.appendChild(w);};
@@ -3478,10 +3487,12 @@ function adminTick(){
       fld('問題文',cfg.q,v=>save({q:v}),true);
       cfg.c.forEach((c,i)=>fld('ABCD'[i],c,v=>{const cc=cfg.c.slice();cc[i]=v;save({c:cc})},true));
       body.appendChild(grid);
+      body.appendChild(h('div','h','第'+n+'問　正解の選択肢'));
+      const ap=h('div','pick');[0,1,2,3].forEach(i=>{const b=h('button',(+cfg.a||0)===i?'sel':'','ABCD'[i]);b.onclick=()=>save({a:i});ap.appendChild(b)});body.appendChild(ap);
     }
     for(let n=0;n<3;n++){
       if(m&&n!==+m[1]-1)continue;
-      body.appendChild(h('div','h','第'+(n+1)+'問　正解'));
+      body.appendChild(h('div','h','第'+(n+1)+'問　正解した班'));
       const pk=h('div','pick');TEAMS.forEach(t=>{const on=!!(q[n]&&q[n][t]);const b=h('button',on?'sel':'',tn(t));b.onclick=()=>{const nq=[0,1,2].map(i=>Object.assign({},q[i]));if(on)delete nq[n][t];else nq[n][t]=1;setSc('q',nq);};pk.appendChild(b)});body.appendChild(pk);
     }
   }else{
