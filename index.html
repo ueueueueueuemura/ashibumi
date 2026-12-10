@@ -495,6 +495,17 @@ body.scr .row .nm{font-size:1.2em}
 
 @keyframes fadeup{from{transform:translateY(3vh);opacity:0}to{transform:none;opacity:1}}
 
+
+/* ランキング：読みやすい数字＋1位キラキラ */
+body.scr .row{grid-template-columns:3.2em minmax(0,1fr) auto!important}
+body.scr .row .no{font-family:var(--go)!important;font-weight:900;font-size:1.15em;text-align:center;white-space:nowrap}
+body.scr .row .nm{font-family:var(--go)!important;font-weight:900;font-size:1.15em;letter-spacing:.04em}
+body.scr .row .st{font-family:var(--go)!important;font-weight:900;font-size:1.5em;letter-spacing:0}
+body.scr .row .st small{font-size:.5em}
+body.scr .row.r1{overflow:hidden;animation-name:none}
+body.scr .row.r1::after{content:"";position:absolute;top:-30%;bottom:-30%;left:-30%;width:16%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.95),transparent);transform:skewX(-20deg);animation:lvshine 2.2s ease-in-out infinite;pointer-events:none}
+body.scr .row.r1::before{content:"";position:absolute;right:16%;top:12%;width:1.1em;height:1.1em;background:#fff;clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%);filter:drop-shadow(0 0 .2em #fff);animation:kira 2.2s ease-in-out infinite;pointer-events:none}
+body.scr .row.r1{box-shadow:0 0 3vh rgba(255,226,140,.75),0 0 7vh rgba(255,200,60,.35)}
 </style>
 </head>
 <body>
@@ -2922,7 +2933,7 @@ var qrcode = function() {
 <script>
 {
 const PREFIX='aidiot-bnk26-7f3k9q2x/';
-const VER='46';
+const VER='47';
 function verCheck(){fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(x=>{const m=x.match(/const VER='(\d+)'/);if(m&&m[1]!==VER&&!(typeof busy==='function'&&busy()))location.replace(location.pathname+'?v='+m[1]+location.hash);}).catch(()=>{});}
 verCheck();setInterval(verCheck,60000);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
@@ -3088,7 +3099,7 @@ function rankView(title,items,first,plain){
     if(t.pt!=null)nm.appendChild(h('span','pt','+'+t.pt+'点'));
     const tr=h('div',t.frac==null?'':'tr');if(t.frac!=null){const i=h('i');i.style.width=(t.frac*100)+'%';tr.appendChild(i);}
     const st=h('div','st',t.val);if(t.unit)st.appendChild(h('small','',t.unit));
-    row.append(h('div','no',t.rank),nm,tr,st);
+    row.append(h('div','no',t.rank+'位'),nm,tr,st);
     if(t.last&&!plain)for(let k=0;k<14;k++){const d=h('i','drop');d.style.left=(3+Math.random()*94)+'%';d.style.animationDuration=(.7+Math.random()*.7)+'s';d.style.animationDelay=(1+Math.random())+'s';row.appendChild(d);}
     box.appendChild(row);
   });
