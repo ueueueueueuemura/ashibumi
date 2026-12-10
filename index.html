@@ -311,17 +311,19 @@ body.scr .pt{background:var(--acc);color:#fff}
 body.scr .bar{border:.5vh solid #fff;background:rgba(0,0,0,.55);height:6vh}
 body.scr .bar i{background:repeating-linear-gradient(-45deg,var(--acc) 0 2.2vh,var(--acc2) 2.2vh 4.4vh)}
 
-/* ---- タイトル：バラエティのフリップ風ボード ---- */
-body.scr #s-title::before{display:none}
-body.scr #s-title .tcard{position:relative;width:min(80vw,150vh);min-height:62vh;justify-content:center;gap:2.6vh;padding:9vh 4vw 9vh;background-color:color-mix(in srgb,var(--acc) 22%,#fff);background-image:radial-gradient(color-mix(in srgb,var(--acc) 38%,#fff) 22%,transparent 24%);background-size:3.2vh 3.2vh;border:1vh solid #000;border-radius:3vh;box-shadow:0 0 0 2.2vh var(--acc2),0 0 0 3.2vh #000,2.4vh 2.4vh 0 3.2vh var(--acc);color:#111}
-body.scr #s-title .tcard::before{content:"";position:absolute;inset:-2.7vh;border-radius:4.6vh;background:repeating-linear-gradient(-45deg,#000 0 1.6vh,transparent 1.6vh 4.2vh);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);padding:1.7vh;opacity:.9;pointer-events:none}
-body.scr #s-title .tlab{position:absolute;top:0;left:50%;transform:translate(-50%,-62%) rotate(-2deg);white-space:nowrap;background:#000;color:var(--acc2);border:.6vh solid #fff;border-radius:1.2vh;box-shadow:.7vh .7vh 0 var(--acc);font-size:5vh;padding:.15em 1.2em;z-index:2}
-body.scr #s-title .tname{display:flex;flex-direction:column;align-items:center;gap:.16em;-webkit-text-stroke:0;text-shadow:none!important;position:relative}
-body.scr #s-title .tname .tl{display:block;font-family:"Dela Gothic One",sans-serif;color:#111!important;-webkit-text-stroke:0;text-shadow:none!important;background:#fff;border:.07em solid #000;padding:.02em .28em .06em;line-height:1.15;letter-spacing:.02em;box-shadow:.07em .07em 0 #000}
-body.scr #s-title .tname .tl{transform:rotate(-1.2deg)}
-body.scr #s-title .tname .tl.b{transform:rotate(1deg);background:var(--acc2)}
-body.scr #s-title .tname .catch{position:absolute;left:-3.6em;top:-1.05em;margin:0;font-size:.3em;font-family:"Mochiy Pop One",sans-serif;color:#fff!important;-webkit-text-stroke:0;text-shadow:none!important;background:#e4002b;border:.16em solid #000;border-radius:999px;padding:.35em .9em;transform:rotate(-9deg);box-shadow:.14em .14em 0 #000;z-index:1;white-space:nowrap}
-body.scr #s-title .tsub{position:absolute;bottom:0;left:50%;transform:translate(-50%,58%) rotate(1.5deg);white-space:nowrap;background:var(--acc);color:#fff;border:.6vh solid #000;border-radius:999px;box-shadow:.7vh .7vh 0 #000;font-size:4.6vh;padding:.2em 1.3em;z-index:2}
+/* ---- タイトル：バラエティ・テロップ ---- */
+body.scr #s-title .tcard{position:relative;gap:3.2vh;padding:0;background:none;border:0;box-shadow:none;color:#fff}
+body.scr #s-title .tlab{position:relative;transform:rotate(-2deg);white-space:nowrap;background:linear-gradient(#ff3b3b,#c40018);color:#fff;font-family:"Dela Gothic One",sans-serif;font-size:4.6vh;letter-spacing:.06em;padding:.22em 1.4em;border:.55vh solid #fff;border-radius:.4em;box-shadow:0 0 0 .55vh #000,.9vh .9vh 0 .55vh #000;animation:tpop .45s cubic-bezier(.2,1.6,.4,1) both}
+body.scr #s-title .tname{display:flex;flex-direction:column;align-items:center;gap:.04em;-webkit-text-stroke:0;text-shadow:none!important;position:relative;line-height:1.08}
+body.scr #s-title .tname .tl{position:relative;display:block;font-family:"Dela Gothic One",sans-serif;letter-spacing:.02em;color:#fff!important;-webkit-text-stroke:0;text-shadow:none!important;transform:rotate(-2deg) skewX(-4deg);animation:tslam .5s cubic-bezier(.2,1.5,.35,1) both;animation-delay:.15s;isolation:isolate}
+body.scr #s-title .tname .tl::before{content:attr(data-t);position:absolute;inset:0;z-index:-1;color:#000;-webkit-text-stroke:.17em #000;text-shadow:.04em .06em 0 #000,.08em .11em 0 #000,.12em .16em 0 #000;filter:drop-shadow(0 0 .045em var(--acc)) drop-shadow(0 0 .045em var(--acc)) drop-shadow(0 .03em .2em rgba(0,0,0,.6))}
+body.scr #s-title .tname .tl::after{content:attr(data-t);position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,#fff 0%,#fff 50%,#dfe3ea 54%,#fff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:.03em #000}
+body.scr #s-title .tname .tl.b{font-size:1.12em;animation-delay:.32s}
+body.scr #s-title .tname .tl.b::after{background:linear-gradient(180deg,#fff7b0 0%,#ffd400 46%,#ff8a00 54%,#ffc61a 100%);-webkit-background-clip:text;background-clip:text}
+body.scr #s-title .tname .catch{position:absolute;left:-1.6em;top:-1.5em;margin:0;font-size:.3em;font-family:"Mochiy Pop One",sans-serif;color:#000!important;-webkit-text-stroke:0;text-shadow:none!important;background:var(--acc2);border:.16em solid #000;border-radius:.3em;padding:.3em .8em;transform:rotate(-10deg);box-shadow:.14em .14em 0 #000;z-index:3;white-space:nowrap;animation:tpop .4s cubic-bezier(.2,1.6,.4,1) both;animation-delay:.6s}
+body.scr #s-title .tsub{position:relative;transform:skewX(-8deg);white-space:nowrap;background:#000;color:#fff;border:0;border-top:.5vh solid var(--acc);border-bottom:.5vh solid var(--acc);border-radius:0;box-shadow:none;font-size:4.6vh;padding:.25em 2.2em;animation:tpop .45s cubic-bezier(.2,1.4,.4,1) both;animation-delay:.5s}
+@keyframes tslam{0%{transform:rotate(-2deg) skewX(-4deg) scale(2.4);opacity:0}100%{transform:rotate(-2deg) skewX(-4deg) scale(1);opacity:1}}
+@keyframes tpop{0%{scale:.3;opacity:0}100%{scale:1;opacity:1}}
 </style>
 </head>
 <body>
@@ -2749,7 +2751,7 @@ var qrcode = function() {
 <script>
 {
 const PREFIX='aidiot-bnk26-7f3k9q2x/';
-const VER='27';
+const VER='28';
 function verCheck(){fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(x=>{const m=x.match(/const VER='(\d+)'/);if(m&&m[1]!==VER&&!(typeof busy==='function'&&busy()))location.replace(location.pathname+'?v='+m[1]+location.hash);}).catch(()=>{});}
 verCheck();setInterval(verCheck,60000);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
@@ -2925,7 +2927,7 @@ function markLast(a){const w=Math.max(0,...a.map(t=>t.rank));a.forEach(t=>{t.las
 function info(title,sub,rules){show($('v-screen'),'s-info');$('iTitle').textContent=title;$('iSub').textContent=sub||'';const u=$('iRules');u.textContent='';rules.forEach((r,i)=>{const li=h('li');li.append(h('b','',i+1),h('span','',r));u.appendChild(li)});}
 const TT={open:['私立アイディオット学園 大忘年会','班対抗 喧嘩3番勝負！','テッペン獲るのはどの班だ'],cola1:['二限目　ROUND 2','コーラ 早飲み対決','班の代表、前へ出ろ','一気に飲み干せ！'],cola2:['ROUND 2 延長戦','早飲み王決定戦','誰が1位か、予想を当てろ'],waru1:['一限目　ROUND 1','万歩計フリフリゲーム','個人戦'],waru2:['一限目　ROUND 1','万歩計 フリフリゲーム','ペアで振りまくれ','動きまくれ！'],quiz:['三限目　ROUND 3','この後〇〇さんは 何と言った？','全3問・4択','空気を読め！']};
 const SK={open:'os',cola1:'c1s',cola2:'c2s',quiz:'qs',waru1:'ws',waru2:'ws'};
-function titleCard(e){const t=TT[e];show($('v-screen'),'s-title');$('tLab').textContent=t[0];const tnE=$('tName');tnE.textContent='';if(t[3])tnE.appendChild(h('span','catch',t[3]));const ls=t[1].split(/[ 　]/);ls.forEach((x,i)=>tnE.appendChild(h('span','tl'+(i%2?' b':''),x)));const mx=Math.max(...ls.map(x=>x.length));tnE.style.fontSize='min('+(58/mx).toFixed(1)+'vw,'+(ls.length>1?15:19)+'vh)';$('tSub').textContent=t[2];}
+function titleCard(e){const t=TT[e];show($('v-screen'),'s-title');$('tLab').textContent=t[0];const tnE=$('tName');tnE.textContent='';if(t[3])tnE.appendChild(h('span','catch',t[3]));const ls=t[1].split(/[ 　]/);ls.forEach((x,i)=>{const e=h('span','tl'+(i===ls.length-1&&ls.length>1?' b':''),x);e.dataset.t=x;tnE.appendChild(e)});const mx=Math.max(...ls.map(x=>x.length));tnE.style.fontSize='min('+(58/mx).toFixed(1)+'vw,'+(ls.length>1?14:18)+'vh)';$('tSub').textContent=t[2];}
 function big(t,sub){show($('v-screen'),'s-big');$('bText').textContent=t;$('bText').style.fontSize='min('+(76/Math.max(t.length,4)).toFixed(1)+'vw,36vh)';$('bText').style.whiteSpace='nowrap';$('bSub').textContent=sub||'';}
 function screenTick(){
   const root=$('v-screen'),e=ev(),sc=state.sc||{};
