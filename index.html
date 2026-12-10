@@ -285,8 +285,15 @@ body.scr .row .nm{font-family:"Reggae One",sans-serif;font-weight:400}
 body.scr .row{grid-template-columns:2em minmax(0,1fr) auto}
 body.scr .row>div:nth-child(3){display:none}
 body.scr .row .no{color:var(--acc)}
-body.scr .row.top{background:linear-gradient(90deg,#fff6b0,#ffd34d)}
-body.scr .row.last{background:#aebccb;box-shadow:.22em .22em 0 #2b3947}
+body.scr .row.r1{background:linear-gradient(100deg,#fffbe0,#ffe066 38%,#ffb300)}
+body.scr .row.r2{background:linear-gradient(100deg,#ffffff,#e6ebf2 55%,#bfc8d4)}
+body.scr .row.r3{background:linear-gradient(100deg,#fff1e3,#f3c092 55%,#d48a4e)}
+body.scr .row.r4{background:linear-gradient(100deg,#f4f4f4,#d9d9d9 55%,#bdbdbd)}
+body.scr .row.r5{background:linear-gradient(100deg,#e4e4e4,#c4c4c4 55%,#a3a3a3)}
+body.scr .row.last{background:linear-gradient(100deg,#c9d4df,#9fb0c2 55%,#7f93a8);box-shadow:.22em .22em 0 #2b3947}
+body.scr .row.top{overflow:hidden}
+body.scr .row.top::after{content:"";position:absolute;top:-20%;bottom:-20%;left:-30%;width:22%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.95),transparent);transform:skewX(-20deg);animation:lvshine 2.2s ease-in-out infinite;pointer-events:none}
+@keyframes lvshine{0%{left:-30%}55%,100%{left:120%}}
 body.scr .badge{background:#000;color:var(--acc2);transform:rotate(-6deg)}
 body.scr .pt{background:var(--acc);color:#fff}
 body.scr .bar{border:.5vh solid #fff;background:rgba(0,0,0,.55);height:6vh}
@@ -567,7 +574,7 @@ function rankView(title,items,first,plain){
   const box=$('sRank');box.textContent='';
   box.style.setProperty('--fs','min('+(26/Math.max(items.length,4)).toFixed(1)+'vh,3.2vw)');
   items.forEach(t=>{
-    const row=h('div','row'+(plain?'':t.rank===1?' top':t.last?' last':''));if(!first)row.style.animationName='none';
+    const row=h('div','row r'+Math.min(t.rank,5)+(plain?'':t.rank===1?' top':t.last?' last':''));if(!first)row.style.animationName='none';
     const nm=h('div','nm',t.label);
     if(!plain&&(t.rank===1||t.last))nm.appendChild(h('span','badge',t.rank===1?'優勝':'ドンマイ…'));
     if(t.pt!=null)nm.appendChild(h('span','pt','+'+t.pt+'点'));
