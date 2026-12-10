@@ -591,6 +591,7 @@ function screenTick(){
       if(st==='title')titleCard(e);
       else if(st==='rules')info('コーラ早飲み対決','チーム代表戦',['各班の代表1人が前へ','合図で一斉にスタート','いちばん早く飲み干した人の勝ち','1位5点、2位4点 … 5位1点']);
       else if(st==='go')big('対決中！','いちばん早く飲み干すのは誰だ');
+      else if(st==='end')big('対決終了！','結果発表をお待ちください');
       else rankView('コーラ早飲み 結果発表',markLast(o.map((t,i)=>({rank:i+1,label:tn(t),frac:null,val:'',pt:Math.max(0,5-i)}))),first);
     });return;
   }
@@ -599,6 +600,8 @@ function screenTick(){
     once('c2'+st+'|'+JSON.stringify(c2)+(st==='entry'?JSON.stringify(entrants()):''),first=>{
       if(st==='title')titleCard(e);
       else if(st==='rules')info('早飲み王決定戦','コーラ早飲み 第2回戦',['有志が前に出て、早飲みで勝負','各班は「誰が1位になるか」を予想','予想が当たった班に3点']);
+      else if(st==='fight')big('対決中！','早飲み王は誰だ');
+      else if(st==='end')big('対決終了！','結果発表をお待ちください');
       else if(st==='entry'){
         show(root,'s-cards');$('cTitle').textContent='挑戦者、求ム！';const box=$('cCards');box.textContent='';
         const q=h('div','qrbox');q.innerHTML=$('qr').innerHTML;q.appendChild(h('p','','QRからエントリー'));q.style.flex='0 0 34vh';box.appendChild(q);
@@ -671,7 +674,7 @@ function setEv(e){
 const setSc=(k,v)=>pubState({sc:Object.assign({},state.sc,{[k]:v})});
 function arm(btn,label,fn){btn.onclick=()=>{if(btn.dataset.arm&&Date.now()<+btn.dataset.arm){btn.dataset.arm='';btn.textContent=label;fn();}else{btn.dataset.arm=Date.now()+3000;btn.textContent='もう一度押すと実行';setTimeout(()=>{if(btn.dataset.arm){btn.dataset.arm='';btn.textContent=label;}},3000);}};}
 function stepBtns(key,cur,labels){const d=h('div','steps');labels.forEach(([v,t])=>{const b=h('button',cur===v?'sel':'',t);b.onclick=()=>pubState({[key]:v});d.appendChild(b)});return d;}
-const C1=[['title','タイトル'],['rules','ルール'],['go','対決中'],['result','結果発表']],C2=[['title','タイトル'],['rules','ルール'],['entry','エントリー受付'],['go','出場者と予想'],['result','結果発表']];const c2Inp=[];
+const C1=[['title','タイトル'],['rules','ルール'],['go','対決中'],['end','対決終了'],['result','結果発表']],C2=[['title','タイトル'],['rules','ルール'],['entry','エントリー受付'],['go','出場者と予想'],['fight','対決中'],['end','対決終了'],['result','結果発表']];const c2Inp=[];
 const nameOf=e=>EV.find(x=>x[0]===e)[1].replace(/^\d\. /,'');
 function flow(){ // いまの画面と、次に進む操作
   const e=ev(),c=clock(),i=EV.findIndex(x=>x[0]===e),nx=EV[i+1];
