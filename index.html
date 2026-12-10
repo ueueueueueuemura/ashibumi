@@ -537,6 +537,9 @@ body.scr[data-view=s-lobby] #v-screen::after{content:"参戦上等"}
 body.scr[data-view=s-cards] #v-screen::after{content:"挑戦上等"}
 body.scr[data-view=s-count] #v-screen::after,body.scr[data-view=s-run] #v-screen::after,body.scr[data-view=s-big] #v-screen::after{content:"全力上等"}
 body.scr[data-view=s-reveal] #v-screen::after{content:"天下無敵"}
+
+.cpop{animation:cpop .9s cubic-bezier(.2,1.6,.4,1) both!important}
+@keyframes cpop{0%{transform:scale(2.4);opacity:0}35%{transform:scale(.92);opacity:1}55%{transform:scale(1.04)}100%{transform:scale(1);opacity:1}}
 </style>
 </head>
 <body>
@@ -2964,7 +2967,7 @@ var qrcode = function() {
 <script>
 {
 const PREFIX='aidiot-bnk26-7f3k9q2x/';
-const VER='50';
+const VER='51';
 function verCheck(){fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(x=>{const m=x.match(/const VER='(\d+)'/);if(m&&m[1]!==VER&&!(typeof busy==='function'&&busy()))location.replace(location.pathname+'?v='+m[1]+location.hash);}).catch(()=>{});}
 verCheck();setInterval(verCheck,60000);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
@@ -3157,6 +3160,16 @@ function screenTick(){
   if(e==='open'){once('open|',()=>titleCard(e));return;}
   if(e==='cola1'){
     const st=state.c1s||'title',o=sc.c1||[],c1n=sc.c1n||{};
+    if(st==='go'){
+      if(window.__c1st!=='go')window.__c1t0=performance.now();window.__c1st='go';
+      const el=performance.now()-window.__c1t0,ph=el<3000?String(3-Math.floor(el/1000)):el<4300?'s':'f';
+      once('c1go'+ph,()=>{
+        if(ph==='f')big('対決中！','いちばん早く飲み干すのは誰だ');
+        else if(ph==='s'){big('スタート！','飲め飲め飲め！');const b=$('bText');b.classList.remove('cpop');void b.offsetWidth;b.classList.add('cpop');}
+        else{show(root,'s-count');const c=$('sCount');c.textContent=ph;c.classList.remove('cpop');void c.offsetWidth;c.classList.add('cpop');}
+      });return;
+    }
+    window.__c1st=st;
     once('c1'+st+'|'+o.join('')+JSON.stringify(c1n),first=>{
       if(st==='title')titleCard(e);
       else if(st==='rules')info('コーラ早飲み対決！','班の代表戦',['各班の代表1人、前へ出ろ！','合図で一斉にスタート！','最速で飲み干したヤツの勝ち！','吹き出したら0点！'],RANKPTS.concat([['吹き出し','0点']]));
@@ -3255,7 +3268,7 @@ function setEv(e){
 const setSc=(k,v)=>pubState({sc:Object.assign({},state.sc,{[k]:v})});
 function arm(btn,label,fn){btn.onclick=()=>{if(btn.dataset.arm&&Date.now()<+btn.dataset.arm){btn.dataset.arm='';btn.textContent=label;fn();}else{btn.dataset.arm=Date.now()+3000;btn.textContent='もう一度押すと実行';setTimeout(()=>{if(btn.dataset.arm){btn.dataset.arm='';btn.textContent=label;}},3000);}};}
 function stepBtns(key,cur,labels){const d=h('div','steps');labels.forEach(([v,t])=>{const b=h('button',cur===v?'sel':'',t);b.onclick=()=>pubState({[key]:v});d.appendChild(b)});return d;}
-const C1=[['title','タイトル'],['rules','ルール'],['entry','エントリー受付'],['go','対決中'],['end','対決終了'],['result','結果発表']],C2=[['title','タイトル'],['rules','ルール'],['entry','エントリー受付'],['go','出場者と予想'],['fight','対決中'],['end','対決終了'],['result','結果発表']];const c2Inp=[];const QS=[['title','タイトル'],['rules','ルール'],['play','出題中'],['result','結果発表']];
+const C1=[['title','タイトル'],['rules','ルール'],['entry','エントリー受付'],['go','スタート'],['end','対決終了'],['result','結果発表']],C2=[['title','タイトル'],['rules','ルール'],['entry','エントリー受付'],['go','出場者と予想'],['fight','対決中'],['end','対決終了'],['result','結果発表']];const c2Inp=[];const QS=[['title','タイトル'],['rules','ルール'],['play','出題中'],['result','結果発表']];
 const nameOf=e=>EV.find(x=>x[0]===e)[1].replace(/^\d\. /,'');
 function flow(){ // いまの画面と、次に進む操作
   const e=ev(),c=clock(),i=EV.findIndex(x=>x[0]===e),nx=EV[i+1];
@@ -3275,7 +3288,7 @@ function flow(){ // いまの画面と、次に進む操作
 }
 let pKey='',dKey='',lKey='',sumUI=null;const openT=new Set();
 const GN={open:'オープニング',cola1:'② コーラ早飲み',cola2:'② コーラ 王決定戦',waru1:'① 万歩計不離不離 個人戦',waru2:'① 万歩計不離不離',quiz:'③ アイツはなんと言った？',total:'総合得点',now:'途中経過'};
-const NODES=[['open','title','タイトル'],['waru2','title','タイトル'],['waru2','rules','ルール'],['waru2','join','参加受付'],['cola1','title','タイトル'],['cola1','rules','ルール'],['cola1','entry','エントリー受付'],['cola1','go','対決中'],['cola1','end','対決終了'],['cola1','result','結果発表'],['quiz','title','タイトル'],['quiz','rules','ルール'],['quiz','play','出題中'],['quiz','result','結果発表'],['total','hide','結果発表'],['total','show','結果表示']];
+const NODES=[['open','title','タイトル'],['waru2','title','タイトル'],['waru2','rules','ルール'],['waru2','join','参加受付'],['cola1','title','タイトル'],['cola1','rules','ルール'],['cola1','entry','エントリー受付'],['cola1','go','スタート'],['cola1','end','対決終了'],['cola1','result','結果発表'],['quiz','title','タイトル'],['quiz','rules','ルール'],['quiz','play','出題中'],['quiz','result','結果発表'],['total','hide','結果発表'],['total','show','結果表示']];
 function curStep(){const e=ev();if(e==='open')return'title';if(e==='now')return'';if(e==='total')return state.tshow?'show':'hide';return state[SK[e]]||'title';}
 function busy(){const c=clock().p;return ev().startsWith('waru')&&(c==='count'||c==='run');}
 function jump(e,st){
