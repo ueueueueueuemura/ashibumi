@@ -540,6 +540,11 @@ body.scr[data-view=s-reveal] #v-screen::after{content:"天下無敵"}
 
 .cpop{animation:cpop .9s cubic-bezier(.2,1.6,.4,1) both!important}
 @keyframes cpop{0%{transform:scale(2.4);opacity:0}35%{transform:scale(.92);opacity:1}55%{transform:scale(1.04)}100%{transform:scale(1);opacity:1}}
+
+body.scr .row.spit{background:rgba(120,10,14,.55)!important;border-color:#e8262f!important}
+body.scr .row.spit .no{background:#e8262f!important;color:#fff!important;font-size:.75em!important}
+body.scr .row.spit .nm{color:#ffb3b3!important}
+body.scr .row.spit .badge{background:#e8262f;color:#fff}
 </style>
 </head>
 <body>
@@ -2967,7 +2972,7 @@ var qrcode = function() {
 <script>
 {
 const PREFIX='aidiot-bnk26-7f3k9q2x/';
-const VER='51';
+const VER='53';
 function verCheck(){fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(x=>{const m=x.match(/const VER='(\d+)'/);if(m&&m[1]!==VER&&!(typeof busy==='function'&&busy()))location.replace(location.pathname+'?v='+m[1]+location.hash);}).catch(()=>{});}
 verCheck();setInterval(verCheck,60000);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
@@ -3031,7 +3036,7 @@ function pts(){ // 総合得点
   const sc=state.sc||{},p={},d={};TEAMS.forEach(t=>{p[t]=0;d[t]={}});
   const add=(t,k,n)=>{if(p[t]==null)return;p[t]+=n;d[t][k]=(d[t][k]||0)+n};
   ['w2'].forEach(k=>{const r=rankMap(sc[k]);Object.keys(r).forEach(t=>add(t,k,Math.max(0,6-r[t])))});
-  (sc.c1||[]).forEach((t,i)=>add(t,'c1',Math.max(0,5-i)));
+  {const x=sc.c1x||{};(sc.c1||[]).filter(t=>!x[t]).forEach((t,i)=>add(t,'c1',Math.max(0,5-i)));}
   (sc.q||[]).forEach(q=>TEAMS.forEach(t=>{if(q&&q[t])add(t,'q',3)}));
   const ov=sc.ov||{};Object.keys(ov).forEach(k=>TEAMS.forEach(t=>{const v=(ov[k]||{})[t];if(v!=null&&v!==''&&isFinite(+v)){p[t]+=(+v)-(d[t][k]||0);d[t][k]=+v;}}));
   TEAMS.forEach(t=>{const a=+((sc.adj||{})[t])||0;if(a)add(t,'adj',a)});
@@ -3129,11 +3134,11 @@ function rankView(title,items,first,plain){
   items.forEach(t=>{
     const row=h('div','row r'+Math.min(t.rank,5)+(plain?'':t.rank===1?' top':t.last?' last':''));if(!first)row.style.animationName='none';
     const nm=h('div','nm',t.label);
-    if(!plain&&(t.rank===1||t.last))nm.appendChild(h('span','badge',t.rank===1?'優勝':'ドンマイ…'));
+    if(t.spit){row.classList.add('spit');nm.appendChild(h('span','badge','吹き出し'));}else if(!plain&&(t.rank===1||t.last))nm.appendChild(h('span','badge',t.rank===1?'優勝':'ドンマイ…'));
     if(t.pt!=null)nm.appendChild(h('span','pt','+'+t.pt+'点'));
     const tr=h('div',t.frac==null?'':'tr');if(t.frac!=null){const i=h('i');i.style.width=(t.frac*100)+'%';tr.appendChild(i);}
     const st=h('div','st',t.val);if(t.unit)st.appendChild(h('small','',t.unit));
-    row.append(h('div','no',t.rank+'位'),nm,tr,st);
+    row.append(h('div','no',t.noLabel||t.rank+'位'),nm,tr,st);
     if(t.last&&!plain)for(let k=0;k<14;k++){const d=h('i','drop');d.style.left=(3+Math.random()*94)+'%';d.style.animationDuration=(.7+Math.random()*.7)+'s';d.style.animationDelay=(1+Math.random())+'s';row.appendChild(d);}
     box.appendChild(row);
   });
@@ -3159,7 +3164,7 @@ function screenTick(){
   const root=$('v-screen'),e=ev(),sc=state.sc||{};
   if(e==='open'){once('open|',()=>titleCard(e));return;}
   if(e==='cola1'){
-    const st=state.c1s||'title',o=sc.c1||[],c1n=sc.c1n||{};
+    const st=state.c1s||'title',c1x=sc.c1x||{},o=(sc.c1||[]).filter(t=>!c1x[t]),c1n=sc.c1n||{};
     if(st==='go'){
       if(window.__c1st!=='go')window.__c1t0=performance.now();window.__c1st='go';
       const el=performance.now()-window.__c1t0,ph=el<3000?String(3-Math.floor(el/1000)):el<4300?'s':'f';
@@ -3170,7 +3175,7 @@ function screenTick(){
       });return;
     }
     window.__c1st=st;
-    once('c1'+st+'|'+o.join('')+JSON.stringify(c1n),first=>{
+    once('c1'+st+'|'+o.join('')+JSON.stringify(c1n)+JSON.stringify(c1x),first=>{
       if(st==='title')titleCard(e);
       else if(st==='rules')info('コーラ早飲み対決！','班の代表戦',['各班の代表1人、前へ出ろ！','合図で一斉にスタート！','最速で飲み干したヤツの勝ち！','吹き出したら0点！'],RANKPTS.concat([['吹き出し','0点']]));
       else if(st==='entry'){
@@ -3179,7 +3184,7 @@ function screenTick(){
       }
       else if(st==='go')big('対決中！','いちばん早く飲み干すのは誰だ');
       else if(st==='end')big('対決終了！','結果発表をお待ちください');
-      else rankView('コーラ早飲み 結果発表！',markLast(o.map((t,i)=>({rank:i+1,label:tn(t)+(c1n[t]?'　'+c1n[t]:''),frac:null,val:'',pt:Math.max(0,5-i)}))),first);
+      else rankView('コーラ早飲み 結果発表！',(TEAMS.some(t=>c1x[t])?(a=>a):markLast)(o.map((t,i)=>({rank:i+1,label:tn(t)+(c1n[t]?'　'+c1n[t]:''),frac:null,val:'',pt:Math.max(0,5-i)}))).concat(TEAMS.filter(t=>c1x[t]).map(t=>({rank:9,noLabel:'失格',spit:true,label:tn(t)+(c1n[t]?'　'+c1n[t]:''),frac:null,val:''}))),first);
     });return;
   }
   if(e==='cola2'){
@@ -3375,11 +3380,14 @@ function adminTick(){
   const body=$('aBody');body.textContent='';
   if(e==='open'){return;}
   if(e==='cola1'){
-    const o=sc.c1||[],c1n=sc.c1n||{},nm=t=>tn(t)+(c1n[t]?'　'+c1n[t]:'');
+    const x=sc.c1x||{},o=(sc.c1||[]).filter(t=>!x[t]),c1n=sc.c1n||{},nm=t=>tn(t)+(c1n[t]?'　'+c1n[t]:'');
     body.appendChild(h('div','h','順位'));
-    const pk=h('div','pick');TEAMS.forEach(t=>{const b=h('button',o.includes(t)?'sel':'',nm(t));b.disabled=o.includes(t);b.onclick=()=>setSc('c1',o.concat(t));pk.appendChild(b)});body.appendChild(pk);
-    const bx=h('div','box olist',o.length?'':'–');o.forEach((t,i)=>bx.appendChild(h('div','',(i+1)+'位　'+nm(t)+'（'+Math.max(0,5-i)+'点）')));body.appendChild(bx);
-    const rs=h('button','line','順位をやり直す');rs.style.cssText='margin-top:14px;font-size:16px;padding:12px 24px';rs.onclick=()=>setSc('c1',[]);body.appendChild(rs);
+    const pk=h('div','pick');TEAMS.forEach(t=>{const b=h('button',o.includes(t)?'sel':'',nm(t));b.disabled=o.includes(t)||!!x[t];b.onclick=()=>setSc('c1',o.concat(t));pk.appendChild(b)});body.appendChild(pk);
+    body.appendChild(h('div','h','吹き出し（0点）'));
+    const px=h('div','pick');TEAMS.forEach(t=>{const b=h('button',x[t]?'sel':'',nm(t));b.onclick=()=>{const nx=Object.assign({},x);if(nx[t])delete nx[t];else nx[t]=true;pubState({sc:Object.assign({},state.sc,{c1x:nx,c1:(sc.c1||[]).filter(u=>u!==t||!nx[t])})});};px.appendChild(b)});body.appendChild(px);
+    const xs=TEAMS.filter(t=>x[t]);
+    const bx=h('div','box olist',o.length||xs.length?'':'–');o.forEach((t,i)=>bx.appendChild(h('div','',(i+1)+'位　'+nm(t)+'（'+Math.max(0,5-i)+'点）')));xs.forEach(t=>bx.appendChild(h('div','','吹き出し　'+nm(t)+'（0点）')));body.appendChild(bx);
+    const rs=h('button','line','順位をやり直す');rs.style.cssText='margin-top:14px;font-size:16px;padding:12px 24px';rs.onclick=()=>pubState({sc:Object.assign({},state.sc,{c1:[],c1x:{}})});body.appendChild(rs);
   }else if(e==='cola2'){
     const c2=Object.assign({names:[],pred:{}},sc.c2),names=c2.names||[];
     body.appendChild(h('div','h','各班の予想'));
