@@ -373,6 +373,20 @@ body.scr .chip{border-radius:0}
 
 body.scr .pc .pn{white-space:nowrap;font-size:min(2.3vw,5vh)!important}
 body.scr .stitle,body.scr #bText,body.scr #s-title .tname .tl{-webkit-text-stroke:.035em #fff}
+
+/* キラーン */
+body.scr #s-title .tname .tl{position:relative}
+body.scr #s-title .tname .tl::after{content:"";position:absolute;right:-.42em;top:-.3em;width:.9em;height:.9em;background:#fff;clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%);filter:drop-shadow(0 0 .08em #fff) drop-shadow(0 0 .2em var(--acc));transform:scale(0);animation:kira 2.8s ease-in-out infinite;animation-delay:1.1s;pointer-events:none}
+body.scr #s-title .tname .tl.b::after{right:auto;left:-.35em;top:auto;bottom:-.15em;width:.75em;height:.75em;animation-delay:2.4s}
+@keyframes kira{0%,62%{transform:scale(0) rotate(0)}72%{transform:scale(1.25) rotate(45deg)}80%{transform:scale(.7) rotate(70deg)}90%,100%{transform:scale(0) rotate(90deg)}}
+body.scr #s-title .tname::after{content:"";position:absolute;left:-.55em;right:-.55em;top:8%;bottom:4%;z-index:-1;background:linear-gradient(105deg,transparent 0 40%,rgba(255,255,255,.75) 48%,rgba(255,255,255,.95) 50%,rgba(255,255,255,.75) 52%,transparent 60%) no-repeat;background-size:250% 100%;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 160' preserveAspectRatio='none'%3E%3Cfilter id='r' x='-10%25' y='-30%25' width='120%25' height='160%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035 .5' numOctaves='3' seed='7'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='34'/%3E%3C/filter%3E%3Cg filter='url(%23r)'%3E%3Cpath d='M18 46 Q160 18 330 26 T590 30 L582 122 Q420 140 250 132 T12 118 Z'/%3E%3Cpath d='M40 18 L300 10 L560 14 L556 24 L60 30 Z' opacity='.6'/%3E%3Cpath d='M30 140 L280 146 L570 136 L566 148 L40 154 Z' opacity='.5'/%3E%3C/g%3E%3C/svg%3E") center/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 160' preserveAspectRatio='none'%3E%3Cfilter id='r' x='-10%25' y='-30%25' width='120%25' height='160%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035 .5' numOctaves='3' seed='7'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='34'/%3E%3C/filter%3E%3Cg filter='url(%23r)'%3E%3Cpath d='M18 46 Q160 18 330 26 T590 30 L582 122 Q420 140 250 132 T12 118 Z'/%3E%3Cpath d='M40 18 L300 10 L560 14 L556 24 L60 30 Z' opacity='.6'/%3E%3Cpath d='M30 140 L280 146 L570 136 L566 148 L40 154 Z' opacity='.5'/%3E%3C/g%3E%3C/svg%3E") center/100% 100% no-repeat;transform:rotate(-3deg);mix-blend-mode:overlay;animation:glint 2.8s ease-in-out infinite;animation-delay:.9s}
+@keyframes glint{0%{background-position:130% 0}45%,100%{background-position:-30% 0}}
+body.scr #s-title.op .lb{position:relative;overflow:hidden}
+body.scr #s-title.op .lb::after{content:"";position:absolute;top:-20%;bottom:-20%;left:-40%;width:22%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.85),transparent);transform:skewX(-20deg);animation:lbshine 3.6s ease-in-out infinite;animation-delay:.6s}
+@keyframes lbshine{0%{left:-40%}35%,100%{left:130%}}
+body.scr #s-title.op .crest{position:relative}
+body.scr #s-title.op .crest::after{content:"";position:absolute;right:-.6vh;top:-.6vh;width:5vh;height:5vh;background:#fff;clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%);filter:drop-shadow(0 0 .6vh #fff);transform:scale(0);animation:kira 3.6s ease-in-out infinite;animation-delay:.3s}
+body.scr #bText,body.scr #s-run>.d:first-child{position:relative}
 </style>
 </head>
 <body>
@@ -2800,7 +2814,7 @@ var qrcode = function() {
 <script>
 {
 const PREFIX='aidiot-bnk26-7f3k9q2x/';
-const VER='31';
+const VER='32';
 function verCheck(){fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(x=>{const m=x.match(/const VER='(\d+)'/);if(m&&m[1]!==VER&&!(typeof busy==='function'&&busy()))location.replace(location.pathname+'?v='+m[1]+location.hash);}).catch(()=>{});}
 verCheck();setInterval(verCheck,60000);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
