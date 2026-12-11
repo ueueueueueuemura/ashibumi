@@ -677,6 +677,29 @@ body.scr[data-ev=total] #s-big{background:#120600!important}
 body.scr[data-ev=total] #s-big::before{left:-6%!important;top:-6%!important;width:112%!important;height:112%!important;margin:0!important;background:url(kekka2.jpg) center/cover no-repeat!important;-webkit-mask:none!important;mask:none!important;filter:blur(3.5vh) brightness(.5) saturate(1.2);animation:none!important;opacity:1!important}
 body.scr[data-ev=total] #s-big::after{left:0!important;top:0!important;width:100%!important;height:100%!important;margin:0!important;border-radius:0!important;background:url(kekka2.jpg) center top/cover no-repeat!important;animation:kekin 1s cubic-bezier(.2,1.4,.4,1) both,kekpulse 2.4s ease-in-out 1s infinite alternate!important;z-index:1!important;filter:drop-shadow(0 0 4vh rgba(255,200,60,.55))}
 body.scr[data-ev=total] #s-big #bText{display:none!important}
+/* 総合 結果発表：一文字ずつドン */
+body.scr[data-ev=total] #s-big::after{background-image:url(kekka3.jpg)!important;animation:kekin2 1.2s ease-out both!important;filter:none!important}
+@keyframes kekin2{from{transform:scale(1.12);opacity:0;filter:brightness(2)}to{transform:scale(1);opacity:1;filter:brightness(1)}}
+body.scr #s-big .kkfx{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+body.scr #s-big .kkt{position:absolute;left:0;right:0;top:3vh;display:flex;justify-content:center;gap:1.2vw}
+body.scr #s-big .kkc{position:relative;display:inline-block;font-family:var(--mi);font-weight:900;font-size:min(27vh,16.5vw);line-height:1.08;color:transparent;background:linear-gradient(180deg,#fffbe6 0%,#ffe48a 22%,#f6b92e 46%,#a86a12 54%,#f7cf55 72%,#fff3b8 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-stroke:.012em #5a3204;filter:drop-shadow(0 .025em 0 #7a4a08) drop-shadow(0 .05em 0 #4a2a04) drop-shadow(0 .09em .06em rgba(0,0,0,.6)) drop-shadow(0 0 .12em rgba(255,200,60,.65));opacity:0;animation:kkin .55s cubic-bezier(.2,1.5,.35,1) var(--d) both}
+@keyframes kkin{0%{opacity:0;transform:scale(3.2) translateY(-8%);filter:blur(1.2vh) brightness(2.2)}55%{opacity:1;transform:scale(.9);filter:blur(0) brightness(1.6)}75%{transform:scale(1.06)}100%{opacity:1;transform:scale(1);filter:drop-shadow(0 .025em 0 #7a4a08) drop-shadow(0 .05em 0 #4a2a04) drop-shadow(0 .09em .06em rgba(0,0,0,.6)) drop-shadow(0 0 .12em rgba(255,200,60,.65))}}
+body.scr #s-big .kkc .kkfl{position:absolute;left:50%;top:50%;width:1.6em;height:1.6em;margin:-.8em 0 0 -.8em;border-radius:50%;background:radial-gradient(closest-side,rgba(255,250,220,.95),rgba(255,200,80,.5) 45%,transparent);opacity:0;animation:kkfl .6s ease-out calc(var(--d) + .22s) both}
+@keyframes kkfl{0%{opacity:0;transform:scale(.3)}30%{opacity:1}100%{opacity:0;transform:scale(1.5)}}
+body.scr #s-big .kkc::after{content:attr(data-c);position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.95) 50%,transparent 65%);-webkit-background-clip:text;background-clip:text;color:transparent;background-size:300% 100%;mix-blend-mode:screen;animation:kkshine 2.6s ease-in-out calc(3.3s + var(--d)*.15) infinite}
+@keyframes kkshine{0%{background-position:120% 0}45%,100%{background-position:-120% 0}}
+body.scr #s-big .kkflash{position:absolute;inset:0;background:radial-gradient(circle at 50% 22%,#fff 0,rgba(255,235,160,.9) 25%,rgba(255,200,60,0) 70%);opacity:0;animation:kkflash .9s ease-out 3.2s both}
+@keyframes kkflash{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
+body.scr #s-big .kkrays{position:absolute;left:50%;top:22%;width:160vmax;height:160vmax;margin:-80vmax 0 0 -80vmax;background:repeating-conic-gradient(from 0deg,rgba(255,236,160,.28) 0 4deg,transparent 4deg 12deg);-webkit-mask:radial-gradient(circle,#000 0,rgba(0,0,0,.5) 25%,transparent 55%);mask:radial-gradient(circle,#000 0,rgba(0,0,0,.5) 25%,transparent 55%);opacity:0;mix-blend-mode:screen;animation:kkrays 1s ease-out 3.2s both,gspin 40s linear 3.2s infinite}
+@keyframes kkrays{from{opacity:0}to{opacity:1}}
+body.scr #s-big .kksp i{position:absolute;width:2.2vh;height:2.2vh;transform:scale(var(--s));background:radial-gradient(closest-side,#fff,rgba(255,230,140,.9) 30%,transparent);clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);animation:kktw 1.8s ease-in-out infinite;opacity:0}
+@keyframes kktw{0%,100%{opacity:0;transform:scale(calc(var(--s)*.3)) rotate(0)}50%{opacity:1;transform:scale(var(--s)) rotate(45deg)}}
+body.scr #s-big .kkburst{position:absolute;left:50%;top:22%}
+body.scr #s-big .kkburst i{position:absolute;width:1.4vh;height:2.2vh;background:linear-gradient(#fff3b0,#f0b52a);border-radius:.2vh;opacity:0;animation:kkb 1.6s cubic-bezier(.15,.7,.3,1) 3.25s both}
+body.scr #s-big .kkburst i:nth-child(3n){background:linear-gradient(#fff,#ffd96a);width:1vh;height:1vh;border-radius:50%}
+body.scr #s-big .kkburst i:nth-child(4n){background:linear-gradient(#ff6a6a,#c8141c)}
+@keyframes kkb{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--x),calc(var(--y) + 18vh)) rotate(var(--r))}}
+
 @keyframes kekin{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
 @keyframes kekpulse{from{transform:scale(1)}to{transform:scale(1.03)}}
 
@@ -3191,7 +3214,7 @@ var qrcode = function() {
 <script>
 {
 const PREFIX='aidiot-bnk26-7f3k9q2x/';
-const VER='66';
+const VER='67';
 function verCheck(){fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(x=>{const m=x.match(/const VER='(\d+)'/);if(m&&m[1]!==VER&&!(typeof busy==='function'&&busy()))location.replace(location.pathname+'?v='+m[1]+location.hash);}).catch(()=>{});}
 verCheck();setInterval(verCheck,60000);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
@@ -3416,6 +3439,7 @@ const QDEF=[{q:'この後どうなった？',stop:4,back:1.5,c:['見事にスイ
 const qcfg=n=>{const d=QDEF[n-1],o=(state.qcfg||[])[n-1]||{};return Object.assign({},d,o,{c:[0,1,2,3].map(i=>((o.c||[])[i]!=null&&(o.c||[])[i]!=='')?o.c[i]:d.c[i])});};
 const SK={open:'os',cola1:'c1s',cola2:'c2s',quiz:'qs',waru1:'ws',waru2:'ws'};
 function titleCard(e){const t=TT[e];show($('v-screen'),'s-title');const op=e==='open';$('s-title').classList.toggle('op',op);const lb=$('tLab');lb.textContent='';if(op){const q=t[0].split('　');lb.appendChild(h('span','crest','愛'));lb.appendChild(h('span','ls',q[0]));lb.appendChild(h('span','lb',q[1]));}else lb.textContent=t[0];const tnE=$('tName');tnE.textContent='';if(t[3])tnE.appendChild(h('span','catch',t[3]));const ls=t[1].split(/[ 　]/);ls.forEach((x,i)=>{const e=h('span','tl'+(i===ls.length-1&&ls.length>1?' b':''));x.split(/(\d+)/).forEach(p=>{if(!p)return;if(/^\d+$/.test(p))e.appendChild(h('span','num',p));else e.appendChild(document.createTextNode(p))});e.dataset.t=x;tnE.appendChild(e)});const mx=Math.max(...ls.map(x=>x.length));tnE.style.fontSize='min('+((op?50:58)/mx).toFixed(1)+'vw,'+(op?12:ls.length>1?14:18)+'vh)';$('tSub').textContent=t[2];}
+function kekkaFx(){const v=$('s-big');v.querySelectorAll('.kkfx').forEach(x=>x.remove());const f=h('div','kkfx');const T=h('div','kkt');'結果発表'.split('').forEach((ch,i)=>{const sp=h('span','kkc',ch);sp.dataset.c=ch;sp.style.setProperty('--d',(0.7+i*0.6)+'s');sp.appendChild(h('i','kkfl'));T.appendChild(sp);});f.appendChild(T);f.appendChild(h('div','kkflash'));f.appendChild(h('div','kkrays'));const sp=h('div','kksp');for(let i=0;i<34;i++){const d=h('i','');d.style.cssText='left:'+(Math.random()*100).toFixed(1)+'%;top:'+(Math.random()*100).toFixed(1)+'%;--s:'+(0.6+Math.random()*1.6).toFixed(2)+';animation-delay:'+(Math.random()*2.4).toFixed(2)+'s';sp.appendChild(d);}f.appendChild(sp);const bu=h('div','kkburst');for(let i=0;i<40;i++){const a=Math.random()*Math.PI*2,r=30+Math.random()*45;const d=h('i','');d.style.setProperty('--x',(Math.cos(a)*r).toFixed(1)+'vw');d.style.setProperty('--y',(Math.sin(a)*r*0.75).toFixed(1)+'vh');d.style.setProperty('--r',(Math.random()*720-360).toFixed(0)+'deg');bu.appendChild(d);}f.appendChild(bu);v.appendChild(f);clearTimeout(window.__kkT);window.__kkT=setTimeout(()=>{const vs=$('v-screen');vs.classList.remove('shake');void vs.offsetWidth;vs.classList.add('shake');},3250);}
 function big(t,sub){show($('v-screen'),'s-big');$('bText').textContent=t;$('bText').style.fontSize='min('+(76/Math.max(t.length,4)).toFixed(1)+'vw,36vh)';$('bText').style.whiteSpace='nowrap';$('bSub').textContent=sub||'';}
 function qvPlay(v){v.muted=false;const p=v.play();if(p)p.catch(()=>{v.muted=true;v.play().catch(()=>{});$('qvSnd').classList.add('on');});}
 function qvStopUI(cfg){const ov=$('qvOv');ov.textContent='';ov.className='stop';const w=h('div','qvwait','ちょっと待て！');const q=h('div','qvq',cfg.q);ov.append(w,q);}
@@ -3517,7 +3541,7 @@ function screenTick(){
   if(e==='total'){
     const {p}=pts();
     once('total'+(state.tshow?1:0)+'|'+JSON.stringify(p)+'|'+(state.trev||0),first=>{
-      if(!state.tshow){window.__trev=null;big('結果発表','');return}
+      if(!state.tshow){window.__trev=null;big('結果発表','');kekkaFx();return}
       const max=Math.max(1,...Object.values(p));
       const a=TEAMS.map(t=>({label:tn(t),val:p[t],unit:'点',frac:p[t]/max,v:p[t]}));a.forEach(t=>{t.rank=a.filter(x=>x.v>t.v).length+1});a.sort((x,y)=>x.rank-y.rank);
       markLast(a);const n=a.length,S=Math.max(1,n-1),tr=Math.min(S,+state.trev||0),fin=tr>=S,was=window.__trev,fresh=new Set();
