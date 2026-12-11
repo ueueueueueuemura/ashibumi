@@ -3191,7 +3191,7 @@ var qrcode = function() {
 <script>
 {
 const PREFIX='aidiot-bnk26-7f3k9q2x/';
-const VER='64';
+const VER='65';
 function verCheck(){fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(x=>{const m=x.match(/const VER='(\d+)'/);if(m&&m[1]!==VER&&!(typeof busy==='function'&&busy()))location.replace(location.pathname+'?v='+m[1]+location.hash);}).catch(()=>{});}
 verCheck();setInterval(verCheck,60000);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
@@ -3428,8 +3428,8 @@ function qvTick(n,ph){
     if(ph==='ready'){v.pause();seek(0);ov.className='ready';ov.append(h('div','qvno','第'+n+'問'));}
     else if(ph==='play'){seek(0);qvPlay(v);}
     else if(ph==='think'){v.pause();if(cfg.stop>0)seek(cfg.stop);ov.className='think';
-      const top=h('div','qvtop');const dn=h('div','qvdone');dn.id='qvDone';TEAMS.forEach(t=>{const x=h('span','',tn(t));x.dataset.t=t;dn.appendChild(x)});top.append(h('div','qvlab','シンキングタイム！'),h('div','qvq sm',cfg.q),dn);
-      const cnt=h('div','qvcnt','30');cnt.id='qvCnt';
+      const top=h('div','qvtop');const dn=h('div','qvdone');dn.id='qvDone';TEAMS.forEach(t=>{const x=h('span','',tn(t));x.dataset.t=t;dn.appendChild(x)});const lab=h('div','qvlab','第'+n+'問');lab.id='qvLab';top.append(lab,h('div','qvq sm',cfg.q),dn);
+      const cnt=h('div','qvcnt','30');cnt.id='qvCnt';cnt.style.visibility='hidden';
       const ch=h('div','qvch');cfg.c.forEach((c,i)=>{const d=h('div','qvc');d.append(h('b','','ABCD'[i]),h('span','',c||'（未入力）'));ch.appendChild(d)});
       ov.append(top,cnt,ch);}
     else if(ph==='all'){v.pause();ov.className='rev all';const ta=teamAns(n);
@@ -3445,7 +3445,7 @@ function qvTick(n,ph){
   });
   const S=window.__qv;if(!S)return;
   if(ph==='play'&&!S.stopped&&cfg.stop>0&&v.currentTime>=cfg.stop){v.pause();S.stopped=true;qvStopUI(cfg);}
-  if(ph==='think'){const ta=teamAns(n),dn=$('qvDone');if(dn)[...dn.children].forEach(x=>x.classList.toggle('on',ta[x.dataset.t]!=null));const rem=30-Math.floor((performance.now()-S.t0)/1000),c=$('qvCnt');if(c){if(rem>0&&!state.qcut){if(c.textContent!==String(rem))c.textContent=rem;}else if(!S.end){S.end=true;c.textContent='終了！';c.classList.add('end');}}}
+  if(ph==='think'){const ta=teamAns(n),dn=$('qvDone');if(dn)[...dn.children].forEach(x=>x.classList.toggle('on',ta[x.dataset.t]!=null));const lb=$('qvLab'),c0=$('qvCnt');if(state.qgo&&!S.go){S.go=performance.now();S.end=false;if(lb){lb.textContent='シンキングタイム！';lb.style.animation='none';void lb.offsetWidth;lb.style.animation='cpop .7s cubic-bezier(.2,1.6,.4,1) both';}if(c0){c0.textContent='30';c0.classList.remove('end');c0.style.visibility='';}}else if(!state.qgo&&S.go){S.go=0;if(lb){lb.textContent='第'+n+'問';lb.style.animation='';}if(c0)c0.style.visibility='hidden';}if(!S.go)return;const rem=30-Math.floor((performance.now()-S.go)/1000),c=$('qvCnt');if(c){if(rem>0&&!state.qcut){if(c.textContent!==String(rem))c.textContent=rem;}else if(!S.end){S.end=true;c.textContent='終了！';c.classList.add('end');}}}
 }
 function screenTick(){
   const root=$('v-screen'),e=ev(),sc=state.sc||{};
@@ -3575,7 +3575,7 @@ function flow(){ // いまの画面と、次に進む操作
   const toNext=nx?{label:'次のゲームへ：'+nameOf(nx[0]),run:()=>setEv(nx[0])}:null;
   if(e==='open')return{now:'チーム対抗3番勝負！',next:toNext};
   if(e==='cola1'||e==='cola2'||e==='quiz'){const L=e==='cola1'?C1:e==='quiz'?QS:C2,k=SK[e],st=state[k]||'title',j=Math.max(0,L.findIndex(x=>x[0]===st));
-    return{now:L[j][1],next:j<L.length-1?{label:L[j+1][1]+'を投影',run:()=>{const go=()=>pubState(Object.assign({[k]:L[j+1][0]},e==='quiz'?{qp:'ready',qcut:0}:{}));if(e==='cola1'&&L[j+1][0]==='result')colaConfirm(go);else go();}}:toNext};}
+    return{now:L[j][1],next:j<L.length-1?{label:L[j+1][1]+'を投影',run:()=>{const go=()=>pubState(Object.assign({[k]:L[j+1][0]},e==='quiz'?{qp:'ready',qcut:0,qgo:0}:{}));if(e==='cola1'&&L[j+1][0]==='result')colaConfirm(go);else go();}}:toNext};}
   if(e.startsWith('waru')){
     if(c.p==='lobby'){
       if((state.ws||'title')==='title')return{now:'タイトル',next:{label:'ルールを投影',run:()=>pubState({ws:'rules'})}};
@@ -3601,7 +3601,7 @@ function colaConfirm(run){const sc=state.sc||{},x=sc.c1x||{},o=(sc.c1||[]).filte
 function jump(e,st){
   if(busy())return;
   const patch={ev:e};
-  if(e==='total'){patch.tshow=st==='show';patch.trev=0;}else if(SK[e])patch[SK[e]]=st;if(e==='quiz'){patch.qp='ready';patch.qcut=0;}
+  if(e==='total'){patch.tshow=st==='show';patch.trev=0;}else if(SK[e])patch[SK[e]]=st;if(e==='quiz'){patch.qp='ready';patch.qcut=0;patch.qgo=0;}
   if(e.startsWith('waru')){const m=e.slice(4);if(m!==(state.wm||'1'))Object.assign(patch,wipePlayers(),{wm:m});else if(state.phase!=='lobby')Object.assign(patch,{phase:'lobby',round:rand(),startAt:0});}
   if(e==='cola1'&&st==='result'&&!(ev()==='cola1'&&state.c1s==='result')){colaConfirm(()=>pubState(patch));return;}
   pubState(patch);
@@ -3680,7 +3680,7 @@ function adminTick(){
     return;
   }
   if(e==='cola2'){const en=entrants(),cur=((state.sc||{}).c2||{}).names||[],ek=JSON.stringify([en,cur]),box=$('aEnt');if(box&&box.dataset.k!==ek){box.dataset.k=ek;box.textContent='';en.forEach(x=>{const used=cur.includes(x.name);const b=h('button',used?'sel':'','＋ '+x.name+'（'+tn(x.team)+'）');b.disabled=used;b.onclick=()=>{const c2=Object.assign({names:[],pred:{}},(state.sc||{}).c2);const n=(c2.names||[]).slice();let i=0;while(i<6&&n[i])i++;if(i>=6)return;n[i]=x.name;if(c2Inp[i])c2Inp[i].value=x.name;setSc('c2',Object.assign({},c2,{names:n}));};box.appendChild(b)});}}
-  const sc=state.sc||{},key=e+JSON.stringify([sc,state.c1s,state.c2s,state.tshow,state.qs,state.qp,state.qcfg,state.qk,state.qcut,e==='quiz'?[1,2,3].map(teamAns):0,e==='quiz'?qJoin():0]);if(key===dKey)return;dKey=key;
+  const sc=state.sc||{},key=e+JSON.stringify([sc,state.c1s,state.c2s,state.tshow,state.qs,state.qp,state.qcfg,state.qk,state.qcut,state.qgo,e==='quiz'?[1,2,3].map(teamAns):0,e==='quiz'?qJoin():0]);if(key===dKey)return;dKey=key;
   const body=$('aBody');body.textContent='';
   if(e==='open'){return;}
   if(e==='cola1'){
@@ -3706,8 +3706,8 @@ function adminTick(){
     if(m){const n=+m[1],cfg=qcfg(n),ph=state.qp||'ready';
       body.appendChild(h('div','h','第'+n+'問'));
       const score=a=>{const ta=teamAns(n);if(!Object.keys(ta).length)return{};const nq=[0,1,2].map(i=>Object.assign({},q[i]));nq[n-1]={};TEAMS.forEach(t=>{if(ta[t]===a)nq[n-1][t]=1});return{sc:Object.assign({},state.sc,{q:nq})};};
-      const ctl=h('div','pick');[['play','▶ 再生'],['think','シンキングタイム'],['all','全班の回答'],['ans','正解VTR'],['rev','正解発表']].forEach(([k,l])=>{const b=h('button',ph===k?'sel':'',l);b.onclick=()=>pubState(Object.assign({qp:k,qcut:0},k==='rev'?score(+cfg.a||0):{}));ctl.appendChild(b)});body.appendChild(ctl);
-      if(ph==='think'){const cb=h('button','line',state.qcut?'カウント打ち切り済み':'カウントを打ち切る ■');cb.style.cssText='margin-top:8px;font-size:15px;padding:10px 20px';cb.disabled=!!state.qcut;cb.onclick=()=>pubState({qcut:1});body.appendChild(cb);}
+      const ctl=h('div','pick');[['play','▶ 再生'],['think','問題を表示'],['all','全班の回答'],['ans','正解VTR'],['rev','正解発表']].forEach(([k,l])=>{const b=h('button',ph===k?'sel':'',l);b.onclick=()=>pubState(Object.assign({qp:k,qcut:0,qgo:0},k==='rev'?score(+cfg.a||0):{}));ctl.appendChild(b)});body.appendChild(ctl);
+      if(ph==='think'){const gb=h('button','primary',state.qgo?'シンキングタイム中':'シンキングタイムスタート！');gb.style.cssText='margin-top:10px;width:100%;font-size:18px;padding:14px';gb.disabled=!!state.qgo;gb.onclick=()=>pubState({qgo:Date.now()});body.appendChild(gb);if(state.qgo){const cb=h('button','line',state.qcut?'カウント打ち切り済み':'カウントを打ち切る ■');cb.style.cssText='margin-top:8px;font-size:15px;padding:10px 20px';cb.disabled=!!state.qcut;cb.onclick=()=>pubState({qcut:1});body.appendChild(cb);}}
       {const ta=teamAns(n);body.appendChild(h('div','h','第'+n+'問　各班の回答'));const bx=h('div','box qta');TEAMS.forEach(t=>bx.appendChild(h('span','',tn(t)+'：'+(ta[t]==null?'–':'ABCD'[ta[t]]))));body.appendChild(bx);}
       const save=patch=>{const all=[0,1,2].map(i=>Object.assign({},(state.qcfg||[])[i]));all[n-1]=Object.assign(all[n-1],patch);pubState({qcfg:all});};
       const grid=h('div','qcfg');
