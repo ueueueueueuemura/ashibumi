@@ -567,13 +567,18 @@ body.scr #s-qv.view{padding:0!important;position:fixed;inset:0;z-index:5;backgro
 #qvOv .qvc{display:flex;align-items:center;gap:1.2vw;background:rgba(10,10,12,.85);border:.25vh solid rgba(255,255,255,.3);padding:1.2vh 1.6vw;font-family:var(--go);font-weight:900;font-size:4.2vh;color:#fff}
 #qvOv .qvc b{display:grid;place-items:center;width:1.6em;height:1.6em;flex:none;background:var(--acc);color:#fff;font-family:"Dela Gothic One",sans-serif}
 #qvOv.ans{background:rgba(0,0,0,.55)}
-#qvOv.rev{background:rgba(0,0,0,.78);gap:3.4vh;padding:5vh 5vw}
+#qvOv.rev{background:rgba(0,0,0,.78);gap:6vh;padding:5vh 6vw}
 #qvOv .qvrl{font-family:var(--brush);font-size:11vh;line-height:1.1;color:#fff;-webkit-text-stroke:.03em #fff;filter:drop-shadow(.04em .05em 0 var(--acc));animation:cpop .7s cubic-bezier(.2,1.6,.4,1) both}
-#qvOv .qvra{display:flex;align-items:center;gap:2vw;max-width:88vw;background:#ffd23f;color:#111;padding:2vh 3vw;box-shadow:.9vh .9vh 0 #000;font-family:var(--go);font-weight:900;font-size:min(9vh,var(--rfs,9vh));white-space:nowrap;animation:cpop .8s cubic-bezier(.2,1.6,.4,1) .9s both}
-#qvOv .qvra b{display:grid;place-items:center;width:1.5em;height:1.5em;flex:none;background:#111;color:#ffd23f;font-family:"Dela Gothic One",sans-serif}
-#qvOv .qvrt{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:1.6vh 1.4vw;max-width:88vw;font-family:var(--go);font-weight:900;font-size:5vh;color:#fff;animation:rise .6s ease-out 1.7s both}
-#qvOv .qvrt span{background:var(--acc);padding:.2em .8em}
-#qvOv .qvrt em{font-style:normal;background:#fff;color:#111;padding:.2em .7em}
+#qvOv.rev .qvch{gap:2.4vh 2.4vw;grid-auto-rows:1fr}
+#qvOv.rev .qvc{font-size:min(4.8vh,2.7vw);padding:2.4vh 2vw}
+#qvOv.rev .qvc span{text-align:left;text-wrap:balance;word-break:auto-phrase;line-height:1.35}
+#qvOv.rev .qvc.miss{animation:qvmiss .5s ease-out 1.3s both}
+#qvOv.rev .qvc.hit{animation:qvhit .6s cubic-bezier(.2,1.6,.4,1) 1.3s both,qvglow 1.3s ease-in-out 1.9s infinite alternate}
+#qvOv.rev .qvc.hit b{animation:qvhitb .01s linear 1.3s both}
+@keyframes qvmiss{to{opacity:.3;filter:grayscale(1)}}
+@keyframes qvhit{0%{transform:scale(1)}60%{transform:scale(1.07);background:#ffd23f;color:#111;border-color:#fff}100%{transform:scale(1.03);background:#ffd23f;color:#111;border-color:#fff;box-shadow:0 0 3vh .6vh rgba(255,210,63,.75)}}
+@keyframes qvglow{from{box-shadow:0 0 2.4vh .4vh rgba(255,210,63,.6)}to{box-shadow:0 0 6vh 1.6vh rgba(255,226,120,1)}}
+@keyframes qvhitb{to{background:#111;color:#ffd23f}}
 #qvOv .qvans{font-family:var(--brush);font-size:20vh;color:#fff;-webkit-text-stroke:.03em #fff;filter:drop-shadow(.04em .05em 0 var(--acc));animation:cpop .9s cubic-bezier(.2,1.6,.4,1) both}
 #qvSnd{display:none;position:fixed;left:2vw;bottom:2vh;z-index:9;padding:1vh 1.4vw;font-size:2.2vh;border-radius:999px;border:0;background:#fff;color:#111;font-weight:900;cursor:pointer}
 #qvSnd.on{display:block}
@@ -3294,7 +3299,7 @@ function qvPlay(v){v.muted=false;const p=v.play();if(p)p.catch(()=>{v.muted=true
 function qvStopUI(cfg){const ov=$('qvOv');ov.textContent='';ov.className='stop';const w=h('div','qvwait','ちょっと待て！');const q=h('div','qvq',cfg.q);ov.append(w,q);}
 function qvTick(n,ph){
   const root=$('v-screen'),cfg=qcfg(n),v=$('qv'),ov=$('qvOv');
-  once('qv'+n+ph+(ph==='rev'?'|'+(cfg.a||0)+'|'+JSON.stringify(((state.sc||{}).q||[])[n-1]||{}):''),()=>{
+  once('qv'+n+ph+(ph==='rev'?'|'+(cfg.a||0):''),()=>{
     show(root,'s-qv');const src='q'+n+'.mp4';if(v.dataset.src!==src){v.dataset.src=src;v.src=src;v.load();}
     window.__qv={n,ph,t0:performance.now(),stopped:false,end:false};ov.textContent='';ov.className='';
     const seek=t=>{try{v.currentTime=t}catch(e){}};
@@ -3307,8 +3312,10 @@ function qvTick(n,ph){
       ov.append(top,cnt,ch);}
     else if(ph==='ans'){v.pause();seek(Math.max(0,(cfg.stop||0)-(cfg.back||0)));ov.className='ans';ov.append(h('div','qvans','正解は…？'));
       setTimeout(()=>{if(window.__qv&&window.__qv.ph==='ans'&&window.__qv.n===n){ov.textContent='';ov.className='';qvPlay(v);}},1800);}
-    else if(ph==='rev'){v.pause();ov.className='rev';const ai=+cfg.a||0,tx=cfg.c[ai]||'';const ra=h('div','qvra');ra.append(h('b','','ABCD'[ai]),h('span','',tx));const w=[...tx].reduce((m,ch)=>m+(ch.charCodeAt(0)<128?.55:1),0)+2.6;ra.style.setProperty('--rfs',(78/w).toFixed(2)+'vw');ov.append(h('div','qvrl','第'+n+'問　正解発表！'),ra);
-      const ok=TEAMS.filter(t=>((state.sc||{}).q||[])[n-1]&&((state.sc||{}).q||[])[n-1][t]);if(ok.length){const rt=h('div','qvrt');rt.appendChild(h('em','','正解 +3点'));ok.forEach(t=>rt.appendChild(h('span','',tn(t))));ov.appendChild(rt);}}
+    else if(ph==='rev'){v.pause();ov.className='rev';const ai=+cfg.a||0;
+      const top=h('div','qvtop');top.append(h('div','qvrl','第'+n+'問　正解発表！'),h('div','qvq sm',cfg.q));
+      const ch=h('div','qvch');cfg.c.forEach((c,i)=>{const d=h('div','qvc'+(i===ai?' hit':' miss'));d.append(h('b','','ABCD'[i]),h('span','',c||'（未入力）'));ch.appendChild(d)});
+      ov.append(top,ch);}
   });
   const S=window.__qv;if(!S)return;
   if(ph==='play'&&!S.stopped&&cfg.stop>0&&v.currentTime>=cfg.stop){v.pause();S.stopped=true;qvStopUI(cfg);}
