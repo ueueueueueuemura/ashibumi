@@ -840,7 +840,7 @@ body.ph .conn{border-radius:0;top:16px;right:18px}
         </ul>
       </div>
       <div>
-        <div class="qrbox"><div id="qr2"></div><p>スマホで読み込め！</p></div>
+        <div class="qrbox"><div id="qr2"></div><p>班で1人、誰か読み込め！</p></div>
         <div class="chips" id="qjChips"></div>
       </div>
     </div>
@@ -3214,7 +3214,7 @@ var qrcode = function() {
 <script>
 {
 const PREFIX='aidiot-bnk26-7f3k9q2x/';
-const VER='68';
+const VER='69';
 function verCheck(){fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(x=>{const m=x.match(/const VER='(\d+)'/);if(m&&m[1]!==VER&&!(typeof busy==='function'&&busy()))location.replace(location.pathname+'?v='+m[1]+location.hash);}).catch(()=>{});}
 verCheck();setInterval(verCheck,60000);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
@@ -3405,9 +3405,9 @@ function rankView(title,items,first,plain,step,simul){
    setTimeout(fitV,0);setTimeout(fitV,450);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitV);}
   items.forEach(t=>{
     if(t.hide){const row=h('div','row r'+Math.min(t.rank,5)+' hid');row.style.animationName='none';row.append(h('div','no',t.rank+'位'),h('div','nm','？？？'),h('div',''),h('div','st',''));box.appendChild(row);return;}
-    const row=h('div','row r'+Math.min(t.rank,5)+(plain?'':t.rank===1?' top':t.last?' last':''));if(!first||step)row.style.animationName='none';
+    const isT=/総合/.test(title);const row=h('div','row r'+Math.min(t.rank,5)+(plain?'':t.rank===1&&isT?' top':t.last?' last':''));if(!first||step)row.style.animationName='none';
     const nm=h('div','nm',t.label);
-    if(t.spit){row.classList.add('spit');nm.appendChild(h('span','badge','吹き出し'));}else if(!plain&&(t.rank===1||t.last))nm.appendChild(h('span','badge',t.rank===1?(step?'祝 優勝':'優勝'):(step?'ナイスファイト！':'ドンマイ…')));
+    if(t.spit){row.classList.add('spit');nm.appendChild(h('span','badge','吹き出し'));}else if(!plain&&((t.rank===1&&isT)||t.last))nm.appendChild(h('span','badge',t.rank===1?(step?'祝 優勝':'優勝'):(step?'ナイスファイト！':'ドンマイ…')));
     if(t.pt!=null)nm.appendChild(h('span','pt','+'+t.pt+'点'));
     const tr=h('div',t.frac==null?'':'tr');if(t.frac!=null){const i=h('i');i.style.width=(t.frac*100)+'%';tr.appendChild(i);}
     const st=h('div','st',t.val);if(t.unit)st.appendChild(h('small','',t.unit));
@@ -3422,7 +3422,7 @@ function rankView(title,items,first,plain,step,simul){
   if(!step&&first&&items.length&&!plain){
     const rows=[...box.children],n=rows.length,big=/総合/.test(title),G=big?1:.45,T0=big?1:.5;let champAt=0;
     rows.forEach((r,i)=>{const d=T0+(n-1-i)*G;const top=r.classList.contains('top');r.style.animation=(top?'champ '+(big?1.1:.7)+'s cubic-bezier(.2,1.3,.4,1) ':'slamin '+(big?.8:.45)+'s cubic-bezier(.2,1.3,.4,1) ')+d+'s both'+(top?',lvglow 1.6s ease-in-out '+(d+1.2)+'s infinite alternate':'');if(top)champAt=Math.max(champAt,d);r.querySelectorAll('.drop').forEach(x=>x.style.animationDelay=(d+.9+Math.random())+'s');});
-    clearTimeout(window.__boomT);window.__boomT=setTimeout(()=>{boom();party();},(champAt+.35)*1000);
+    clearTimeout(window.__boomT);if(big)window.__boomT=setTimeout(()=>{boom();party();},(champAt+.35)*1000);
   }
   if(first&&items.length&&plain){
     if(simul){[...box.children].forEach(r=>{r.style.animation='slamin .6s cubic-bezier(.2,1.3,.4,1) .25s both'});}else
@@ -3478,9 +3478,10 @@ function screenTick(){
     const st=state.c1s||'title',c1x=sc.c1x||{},o=(sc.c1||[]).filter(t=>!c1x[t]),c1n=sc.c1n||{};
     if(st==='go'){
       if(window.__c1st!=='go')window.__c1t0=performance.now();window.__c1st='go';
-      const el=performance.now()-window.__c1t0,ph=el<3000?String(3-Math.floor(el/1000)):el<4300?'s':'f';
+      const el=performance.now()-window.__c1t0,rem=60-Math.floor((el-4300)/1000),ph=el<3000?String(3-Math.floor(el/1000)):el<4300?'s':rem>0?'r'+rem:'f';
       once('c1go'+ph,()=>{
-        if(ph==='f')big('対決中！','いちばん早く飲み干すのは誰だ');
+        if(ph==='f'){big('タイムアップ！','飲み切れなかったら残量勝負！');const b=$('bText');b.classList.remove('cpop');void b.offsetWidth;b.classList.add('cpop');}
+        else if(ph[0]==='r'){show(root,'s-run');$('sRunT').textContent='対決中！ 飲め飲め飲め！';$('sRunT').classList.remove('swap');$('sLeft').textContent=rem;$('sBar').style.width=(rem/60*100)+'%';}
         else if(ph==='s'){big('スタート！','飲め飲め飲め！');const b=$('bText');b.classList.remove('cpop');void b.offsetWidth;b.classList.add('cpop');}
         else{show(root,'s-count');const c=$('sCount');c.textContent=ph;c.classList.remove('cpop');void c.offsetWidth;c.classList.add('cpop');}
       });return;
@@ -3488,7 +3489,7 @@ function screenTick(){
     window.__c1st=st;
     once('c1'+st+'|'+o.join('')+JSON.stringify(c1n)+JSON.stringify(c1x),first=>{
       if(st==='title')titleCard(e);
-      else if(st==='rules')info('コーラ早飲み対決！','班の代表戦',['各班の代表1人、前へ出ろ！','合図で一斉にスタート！','最速で飲み干したヤツの勝ち！','吹き出したら0点！'],RANKPTS.concat([['吹き出し','0点']]));
+      else if(st==='rules')info('コーラ早飲み対決！','班の代表戦',['各班の代表1人、前へ出ろ！','合図で一斉にスタート！制限時間60秒！','最速で飲み干したヤツの勝ち！','飲み切れなかったら残量勝負！吹き出したら0点！'],RANKPTS.concat([['吹き出し','0点']]));
       else if(st==='entry'){
         show(root,'s-cards');$('cTitle').textContent='エントリー受付中　挑戦者、求ム！';const box=$('cCards');box.textContent='';
         TEAMS.forEach(t=>{const c=h('div','pc'+(c1n[t]?'':' wait'));if(!first)c.style.animationName='none';c.style.minWidth='13vw';c.style.flex='1 1 13vw';c.style.setProperty('--ds','min(1.15vw,2.3vh)');const pv=h('div','pv');pv.style.cssText='margin:0 0 1vh;min-height:0';pv.appendChild(h('span','tchip',tn(t)));c.appendChild(pv);c.appendChild(h('div','pn',c1n[t]||'？'));c.appendChild(h('div','done',c1n[t]?'エントリー済み':'受付中'));box.appendChild(c)});
@@ -3554,6 +3555,7 @@ function screenTick(){
   $('sMode').textContent=pair?'ペア戦':'個人戦';$('sR1').textContent=pair?'代表2人がスマホを持って前へ':'代表1人がスマホを持って前へ';$('sR3').textContent=pair?'合図でスタート。1分間、30秒で交代！':'合図でスタート。30秒間、動きまくれ！';
   if(c.p==='lobby'&&(state.ws||'title')==='title'){once('wt'+e+'|',()=>titleCard(e));return;}
   if(c.p==='lobby'&&state.ws==='rules'){once('wr'+e+'|',()=>info('万歩計不離不離ゲーム！',pair?'ペア戦':'個人戦',(pair?['代表2人、スマホを持って前へ！','QRから班と名前を入れて参加！','1分間、30秒で交代して振りまくれ！','2人の合計歩数で勝負！']:['代表1人、スマホを持って前へ！','QRから班と名前を入れて参加！','合図で30秒、振りまくれ！','歩数は最後に一斉発表！'])));return;}
+  if(c.p==='lobby'&&state.ws==='entry'){const ag=agg();once('wen|'+JSON.stringify(ag.map(t=>[t.team,pairNm(t.team,t.members),t.count]))+JSON.stringify((state.sc||{}).wpn||{}),first=>{show(root,'s-cards');$('cTitle').textContent='エントリー　出場ペアはコイツらだ！';const box=$('cCards');box.textContent='';TEAMS.forEach(t=>{const a=ag.find(x=>x.team===t)||{members:[],count:0};const nm=pairNm(t,a.members);const cd=h('div','pc'+(nm?'':' wait'));if(!first)cd.style.animationName='none';cd.style.minWidth='13vw';cd.style.flex='1 1 13vw';cd.style.setProperty('--ds','min(1.15vw,2.3vh)');const pv=h('div','pv');pv.style.cssText='margin:0 0 1vh;min-height:0';pv.appendChild(h('span','tchip',tn(t)));cd.appendChild(pv);const pn=h('div','pn',nm?nm.replace(' & ','\n& '):'？');pn.style.whiteSpace='pre-line';cd.appendChild(pn);cd.appendChild(h('div','done',a.count?a.count+'人 参加中':'受付中'));box.appendChild(cd);});});return;}
   if(c.p==='lobby'){
     if(sKey!=='lobby|'){sKey='lobby|';$('fx').textContent='';dirty=true;}
     show(root,'s-lobby');
@@ -3563,7 +3565,7 @@ function screenTick(){
   else if(c.p==='done'){sKey='done|';show(root,'s-wait');$('sSent').textContent='集計中… 送信済み '+l.filter(t=>t.done).length+' / '+l.length+' 人';}
   else{
     const r=ranking();
-    const champ=!!state.wwin&&state.wwin===state.round;
+    const champ=false;
     once('w|'+state.round+r.map(t=>t.team+':'+t.total).join(',')+'|'+(champ?1:0),first=>{
       const max=Math.max(1,...r.map(t=>t.total));
       const items=r.map(t=>({rank:t.rank,last:false,label:tn(t.team)+(pair?(pairNm(t.team,t.members)?'　'+pairNm(t.team,t.members):''):(t.members.length?'　'+t.members.map(m=>m.name).join('・'):'')),frac:t.total/max,val:t.total,unit:'歩',pt:Math.max(0,6-t.rank)}));
@@ -3604,12 +3606,12 @@ function flow(){ // いまの画面と、次に進む操作
     if(c.p==='lobby'){
       if((state.ws||'title')==='title')return{now:'タイトル',next:{label:'ルールを投影',run:()=>pubState({ws:'rules'})}};
       if(state.ws==='rules')return{now:'ルール',next:{label:'参加受付（QR）を投影',run:()=>pubState({ws:'join'})}};
-      const n=list().length;return{now:'参加受付',next:{label:n?'スタート（3・2・1 → '+(e==='waru2'?'1分・30秒で交代':'30秒計測')+'）':'スタート（参加者がまだいません）',run:()=>act('start'),off:!n}};}
+      if(state.ws==='join')return{now:'参加受付',next:{label:'エントリーを投影',run:()=>pubState({ws:'entry'})}};
+      const n=list().length;return{now:'エントリー',next:{label:n?'スタート（3・2・1 → '+(e==='waru2'?'1分・30秒で交代':'30秒計測')+'）':'スタート（参加者がまだいません）',run:()=>act('start'),off:!n}};}
     if(c.p==='count')return{now:'計測中',next:{label:'計測中…',run:()=>{},off:true}};
     if(c.p==='run')return{now:'計測中',next:{label:'計測を打ち切る ■',run:()=>act('cut')}};
     if(c.p==='done')return{now:'計測終了',next:{label:'結果発表（得点を記録）',run:()=>act('reveal')}};
-    if(!(state.wwin&&state.wwin===state.round))return{now:'結果発表',next:{label:'優勝エフェクトを流す',run:()=>pubState({wwin:state.round})}};
-    return{now:'結果発表（優勝エフェクト）',next:toNext};}
+    return{now:'結果発表',next:toNext};}
   {const S=Math.max(1,TEAMS.length-1),tr=Math.min(S,+state.trev||0);
   if(!state.tshow)return{now:'結果発表',next:{label:'順位表を出す（順位は隠したまま）',run:()=>pubState({tshow:true,trev:0})}};
   if(tr<S)return{now:'結果表示 '+tr+' / '+S,next:{label:tr>=S-1?'2位と1位を同時に発表':(TEAMS.length-tr)+'位を発表',run:()=>pubState({trev:tr+1})}};
@@ -3617,7 +3619,7 @@ function flow(){ // いまの画面と、次に進む操作
 }
 let pKey='',dKey='',lKey='',sumUI=null;const openT=new Set();
 const GN={open:'オープニング',cola1:'② コーラ早飲み',cola2:'② コーラ 王決定戦',waru1:'① 万歩計不離不離 個人戦',waru2:'① 万歩計不離不離',quiz:'③ あの人はこの後xxx！？',total:'総合得点',now:'途中経過'};
-const NODES=[['open','title','タイトル'],['waru2','title','タイトル'],['waru2','rules','ルール'],['waru2','join','参加受付'],['cola1','title','タイトル'],['cola1','rules','ルール'],['cola1','entry','エントリー'],['cola1','go','スタート'],['cola1','end','対決終了'],['cola1','result','結果発表'],['quiz','title','タイトル'],['quiz','rules','ルール'],['quiz','join','参加受付'],['quiz','q1','問題1'],['quiz','q2','問題2'],['quiz','q3','問題3'],['quiz','result','結果発表'],['total','hide','結果発表'],['total','show','結果表示']];
+const NODES=[['open','title','タイトル'],['waru2','title','タイトル'],['waru2','rules','ルール'],['waru2','join','参加受付'],['waru2','entry','エントリー'],['cola1','title','タイトル'],['cola1','rules','ルール'],['cola1','entry','エントリー'],['cola1','go','スタート'],['cola1','end','対決終了'],['cola1','result','結果発表'],['quiz','title','タイトル'],['quiz','rules','ルール'],['quiz','join','参加受付'],['quiz','q1','問題1'],['quiz','q2','問題2'],['quiz','q3','問題3'],['quiz','result','結果発表'],['total','hide','結果発表'],['total','show','結果表示']];
 function curStep(){const e=ev();if(e==='open')return'title';if(e==='now')return'';if(e==='total')return state.tshow?'show':'hide';return state[SK[e]]||'title';}
 function busy(){const c=clock().p;return ev().startsWith('waru')&&(c==='count'||c==='run');}
 function confirmModal(title,lines,okLabel,onOk){const old=document.getElementById('cfm');if(old)old.remove();const ov=h('div','');ov.id='cfm';const bx=h('div','cfmbox');bx.appendChild(h('div','cfmt',title));const ls=h('div','cfml');(lines.length?lines:['（未入力）']).forEach(l=>ls.appendChild(h('div','',l)));bx.appendChild(ls);const bt=h('div','cfmb');const no=h('button','line','キャンセル'),ok=h('button','primary',okLabel);no.onclick=()=>ov.remove();ok.onclick=()=>{ov.remove();onOk();};bt.append(no,ok);bx.appendChild(bt);ov.appendChild(bx);ov.onclick=ev2=>{if(ev2.target===ov)ov.remove();};document.body.appendChild(ov);}
@@ -3661,7 +3663,7 @@ function adminTick(){
       NODES.forEach(([ne,ns,nl])=>{
         if(ne!==g){g=ne;const r=h('div','grow');r.appendChild(h('div','gn',GN[ne]));row=h('div','ch');r.appendChild(row);box.appendChild(r);}
         const on=ne===e&&ns===st&&!wp;const b=h('button',on?'sel':'',nl);b.onclick=()=>jump(ne,ns);row.appendChild(b);
-        if(ne.startsWith('waru')&&ns==='join'){const b1=h('button',ne===e&&wp==='run'?'sel':'','スタート'),b2=h('button',ne===e&&wp==='rev'?'sel':'','結果発表');b1.disabled=!(ne===e&&c.p==='lobby'&&list().length>0);b2.disabled=!(ne===e&&c.p==='done');b1.onclick=()=>act('start');b2.onclick=()=>act('reveal');const b4=h('button',ne===e&&wp==='rev'&&state.wwin===state.round?'sel':'','優勝演出');b4.disabled=!(ne===e&&c.p==='reveal'&&state.wwin!==state.round);b4.onclick=()=>pubState({wwin:state.round});row.append(b1,b2,b4);}
+        if(ne.startsWith('waru')&&ns==='entry'){const b1=h('button',ne===e&&wp==='run'?'sel':'','スタート'),b2=h('button',ne===e&&wp==='rev'?'sel':'','結果発表');b1.disabled=!(ne===e&&c.p==='lobby'&&list().length>0);b2.disabled=!(ne===e&&c.p==='done');b1.onclick=()=>act('start');b2.onclick=()=>act('reveal');row.append(b1,b2);}
         if(ne==='total'&&ns==='show'){const S=Math.max(1,TEAMS.length-1),tr=Math.min(S,+state.trev||0),act2=e==='total'&&state.tshow&&tr<S;const b3=h('button','rev',!(e==='total'&&state.tshow)?'順位を発表 ▶':tr>=S?'全順位を発表済み':tr>=S-1?'2位と1位を発表 ▶':(TEAMS.length-tr)+'位を発表 ▶');b3.disabled=!act2;b3.onclick=()=>pubState({trev:tr+1});row.appendChild(b3);}
       });}
     document.querySelector('#v-admin .cols').classList.toggle('solo',['open','now','total'].includes(e));
