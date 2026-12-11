@@ -3191,7 +3191,7 @@ var qrcode = function() {
 <script>
 {
 const PREFIX='aidiot-bnk26-7f3k9q2x/';
-const VER='65';
+const VER='66';
 function verCheck(){fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(x=>{const m=x.match(/const VER='(\d+)'/);if(m&&m[1]!==VER&&!(typeof busy==='function'&&busy()))location.replace(location.pathname+'?v='+m[1]+location.hash);}).catch(()=>{});}
 verCheck();setInterval(verCheck,60000);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
@@ -3407,7 +3407,7 @@ function rankView(title,items,first,plain,step,simul){
     setTimeout(()=>{const b=$('sRevTitle');b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')},50);
   }
 }
-function boom(){const v=$('s-reveal');let f=v.querySelector('.boomfx');if(f)f.remove();f=h('div','boomfx');f.append(h('i','bfl'),h('i','brays'),h('b','bdon','ドン！'));v.appendChild(f);$('v-screen').classList.remove('shake');void $('v-screen').offsetWidth;$('v-screen').classList.add('shake');setTimeout(()=>{f.classList.add('out')},1500);}
+function boom(){const v=$('s-reveal');let f=v.querySelector('.boomfx');if(f)f.remove();f=h('div','boomfx');f.append(h('i','bfl'),h('i','brays'));v.appendChild(f);$('v-screen').classList.remove('shake');void $('v-screen').offsetWidth;$('v-screen').classList.add('shake');setTimeout(()=>{f.classList.add('out')},1500);}
 function markLast(a){const w=Math.max(0,...a.map(t=>t.rank));a.forEach(t=>{t.last=a.length>1&&t.rank===w&&t.rank>1});return a;}
 const RANKPTS=[['1位','5点'],['2位','4点'],['3位','3点'],['4位','2点'],['5位','1点']];
 function info(title,sub,rules,pts){show($('v-screen'),'s-info');$('iTitle').textContent=title;$('iTitle').style.setProperty('font-size','min(5vw,8.5vh,'+(68/title.length).toFixed(2)+'vw)','important');$('iSub').textContent=sub||'';const u=$('iRules');u.textContent='';rules.forEach((r,i)=>{const li=h('li');li.append(h('b','',i+1),h('span','',r));u.appendChild(li)});const P=$('iPts');P.textContent='';(pts||RANKPTS).forEach(([a,b],i)=>{const d=h('div','ip'+(i===0?' i1':'')+(b==='0点'?' zero':''));d.append(h('span','ipl',a),h('span','ipv',b));P.appendChild(d)});}
