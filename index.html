@@ -652,7 +652,7 @@ body.adm #aList button.rev:not(:disabled){background:#1f6feb;border-color:#1f6fe
 body.scr #s-reveal.view{padding:5vh 8vw 5vh!important}
 #sakura{display:none}
 body.scr[data-ev=total][data-view=s-reveal]{background:#160303!important}
-body.scr[data-ev=total][data-view=s-reveal] #s-reveal::before{content:"";position:fixed;left:-6%;top:-6%;width:112%;height:112%;background:url(kekka2.jpg) center/cover no-repeat;filter:blur(2.2vh) brightness(.42) saturate(1.25);z-index:0;pointer-events:none}
+body.scr[data-ev=total][data-view=s-reveal] #s-reveal::before{content:"";position:fixed;left:-6%;top:-6%;width:112%;height:112%;background:url(kekka4.jpg) center/cover no-repeat;filter:blur(2.2vh) brightness(.42) saturate(1.25);z-index:0;pointer-events:none}
 body.scr[data-ev=total][data-view=s-reveal] #s-reveal::after{content:"";position:fixed;inset:0;background:radial-gradient(ellipse at 50% 40%,rgba(255,200,80,.18),rgba(20,0,0,.55) 75%);box-shadow:inset 0 0 0 .5vh #e7b93c,inset 0 0 0 1.1vh rgba(20,5,0,.9),inset 0 0 0 1.4vh #a8731a;z-index:1;pointer-events:none}
 body.scr[data-ev=total][data-view=s-reveal] #sakura{display:block;position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
 #sakura i{position:absolute;top:-6vh;width:calc(var(--z)*.7);height:calc(var(--z)*.7);background:linear-gradient(135deg,#fff8d0,#ffd23f 50%,#c98a00);transform-origin:50% 50%;filter:drop-shadow(0 0 .8vh rgba(255,220,120,.9));animation:sak var(--t) linear var(--d) infinite}
@@ -674,11 +674,11 @@ body.scr[data-ev=total][data-view=s-reveal] .row.hid .no{background:#3a2a10!impo
 body.scr[data-ev=total][data-view=s-reveal] .row.r4 .no,body.scr[data-ev=total][data-view=s-reveal] .row.r5 .no{background:#3a3436!important;color:#d8d2c6!important;box-shadow:inset 0 0 0 .12em rgba(255,255,255,.22)!important}
 
 body.scr[data-ev=total] #s-big{background:#120600!important}
-body.scr[data-ev=total] #s-big::before{left:-6%!important;top:-6%!important;width:112%!important;height:112%!important;margin:0!important;background:url(kekka2.jpg) center/cover no-repeat!important;-webkit-mask:none!important;mask:none!important;filter:blur(3.5vh) brightness(.5) saturate(1.2);animation:none!important;opacity:1!important}
-body.scr[data-ev=total] #s-big::after{left:0!important;top:0!important;width:100%!important;height:100%!important;margin:0!important;border-radius:0!important;background:url(kekka2.jpg) center top/cover no-repeat!important;animation:kekin 1s cubic-bezier(.2,1.4,.4,1) both,kekpulse 2.4s ease-in-out 1s infinite alternate!important;z-index:1!important;filter:drop-shadow(0 0 4vh rgba(255,200,60,.55))}
+body.scr[data-ev=total] #s-big::before{left:-6%!important;top:-6%!important;width:112%!important;height:112%!important;margin:0!important;background:url(kekka4.jpg) center/cover no-repeat!important;-webkit-mask:none!important;mask:none!important;filter:blur(3.5vh) brightness(.5) saturate(1.2);animation:none!important;opacity:1!important}
+body.scr[data-ev=total] #s-big::after{left:0!important;top:0!important;width:100%!important;height:100%!important;margin:0!important;border-radius:0!important;background:url(kekka4.jpg) center top/cover no-repeat!important;animation:kekin 1s cubic-bezier(.2,1.4,.4,1) both,kekpulse 2.4s ease-in-out 1s infinite alternate!important;z-index:1!important;filter:drop-shadow(0 0 4vh rgba(255,200,60,.55))}
 body.scr[data-ev=total] #s-big #bText{display:none!important}
 /* 総合 結果発表：一文字ずつドン */
-body.scr[data-ev=total] #s-big::after{background-image:url(kekka3.jpg)!important;animation:kekin2 1.2s ease-out both!important;filter:none!important}
+body.scr[data-ev=total] #s-big::after{background-image:url(kekka4.jpg)!important;background-size:contain!important;background-position:center!important}
 @keyframes kekin2{from{transform:scale(1.12);opacity:0;filter:brightness(2)}to{transform:scale(1);opacity:1;filter:brightness(1)}}
 body.scr #s-big .kkfx{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}
 body.scr #s-big .kkt{position:absolute;left:0;right:0;top:3vh;display:flex;justify-content:center;gap:1.2vw}
@@ -3214,7 +3214,7 @@ var qrcode = function() {
 <script>
 {
 const PREFIX='aidiot-bnk26-7f3k9q2x/';
-const VER='67';
+const VER='68';
 function verCheck(){fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(x=>{const m=x.match(/const VER='(\d+)'/);if(m&&m[1]!==VER&&!(typeof busy==='function'&&busy()))location.replace(location.pathname+'?v='+m[1]+location.hash);}).catch(()=>{});}
 verCheck();setInterval(verCheck,60000);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
@@ -3541,7 +3541,7 @@ function screenTick(){
   if(e==='total'){
     const {p}=pts();
     once('total'+(state.tshow?1:0)+'|'+JSON.stringify(p)+'|'+(state.trev||0),first=>{
-      if(!state.tshow){window.__trev=null;big('結果発表','');kekkaFx();return}
+      if(!state.tshow){window.__trev=null;big('結果発表','');return}
       const max=Math.max(1,...Object.values(p));
       const a=TEAMS.map(t=>({label:tn(t),val:p[t],unit:'点',frac:p[t]/max,v:p[t]}));a.forEach(t=>{t.rank=a.filter(x=>x.v>t.v).length+1});a.sort((x,y)=>x.rank-y.rank);
       markLast(a);const n=a.length,S=Math.max(1,n-1),tr=Math.min(S,+state.trev||0),fin=tr>=S,was=window.__trev,fresh=new Set();
