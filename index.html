@@ -3184,7 +3184,7 @@ var qrcode = function() {
 <script>
 {
 const PREFIX='aidiot-bnk26-7f3k9q2x/';
-const VER='61';
+const VER='62';
 function verCheck(){fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(x=>{const m=x.match(/const VER='(\d+)'/);if(m&&m[1]!==VER&&!(typeof busy==='function'&&busy()))location.replace(location.pathname+'?v='+m[1]+location.hash);}).catch(()=>{});}
 verCheck();setInterval(verCheck,60000);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
@@ -3681,7 +3681,7 @@ function adminTick(){
     const px=h('div','pick');TEAMS.forEach(t=>{const b=h('button',x[t]?'sel':'',nm(t));b.onclick=()=>{const nx=Object.assign({},x);if(nx[t])delete nx[t];else nx[t]=true;pubState({sc:Object.assign({},state.sc,{c1x:nx,c1:(sc.c1||[]).filter(u=>u!==t||!nx[t])})});};px.appendChild(b)});body.appendChild(px);
     const xs=TEAMS.filter(t=>x[t]);
     const bx=h('div','box olist',o.length||xs.length?'':'–');o.forEach((t,i)=>bx.appendChild(h('div','',(i+1)+'位　'+nm(t)+'（'+Math.max(0,5-i)+'点）')));xs.forEach(t=>bx.appendChild(h('div','','吹き出し　'+nm(t)+'（0点）')));body.appendChild(bx);
-    const rs=h('button','line','順位をやり直す');rs.style.cssText='margin-top:14px;font-size:16px;padding:12px 24px';rs.onclick=()=>pubState({sc:Object.assign({},state.sc,{c1:[],c1x:{}})});body.appendChild(rs);
+    const rs=h('button','line','リセット');rs.style.cssText='margin-top:14px;font-size:16px;padding:12px 24px';arm(rs,'リセット',()=>{pubState({sc:Object.assign({},state.sc,{c1:[],c1x:{},c1n:{}})});pKey='';});body.appendChild(rs);
   }else if(e==='cola2'){
     const c2=Object.assign({names:[],pred:{}},sc.c2),names=c2.names||[];
     body.appendChild(h('div','h','各班の予想'));
