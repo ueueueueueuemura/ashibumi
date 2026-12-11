@@ -741,6 +741,7 @@ body.ph button{border-radius:0;background:var(--acc);color:#fff;font-family:var(
 body.ph button:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--cream)}
 body.ph button:disabled{opacity:.4}
 body.ph button.line{background:transparent;color:var(--cream);box-shadow:inset 0 0 0 2px var(--cream)}
+body.ph .pamp{text-align:center;font-weight:900;font-size:24px;margin:6px 0}
 body.ph input{border-radius:0;border:3px solid #111;background:#fff;color:#111}
 body.ph .req{background:var(--acc);color:#fff;border-radius:0}
 body.ph .tsel button{border-radius:0;background:#fff;color:#111;box-shadow:inset 0 0 0 3px #111;font-family:"Dela Gothic One",sans-serif;font-weight:400}
@@ -763,8 +764,9 @@ body.ph .conn{border-radius:0;top:16px;right:18px}
     <div class="card">
       <div class="lbl">班<span class="req">必須</span></div>
       <div class="tsel" id="tsel"><button type="button" data-t="1">1班</button><button type="button" data-t="2">2班</button><button type="button" data-t="3">3班</button><button type="button" data-t="4">4班</button><button type="button" data-t="5">5班</button></div>
-      <div class="lbl">参加者名<span class="req">必須</span></div>
+      <div class="lbl" id="nameLbl">参加者名<span class="req">必須</span></div>
       <input id="name" maxlength="12" placeholder="名前を入力" autocomplete="off">
+      <div id="pairBox" style="display:none"><div class="pamp">&amp;</div><input id="name2" maxlength="12" placeholder="ペアの名前" autocomplete="off"></div>
     </div>
     <button id="join" disabled>参加する</button>
     <div class="note" id="joinNote"></div>
@@ -3214,7 +3216,7 @@ var qrcode = function() {
 <script>
 {
 const PREFIX='aidiot-bnk26-7f3k9q2x/';
-const VER='69';
+const VER='70';
 function verCheck(){fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(x=>{const m=x.match(/const VER='(\d+)'/);if(m&&m[1]!==VER&&!(typeof busy==='function'&&busy()))location.replace(location.pathname+'?v='+m[1]+location.hash);}).catch(()=>{});}
 verCheck();setInterval(verCheck,60000);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
@@ -3264,13 +3266,13 @@ function connect(){
     c.on('close',connUi);c.on('error',()=>{});c.on('message',onMsg);clients.push(c);
   });
 }
-const TEAMS=['1','2','3','4','5'];const tn=t=>t+'班';const pairNm=(t,mem)=>{const w=((state.sc||{}).wpn||{})[t]||[],m=(mem||[]).map(x=>x.name);const n=[w[0]||m[0]||'',w[1]||m[1]||''].filter(Boolean);return n.join(' & ');};
+const TEAMS=['1','2','3','4','5'];const tn=t=>t+'班';const pairNm=(t,mem)=>{const w=((state.sc||{}).wpn||{})[t]||[],pm=(mem||[]).find(x=>x.pn&&x.pn[0]),m=pm?pm.pn:(mem||[]).map(x=>x.name);const n=[w[0]||m[0]||'',w[1]||m[1]||''].filter(Boolean);return n.join(' & ');};
 const qlive=()=>[...qans.values()].filter(x=>x&&TEAMS.includes(x.team)&&(x.qk||'')===(state.qk||''));
 function teamAns(n){const r={},ts={};qlive().forEach(x=>{const a=(x.a||{})[n],t=+((x.t||{})[n])||0;if(a==null||!(a>=0&&a<4))return;if(r[x.team]==null||t>=ts[x.team]){r[x.team]=+a;ts[x.team]=t;}});return r;}
 function qJoin(){const r={};qlive().forEach(x=>{r[x.team]=(r[x.team]||0)+1});return r;}
 function list(){ // 参加者
   return [...teams.entries()].filter(([,t])=>t.session===state.session&&t.name&&TEAMS.includes(t.team)&&t.g!=='cola')
-    .map(([id,t])=>({id,team:t.team,name:String(t.name).slice(0,12),steps:t.round===state.round?(+t.steps||0):0,done:t.round===state.round&&!!t.done}))
+    .map(([id,t])=>({id,team:t.team,name:String(t.name).slice(0,12),pn:Array.isArray(t.pn)?t.pn.slice(0,2).map(x=>String(x||'').slice(0,12)):null,steps:t.round===state.round?(+t.steps||0):0,done:t.round===state.round&&!!t.done}))
     .sort((a,b)=>b.steps-a.steps||a.name.localeCompare(b.name,'ja'));
 }
 function entrants(){return [...teams.entries()].filter(([,t])=>t.session===state.session&&t.name&&TEAMS.includes(t.team)&&t.g==='cola').map(([id,t])=>({id,team:t.team,name:String(t.name).slice(0,12)})).sort((a,b)=>a.name.localeCompare(b.name,'ja'));}
@@ -3306,7 +3308,7 @@ let dirty=true;
 /* ---------- スマホ ---------- */
 const me={id:ls.get('sb-id')||rand()+rand(),name:ls.get('sb-name')||'',team:ls.get('sb-team')||'',joined:false,steps:0,done:false,round:'',session:'',seq:0,trial:0};
 ls.set('sb-id',me.id);
-function pubMe(){me.seq++;pub('team/'+me.id,{g:me.g||'waru',team:me.team,name:me.name,steps:me.steps,done:me.done,round:me.round,session:me.session,seq:me.seq});}
+function pubMe(){me.seq++;pub('team/'+me.id,{g:me.g||'waru',team:me.team,name:me.name,pn:me.pn||null,steps:me.steps,done:me.done,round:me.round,session:me.session,seq:me.seq});}
 let lastMotion=0,sm=9.8,base=9.8,armed=true,lastStep=0;
 function onMotion(e){
   const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;
@@ -3322,8 +3324,8 @@ function step(){
   if(c.p==='run'&&me.joined&&!me.done){me.steps++;}
 }
 async function join(){
-  const name=$('name').value.trim();
-  if(!name||!me.team)return;
+  const name=$('name').value.trim(),isPair=ev()==='waru2',n2=$('name2').value.trim();
+  if(!name||!me.team||(isPair&&!n2))return;
   try{
     if(window.DeviceMotionEvent&&typeof DeviceMotionEvent.requestPermission==='function'){
       const r=await DeviceMotionEvent.requestPermission();
@@ -3332,9 +3334,9 @@ async function join(){
   }catch(e){}
   window.removeEventListener('devicemotion',onMotion);window.addEventListener('devicemotion',onMotion);
   try{if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}
-  me.name=name.slice(0,12);ls.set('sb-name',me.name);ls.set('sb-team',me.team);
+  me.name=name.slice(0,12);me.pn=isPair?[me.name,n2.slice(0,12)]:null;if(isPair)ls.set('sb-name2',me.pn[1]);ls.set('sb-name',me.name);ls.set('sb-team',me.team);
   me.g=ev()==='cola2'?'cola':'waru';me.joined=true;me.session=state.session;me.round=state.round;me.steps=0;me.done=false;me.trial=0;
-  $('myName').textContent=tn(me.team)+'　'+me.name;lastMotion=0;joinedAt=Date.now();
+  $('myName').textContent=me.pn?tn(me.team)+'\n'+me.pn.join('\u00a0&\u00a0'):tn(me.team)+'　'+me.name;$('myName').style.whiteSpace='pre-line';lastMotion=0;joinedAt=Date.now();
   pubMe();
 }
 let joinedAt=0,lastPub=0,lastSteps=-1;
@@ -3361,6 +3363,7 @@ function phoneTick(){
   const root=$('v-phone');
   if(ev()==='quiz'){quizPhoneTick();return}
   const curG=ev()==='cola2'?'cola':'waru';$('joinTitle').textContent=curG==='cola'?'早飲み王 エントリー':'万歩計不離不離ゲーム';
+  {const pr=ev()==='waru2',pb=$('pairBox');if(pb&&pb.dataset.on!==String(pr)){pb.dataset.on=String(pr);pb.style.display=pr?'':'none';$('nameLbl').innerHTML=(pr?'ペアの名前':'参加者名')+'<span class="req">必須</span>';$('name').placeholder=pr?'自分の名前':'名前を入力';$('join').textContent=pr?'確定する':'参加する';window.__chk&&window.__chk();}}
   if(!me.joined){show(root,'p-join');return}
   if(me.session!==state.session||me.g!==curG){me.joined=false;show(root,'p-join');return}
   if(me.g==='cola'){show(root,'p-wait');$('waitMsg').innerHTML='エントリー済み<br>名前が呼ばれたら前へ';$('sensorNote').textContent='';return}
@@ -3764,9 +3767,9 @@ function tick(){if(mode!=='admin'){const g=grp(ev());if(document.body.dataset.ev
 
 if(mode==='phone'){
   document.body.classList.add('ph');$('name').value=me.name;$('join').onclick=join;
-  const chk=()=>{$('join').disabled=!(me.team&&$('name').value.trim());document.querySelectorAll('#tsel button').forEach(b=>b.classList.toggle('sel',b.dataset.t===me.team));};
+  $('name2').value=ls.get('sb-name2')||'';const chk=()=>{$('join').disabled=!(me.team&&$('name').value.trim()&&(ev()!=='waru2'||$('name2').value.trim()));document.querySelectorAll('#tsel button').forEach(b=>b.classList.toggle('sel',b.dataset.t===me.team));};
   document.querySelectorAll('#tsel button').forEach(b=>b.onclick=()=>{me.team=b.dataset.t;chk();});
-  $('name').addEventListener('input',chk);chk();
+  $('name').addEventListener('input',chk);$('name2').addEventListener('input',chk);window.__chk=chk;chk();
   {const qc=()=>{$('qjoin').disabled=!mq.pick;document.querySelectorAll('#qtsel button').forEach(b=>b.classList.toggle('sel',b.dataset.t===mq.pick));};mq.pick=mq.team;const keep=mq.team;
    document.querySelectorAll('#qtsel button').forEach(b=>b.onclick=()=>{mq.pick=b.dataset.t;qc();});
    $('qjoin').onclick=()=>{if(!mq.pick)return;mq.team=mq.pick;ls.set('sb-qteam',mq.team);mq.a={};mq.t={};mq.qk=null;mq.sent=false;};
