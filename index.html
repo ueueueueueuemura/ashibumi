@@ -768,6 +768,10 @@ body.scr #s-score.view{flex-direction:column;align-items:center;justify-content:
 #s-score .sc-c.sc-t em{background:#d0101a}
 #s-score .sc-prize{font-family:var(--brush);font-size:min(7.6vh,4.6vw);line-height:1.15;color:#111;background:#ffd23f;padding:.22em 1.1em .3em;box-shadow:.8vh .8vh 0 #000;white-space:nowrap;animation:lvin .5s ease-out 1s both}
 #s-score .sc-prize b{font-family:var(--num);font-weight:400;font-size:1.5em;line-height:1;color:#d0101a;margin:0 .08em;vertical-align:-.06em}
+/* ---- はみ出し防止（名前カード・ルール行） ---- */
+body.scr .pc .pn{max-width:100%;overflow:hidden}
+body.scr #s-info .rules li>span{flex:1 1 0;min-width:0;overflow:hidden;white-space:nowrap}
+#qwMsg,#connMsg{white-space:pre-line}
 </style>
 </head>
 <body>
@@ -787,8 +791,11 @@ body.scr #s-score.view{flex-direction:column;align-items:center;justify-content:
     <button id="join" disabled>参加する</button>
     <div class="note" id="joinNote"></div>
   </section>
+  <section class="view" id="p-conn">
+    <div class="card"><div id="connMsg" style="font-size:24px;font-weight:900;line-height:1.5">接続中…</div></div>
+  </section>
   <section class="view" id="p-qteam">
-    <div class="d mid" style="color:var(--yellow);font-size:min(7.4vw,48px);white-space:nowrap">あの人はこのあと何をした？</div>
+    <div class="d mid" style="color:var(--yellow);font-size:min(5.8vw,40px);white-space:nowrap">あの人はこのあと何をした？</div>
     <div class="card">
       <div class="lbl">自分の班を選ぶ</div>
       <div class="tsel" id="qtsel" style="margin-bottom:0"><button type="button" data-t="1">1班</button><button type="button" data-t="2">2班</button><button type="button" data-t="3">3班</button><button type="button" data-t="4">4班</button><button type="button" data-t="5">5班</button></div>
@@ -3243,7 +3250,7 @@ var qrcode = function() {
 <script>
 {
 const PREFIX='aidiot-bnk26-7f3k9q2x/';
-const VER='74';
+const VER='75';
 function verCheck(){fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(x=>{const m=x.match(/const VER='(\d+)'/);if(m&&m[1]!==VER&&!(typeof busy==='function'&&busy()))location.replace(location.pathname+'?v='+m[1]+location.hash);}).catch(()=>{});}
 verCheck();setInterval(verCheck,60000);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
@@ -3329,7 +3336,9 @@ function clock(){ // 今の進行状況
   if(now<end)return{p:'run',left:Math.ceil((end-now)/1000),frac:(end-now)/(durS()*1000)};
   return{p:'done'};
 }
-function show(root,id){root.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===id));if(root.id==='v-screen')document.body.dataset.view=id;}
+function fitW(el,min){el.style.removeProperty('font-size');const base=parseFloat(getComputedStyle(el).fontSize);let k=1;while(el.scrollWidth>el.clientWidth+1&&k>min){k-=.04;el.style.setProperty('font-size',(base*k)+'px','important');}}
+function fitScreen(){document.querySelectorAll('#cCards .pn').forEach(p=>fitW(p,.5));document.querySelectorAll('#iRules li>span').forEach(p=>fitW(p,.6));}
+function show(root,id){root.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===id));if(root.id==='v-screen'){document.body.dataset.view=id;if(id==='s-cards'||id==='s-info')requestAnimationFrame(()=>requestAnimationFrame(fitScreen));}}
 let dirty=true;
 
 /* ---------- スマホ ---------- */
@@ -3384,11 +3393,13 @@ function quizPhoneTick(){
     $('qaNote').textContent=cur==null?'班で相談して1つ選ぶ':'班の回答：'+'ABCD'[cur]+'（時間内は変更できます）';return;
   }
   mq.key='';show(root,'p-qwait');$('qwTeam').textContent=tn(mq.team);
-  $('qwMsg').textContent=!n?((state.qs||'')==='result'?'結果は前のスクリーンで発表':'問題が出るまでお待ちください'):(ph==='ready'||ph==='play')?'第'+n+'問　VTRに注目！':'第'+n+'問　班の回答：'+(cur==null?'未回答':'ABCD'[cur]+'　'+(cfg.c[cur]||''));
+  $('qwMsg').textContent=!n?((state.qs||'')==='result'?'結果は前のスクリーンで\n発表します':'問題が出るまで\nお待ちください'):(ph==='ready'||ph==='play')?'第'+n+'問　VTRに注目！':'第'+n+'問　班の回答：'+(cur==null?'未回答':'ABCD'[cur]+'　'+(cfg.c[cur]||''));
 }
 function phoneTick(){
   const root=$('v-phone');
+  if(!state.ts&&performance.now()<5000){show(root,'p-conn');$('connMsg').textContent='接続中…';return}
   if(ev()==='quiz'){quizPhoneTick();return}
+  if(state.ts&&!ev().startsWith('waru')&&ev()!=='cola2'){show(root,'p-conn');$('connMsg').textContent='前のスクリーンを\nご覧ください';return}
   const curG=ev()==='cola2'?'cola':'waru';$('joinTitle').textContent=curG==='cola'?'早飲み王 エントリー':'万歩計不離不離ゲーム';
   {const pr=ev()==='waru2',pb=$('pairBox');if(pb&&pb.dataset.on!==String(pr)){pb.dataset.on=String(pr);pb.style.display=pr?'':'none';$('nameLbl').innerHTML=(pr?'ペアの名前':'参加者名')+'<span class="req">必須</span>';$('name').placeholder=pr?'自分の名前':'名前を入力';$('join').textContent=pr?'確定する':'参加する';window.__chk&&window.__chk();}}
   if(!me.joined){show(root,'p-join');return}
@@ -3557,7 +3568,7 @@ function screenTick(){
     once('quiz'+st+'|'+(st==='result'?JSON.stringify(q):st==='join'?JSON.stringify(qJoin()):''),first=>{
       if(st==='title')titleCard(e);
       else if(st==='join'){show(root,'s-qjoin');const j=qJoin(),box=$('qjChips');box.textContent='';TEAMS.forEach(t=>{const c=h('span','chip'+(j[t]?'':' off'),tn(t)+(j[t]?'　'+j[t]+'台':'　未接続'));box.appendChild(c)});}
-      else if(st==='rules')info('あの人はこのあと何をした？ゲーム','全3問・4択',['あの人が次に言うことを予想しろ！','班で相談して、スマホで4択から回答！','全3問で勝負！'],[['正解したら','3点']]);
+      else if(st==='rules')info('あの人はこのあと何をした？ゲーム','全3問・4択',['あの人がこのあと何をしたか予想しろ！','班で相談して、スマホで4択から回答！','全3問で勝負！'],[['正解したら','3点']]);
       else if(st==='play')big('出題中！','班で相談して答えを決めよう');
       else{const a=TEAMS.map(t=>({label:tn(t),v:3*q.filter(x=>x&&x[t]).length,frac:null}));a.forEach(t=>{t.val=t.v;t.unit='点';t.rank=a.filter(x=>x.v>t.v).length+1});a.sort((x,y)=>x.rank-y.rank);rankView('あの人はこのあと何をした？ゲーム 結果発表！',markLast(a),first);}
     });return;}
@@ -3654,7 +3665,7 @@ const NODES=[['open','score','得点説明'],['open','title','タイトル'],['w
 function curStep(){const e=ev();if(e==='open')return state.os==='title'?'title':'score';if(e==='now')return'';if(e==='total')return state.tshow?'show':'hide';return state[SK[e]]||'title';}
 function busy(){const c=clock().p;return ev().startsWith('waru')&&(c==='count'||c==='run');}
 function confirmModal(title,lines,okLabel,onOk){const old=document.getElementById('cfm');if(old)old.remove();const ov=h('div','');ov.id='cfm';const bx=h('div','cfmbox');bx.appendChild(h('div','cfmt',title));const ls=h('div','cfml');(lines.length?lines:['（未入力）']).forEach(l=>ls.appendChild(h('div','',l)));bx.appendChild(ls);const bt=h('div','cfmb');const no=h('button','line','キャンセル'),ok=h('button','primary',okLabel);no.onclick=()=>ov.remove();ok.onclick=()=>{ov.remove();onOk();};bt.append(no,ok);bx.appendChild(bt);ov.appendChild(bx);ov.onclick=ev2=>{if(ev2.target===ov)ov.remove();};document.body.appendChild(ov);}
-function colaConfirm(run){const sc=state.sc||{},x=sc.c1x||{},o=(sc.c1||[]).filter(t=>!x[t]),c1n=sc.c1n||{},nm=t=>tn(t)+(c1n[t]?'　'+c1n[t]:'');const L=o.map((t,i)=>(i+1)+'位　'+nm(t)+'（'+Math.max(0,5-i)+'点）').concat(TEAMS.filter(t=>x[t]).map(t=>'吹き出し　'+nm(t)+'（0点）'));confirmModal('この結果で発表しますか？',L,'OK・結果発表',run);}
+function colaConfirm(run){const sc=state.sc||{},x=sc.c1x||{},o=(sc.c1||[]).filter(t=>!x[t]),c1n=sc.c1n||{},nm=t=>tn(t)+(c1n[t]?'　'+c1n[t]:'');const L=o.map((t,i)=>(i+1)+'位　'+nm(t)+'（'+Math.max(0,5-i)+'点）').concat(TEAMS.filter(t=>x[t]).map(t=>'吹き出し　'+nm(t)+'（0点）'));if(!L.length){confirmModal('順位が未入力です',[],'閉じる',()=>{});return;}confirmModal('この結果で発表しますか？',L,'OK・結果発表',run);}
 function jump(e,st){
   if(busy())return;
   const patch={ev:e};
