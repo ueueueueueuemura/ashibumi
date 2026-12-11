@@ -191,6 +191,7 @@ body.adm table{border:1px solid #d9dde2;border-radius:8px;font-size:16px;backgro
 body.adm th{background:#f4f5f7;font-size:14px}
 body.adm tr.team{font-size:18px}
 body.scr #sRunT.swap{font-size:16vh!important;animation:cpop .5s cubic-bezier(.2,1.6,.4,1) both}
+body.adm #aCut{width:100%;margin:8px 0;background:#c62828;border-color:#c62828;color:#fff;font-size:18px;padding:12px}
 body.adm .wpn{display:grid;gap:6px}body.adm .wpr{display:grid;grid-template-columns:48px minmax(0,1fr) 20px minmax(0,1fr);gap:6px;align-items:center}body.adm .wpr .wpt{font-weight:700}body.adm .wpr .wpa{text-align:center;font-weight:700}body.adm .wpr input{max-width:none;width:100%;font-size:16px;padding:7px 10px;border:1px solid #c5cad3;border-radius:8px;text-align:left;font-family:inherit;font-weight:500;background:#fff}
 body.adm .names input,body.adm .box select{border:1px solid #c5cad3;font-weight:500;font-family:inherit;background:#fff}
 body.adm .adj button{padding:2px 12px;background:#fff;color:#1f2328}
@@ -822,8 +823,7 @@ body.ph .conn{border-radius:0;top:16px;right:18px}
   </section>
   <section class="view" id="s-wait">
     <div class="d" style="font-size:min(22vh,16vw);color:var(--yellow);text-shadow:0 .06em 0 var(--ink)">終了！</div>
-    <div style="font-size:5vh;font-weight:900" id="sSent">集計中…</div>
-    <div style="font-size:4vh;font-weight:900">結果発表は「せーの！」で</div>
+    <div style="display:none" id="sSent"></div>
   </section>
   <div id="fx"></div>
   <section class="view" id="s-reveal">
@@ -3184,7 +3184,7 @@ var qrcode = function() {
 <script>
 {
 const PREFIX='aidiot-bnk26-7f3k9q2x/';
-const VER='60';
+const VER='61';
 function verCheck(){fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(x=>{const m=x.match(/const VER='(\d+)'/);if(m&&m[1]!==VER&&!(typeof busy==='function'&&busy()))location.replace(location.pathname+'?v='+m[1]+location.hash);}).catch(()=>{});}
 verCheck();setInterval(verCheck,60000);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
@@ -3548,7 +3548,7 @@ function wipePlayers(){[...teams.keys()].forEach(id=>pub('team/'+id,null));retur
 function act(kind){
   const c=clock();
   if(kind==='start'&&c.p==='lobby')pubState({phase:'go',cut:'',startAt:Date.now()+CD*1000});
-  if(kind==='cut'&&c.p==='run')pubState({cut:state.round});
+  if(kind==='cut'&&(c.p==='run'||c.p==='count'))pubState({cut:state.round});
   if(kind==='reveal'&&c.p==='done'){const snap={};agg().filter(t=>t.count).forEach(t=>{snap[t.team]=t.total});pubState({phase:'reveal',sc:Object.assign({},state.sc,{['w'+(ev()==='waru2'?'2':'1')]:snap})});}
   if(kind==='reset')pubState(wipePlayers());
 }
@@ -3639,7 +3639,7 @@ function adminTick(){
     if(e.startsWith('waru')){
       panel.appendChild(h('div','status','')).id='aStatus';
       const bt=h('div','abtn');const b1=h('button','primary','スタート'),b2=h('button','primary','結果発表（得点を記録）'),b3=h('button','line','参加者をリセット');
-      arm(b3,'参加者をリセット',()=>act('reset'));bt.append(b3);panel.appendChild(bt);if(e==='waru2'){panel.appendChild(h('div','h','ペア'));const pb=h('div','box wpn');const cur=(state.sc||{}).wpn||{};TEAMS.forEach(t=>{const r=h('div','wpr');r.appendChild(h('span','wpt',tn(t)));[0,1].forEach(i=>{if(i)r.appendChild(h('span','wpa','&'));const inp=h('input');inp.maxLength=10;inp.placeholder='なまえ';inp.value=(cur[t]||[])[i]||'';inp.onchange=()=>{const all=Object.assign({},(state.sc||{}).wpn);const v=(all[t]||['','']).slice();v[i]=inp.value.trim();all[t]=v;setSc('wpn',all);};r.appendChild(inp);});pb.appendChild(r);});panel.appendChild(pb);}
+      const bc=h('button','primary','計測を途中で打ち切る ■');bc.id='aCut';arm(bc,'計測を途中で打ち切る ■',()=>act('cut'));panel.appendChild(bc);arm(b3,'参加者をリセット',()=>act('reset'));bt.append(b3);panel.appendChild(bt);if(e==='waru2'){panel.appendChild(h('div','h','ペア'));const pb=h('div','box wpn');const cur=(state.sc||{}).wpn||{};TEAMS.forEach(t=>{const r=h('div','wpr');r.appendChild(h('span','wpt',tn(t)));[0,1].forEach(i=>{if(i)r.appendChild(h('span','wpa','&'));const inp=h('input');inp.maxLength=10;inp.placeholder='なまえ';inp.value=(cur[t]||[])[i]||'';inp.onchange=()=>{const all=Object.assign({},(state.sc||{}).wpn);const v=(all[t]||['','']).slice();v[i]=inp.value.trim();all[t]=v;setSc('wpn',all);};r.appendChild(inp);});pb.appendChild(r);});panel.appendChild(pb);}
       const tb=h('table');tb.innerHTML='<thead><tr><th>班</th><th class="n">人数</th><th class="n">合計歩数</th></tr></thead>';tb.appendChild(h('tbody')).id='aRows';panel.appendChild(tb);
     }else if(e==='cola1'){
       panel.appendChild(h('div','h','代表者'));
@@ -3657,7 +3657,7 @@ function adminTick(){
   if(e.startsWith('waru')){
     const l=list(),a=agg(),rec=(state.sc||{})['w'+e.slice(4)];
     $('aStatus').textContent={lobby:'参加受付中（'+l.length+'人）',count:'カウントダウン中 '+(c.n||''),run:'計測中 残り'+(c.left||'')+'秒',done:'計測終了　送信済み '+l.filter(t=>t.done).length+' / '+l.length+' 人',reveal:'結果発表中'}[c.p]+(rec?'　／得点 記録済み':'');
-    const key=JSON.stringify(a)+[...openT].join('')+c.p;if(key===dKey)return;dKey=key;
+    {const cb=$('aCut');if(cb)cb.style.display=(c.p==='run'||c.p==='count')?'':'none';}const key=JSON.stringify(a)+[...openT].join('')+c.p;if(key===dKey)return;dKey=key;
     const body=$('aRows');body.textContent='';
     const cell=(tr,v,k)=>{const td=h('td',k||'',v);tr.appendChild(td)};
     a.forEach(t=>{
