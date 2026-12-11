@@ -718,16 +718,16 @@ body.ph .qab.sel{background:#ffd23f;color:#111;box-shadow:inset 0 0 0 3px #fff,0
 body.ph .qab.sel b{background:#111;color:#ffd23f}
 body.ph .conn{border-radius:0;top:16px;right:18px}
 /* ---- 得点の説明（オープニング） ---- */
-body.scr #s-score.view{flex-direction:column;align-items:center;justify-content:center;gap:4.2vh;padding:9vh 10vw 7vh!important}
+body.scr #s-score.view{flex-direction:column;align-items:center;justify-content:center;gap:5.5vh;padding:9vh 10vw 7vh!important}
 #s-score .sc-h{font-family:var(--brush);font-size:min(11vh,7vw);line-height:1.1;color:#fff;letter-spacing:.08em;filter:drop-shadow(.05em .06em 0 #000);white-space:nowrap;animation:lvin .5s ease-out both}
 #s-score .sc-row{display:flex;align-items:stretch;justify-content:center;gap:1.2vw;width:100%}
 #s-score .sc-row>i{align-self:center;font-style:normal;font-family:var(--num);font-size:min(9vh,4.6vw);color:#fff;filter:drop-shadow(.06em .06em 0 #000)}
-#s-score .sc-c{flex:1 1 0;min-width:0;max-width:27vw;display:flex;flex-direction:column;align-items:center;text-align:center;gap:1.2vh;background:#efe8da;color:#111;padding:2.6vh 1.2vw 0;box-shadow:.8vh .8vh 0 #000;animation:lvin .5s ease-out both}
+#s-score .sc-c{flex:1 1 0;min-width:0;max-width:27vw;display:flex;flex-direction:column;align-items:center;text-align:center;gap:0;background:#efe8da;color:#111;padding:0 1.2vw;box-shadow:.8vh .8vh 0 #000;animation:lvin .5s ease-out both}
 #s-score .sc-c:nth-of-type(1){animation-delay:.15s}#s-score .sc-c:nth-of-type(2){animation-delay:.4s}#s-score .sc-c:nth-of-type(3){animation-delay:.65s}
 #s-score .sc-c small{font-family:var(--go);font-weight:900;font-size:min(2.8vh,1.6vw);letter-spacing:.12em;color:#fff;background:#111;padding:.2em 1em}
-#s-score .sc-c b{font-family:var(--brush);font-weight:400;font-size:min(6.2vh,3.2vw);line-height:1.2;white-space:nowrap}
+#s-score .sc-c b{font-family:var(--brush);font-weight:400;font-size:min(7vh,3.3vw);line-height:1.2;white-space:nowrap;padding:.85em 0 .8em}
 #s-score .sc-c p{margin:0;flex:1;display:flex;flex-direction:column;justify-content:center;font-family:var(--go);font-weight:700;font-size:min(2.8vh,1.45vw);line-height:1.5;white-space:nowrap}
-#s-score .sc-c em{font-style:normal;align-self:stretch;margin:0 -1.2vw;padding:.7em .4em;background:#111;color:#fff;font-family:var(--go);font-weight:900;font-size:min(2.8vh,1.45vw);line-height:1.3;white-space:nowrap}
+#s-score .sc-c em{font-style:normal;align-self:stretch;margin:0 -1.2vw;padding:.7em .4em;background:#111;color:#fff;font-family:var(--go);font-weight:900;font-size:min(3.6vh,1.9vw);line-height:1.3;white-space:nowrap}
 #s-score .sc-c.sc-t{background:#ffd23f}
 #s-score .sc-c.sc-t em{background:#d0101a}
 #s-score .sc-prize{font-family:var(--brush);font-size:min(7.6vh,4.6vw);line-height:1.15;color:#111;background:#ffd23f;padding:.22em 1.1em .3em;box-shadow:.8vh .8vh 0 #000;white-space:nowrap;animation:lvin .5s ease-out 1s both}
@@ -846,11 +846,11 @@ body.scr #s-score.view{flex-direction:column;align-items:center;justify-content:
   <section class="view" id="s-score">
     <div class="sc-h">得点のルール</div>
     <div class="sc-row">
-      <div class="sc-c"><small>チーム対抗 3番勝負</small><b>チームの得点</b><p>①万歩計不離不離<br>②コーラ早飲み<br>③あの人はこの後xxx！？</p><em>そのまま、自分の得点に</em></div>
+      <div class="sc-c"><b>チームの得点</b><em>そのまま自分の得点</em></div>
       <i>＋</i>
-      <div class="sc-c"><small>このあとの</small><b>個人クイズ</b><p>ひとりずつ挑戦</p><em>正解した分も、自分の得点に</em></div>
+      <div class="sc-c"><b>個人クイズ</b><em>正解した分の得点</em></div>
       <i>＝</i>
-      <div class="sc-c sc-t"><small>ふたつを足した</small><b>合計得点</b><p>個人で競う</p><em>総合優勝が決まる</em></div>
+      <div class="sc-c sc-t"><b>合計得点</b><em>総合優勝が決まる</em></div>
     </div>
     <div class="sc-prize"><span>上位<b>5</b>人</span>が、豪華景品をゲット！</div>
   </section>
@@ -3207,7 +3207,7 @@ var qrcode = function() {
 <script>
 {
 const PREFIX='aidiot-bnk26-7f3k9q2x/';
-const VER='58';
+const VER='59';
 function verCheck(){fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(x=>{const m=x.match(/const VER='(\d+)'/);if(m&&m[1]!==VER&&!(typeof busy==='function'&&busy()))location.replace(location.pathname+'?v='+m[1]+location.hash);}).catch(()=>{});}
 verCheck();setInterval(verCheck,60000);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
