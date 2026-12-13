@@ -784,6 +784,10 @@ body.scr #s-info .rules li>span{flex:1 1 0;min-width:0;overflow:hidden;white-spa
 #qvOv.fin .qvc{font-size:min(4.6vh,2.6vw);padding:1.5vh 1.6vw}
 #qvOv.fin .qvtm{flex-wrap:nowrap;gap:.5vw;min-height:1.5em;margin-top:.7vh}
 #qvOv.fin .qvtm em{font-size:.78em;padding:.1em .55em;white-space:nowrap}
+/* ---- 「ちょっと待て」：小さめ・斜め・読みやすいゴシック ---- */
+#qvOv .qvq{font-size:min(7vh,3.7vw)}
+#qvOv .qvwait{font-family:var(--go);font-weight:900;font-size:min(11vh,6.6vw);-webkit-text-stroke:0;letter-spacing:.04em;padding:.12em .7em;transform:rotate(-7deg)}
+#qvOv.stop{gap:5vh}
 </style>
 </head>
 <body>
@@ -3262,7 +3266,7 @@ var qrcode = function() {
 <script>
 {
 const PREFIX='aidiot-bnk26-7f3k9q2x/';
-const VER='81';
+const VER='83';
 function verCheck(){fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(x=>{const m=x.match(/const VER='(\d+)'/);if(m&&m[1]!==VER&&!(typeof busy==='function'&&busy()))location.replace(location.pathname+'?v='+m[1]+location.hash);}).catch(()=>{});}
 verCheck();setInterval(verCheck,60000);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
@@ -3410,6 +3414,7 @@ function quizPhoneTick(){
 function phoneTick(){
   const root=$('v-phone');
   if(!state.ts&&performance.now()<5000){show(root,'p-conn');$('connMsg').textContent='接続中…';return}
+  if(state.ts&&state.rk&&ls.get('sb-rk')!==state.rk){ls.set('sb-rk',state.rk);ls.set('sb-qteam','');mq.team='';mq.pick='';mq.a={};mq.t={};mq.qk=null;mq.sent=false;mq.key='';me.joined=false;window.__qc&&window.__qc();}
   if(ev()==='quiz'){quizPhoneTick();return}
   if(state.ts&&!ev().startsWith('waru')&&ev()!=='cola2'){show(root,'p-conn');$('connMsg').textContent='前のスクリーンを\nご覧ください';return}
   const curG=ev()==='cola2'?'cola':'waru';$('joinTitle').textContent=curG==='cola'?'早飲み王 エントリー':'万歩計不離不離ゲーム';
@@ -3488,7 +3493,7 @@ function markLast(a){const w=Math.max(0,...a.map(t=>t.rank));a.forEach(t=>{t.las
 const RANKPTS=[['1位','5点'],['2位','4点'],['3位','3点'],['4位','2点'],['5位','1点']];
 function info(title,sub,rules,pts){show($('v-screen'),'s-info');$('iTitle').textContent=title;$('iTitle').style.setProperty('font-size','min(5vw,8.5vh,'+(68/title.length).toFixed(2)+'vw)','important');$('iSub').textContent=sub||'';const u=$('iRules');u.textContent='';rules.forEach((r,i)=>{const li=h('li');li.append(h('b','',i+1),h('span','',r));u.appendChild(li)});const P=$('iPts');P.textContent='';(pts||RANKPTS).forEach(([a,b],i)=>{const d=h('div','ip'+(i===0?' i1':'')+(b==='0点'?' zero':''));d.append(h('span','ipl',a),h('span','ipv',b));P.appendChild(d)});}
 const TT={open:['AI専門学校　哀泥威乙斗学園','班対抗 3番勝負！','テッペン獲るのはオレらの班だ！'],cola1:['二限目　ROUND 2','コーラ 早飲み対決！','班の代表、前へ出ろ','気合いを見せろ！'],cola2:['ROUND 2 延長戦','早飲み王決定戦','誰が1位か、予想を当てろ'],waru1:['一限目　ROUND 1','万歩計不離不離ゲーム','個人戦'],waru2:['一限目　ROUND 1','万歩計 不離不離ゲーム！','','動けんのか？'],quiz:['三限目　ROUND 3','あの人はこのあと何をした？ゲーム','全3問・4択','当てられんのか？']};
-const QDEF=[{q:'この後どうなった？',stop:4,back:1.5,c:['見事にスイカを割った','空振りして尻もち','見ている人を叩きかけた','棒がすっぽ抜けた']},{q:'このあと高好さんはどんなリアクションをした？',w:'ちょっと待てや！',stop:7.8,back:0.4,a:0,c:['撃たれたフリをして倒れる','「なんでやねん！」とツッコむ','撃ち返すフリをする','無視して立ち去る']},{q:'この後なんと言った？',stop:0,back:2,c:['','','','']}];
+const QDEF=[{q:'この後どうなった？',stop:4,back:1.5,c:['見事にスイカを割った','空振りして尻もち','見ている人を叩きかけた','棒がすっぽ抜けた']},{q:'このあと高好さんはどんなリアクションをした？',w:'ちょっと待てや！',stop:6.92,back:0,a:0,c:['撃たれたフリをして倒れる','「なんでやねん！」とツッコむ','撃ち返すフリをする','無視して立ち去る']},{q:'この後なんと言った？',stop:0,back:2,c:['','','','']}];
 const qcfg=n=>{const d=QDEF[n-1],o=Object.assign({},(state.qcfg||[])[n-1]||{});if(o.q==='この後なんと言った？'&&d.q!==o.q)delete o.q;if(!(o.stop>0)&&d.stop>0)delete o.stop;if(o.back===2&&d.back!==2)delete o.back;return Object.assign({},d,o,{c:[0,1,2,3].map(i=>((o.c||[])[i]!=null&&(o.c||[])[i]!=='')?o.c[i]:d.c[i])});};
 const SK={open:'os',cola1:'c1s',cola2:'c2s',quiz:'qs',waru1:'ws',waru2:'ws'};
 function titleCard(e){const t=TT[e];show($('v-screen'),'s-title');const op=e==='open';$('s-title').classList.toggle('op',op);const lb=$('tLab');lb.textContent='';if(op){const q=t[0].split('　');lb.appendChild(h('span','crest','愛'));lb.appendChild(h('span','ls',q[0]));lb.appendChild(h('span','lb',q[1]));}else lb.textContent=t[0];const tnE=$('tName');tnE.textContent='';if(t[3])tnE.appendChild(h('span','catch',t[3]));const ls=t[1].split(/[ 　]/);ls.forEach((x,i)=>{const e=h('span','tl'+(i===ls.length-1&&ls.length>1?' b':''));x.split(/(\d+)/).forEach(p=>{if(!p)return;if(/^\d+$/.test(p))e.appendChild(h('span','num',p));else e.appendChild(document.createTextNode(p))});e.dataset.t=x;tnE.appendChild(e)});const mx=Math.max(...ls.map(x=>x.length));tnE.style.fontSize='min('+((op?50:58)/mx).toFixed(1)+'vw,'+(op?12:ls.length>1?14:18)+'vh)';$('tSub').textContent=t[2];}
@@ -3630,7 +3635,7 @@ function screenTick(){
 function drawQr(){if(typeof qrcode==='undefined')return;const q=qrcode(0,'M');q.addData(baseUrl);q.make();const g=q.createSvgTag({cellSize:8,margin:2,scalable:true});$('qr').innerHTML=g;$('qr2').innerHTML=g;}
 
 /* ---------- 管理 ---------- */
-function resetFull(){[...teams.keys()].forEach(id=>pub('team/'+id,null));[...qans.keys()].forEach(id=>pub('qa/'+id,null));const o=state.sc||{},sc={};if(o.wpn)sc.wpn=o.wpn;if(o.c1n)sc.c1n=o.c1n;const s={phase:'lobby',round:rand(),session:rand(),startAt:0,ev:'open',os:'score',qk:rand(),sc,ts:Math.max(Date.now(),state.ts+1)};if(state.qcfg)s.qcfg=state.qcfg;if(state.wm)s.wm=state.wm;pub('state',s);}
+function resetFull(){[...teams.keys()].forEach(id=>pub('team/'+id,null));[...qans.keys()].forEach(id=>pub('qa/'+id,null));const o=state.sc||{},sc={};if(o.wpn)sc.wpn=o.wpn;if(o.c1n)sc.c1n=o.c1n;const s={phase:'lobby',round:rand(),session:rand(),startAt:0,ev:'open',os:'score',qk:rand(),rk:rand(),sc,ts:Math.max(Date.now(),state.ts+1)};if(state.qcfg)s.qcfg=state.qcfg;if(state.wm)s.wm=state.wm;pub('state',s);}
 function wipePlayers(){[...teams.keys()].forEach(id=>pub('team/'+id,null));return{phase:'lobby',round:rand(),session:rand(),startAt:0};}
 function act(kind){
   const c=clock();
@@ -3821,7 +3826,7 @@ if(mode==='phone'){
   $('name2').value=ls.get('sb-name2')||'';const chk=()=>{$('join').disabled=!(me.team&&$('name').value.trim()&&(ev()!=='waru2'||$('name2').value.trim()));document.querySelectorAll('#tsel button').forEach(b=>b.classList.toggle('sel',b.dataset.t===me.team));};
   document.querySelectorAll('#tsel button').forEach(b=>b.onclick=()=>{me.team=b.dataset.t;chk();});
   $('name').addEventListener('input',chk);$('name2').addEventListener('input',chk);window.__chk=chk;chk();
-  {const qc=()=>{$('qjoin').disabled=!mq.pick;document.querySelectorAll('#qtsel button').forEach(b=>b.classList.toggle('sel',b.dataset.t===mq.pick));};mq.pick=mq.team;const keep=mq.team;
+  {const qc=window.__qc=()=>{$('qjoin').disabled=!mq.pick;document.querySelectorAll('#qtsel button').forEach(b=>b.classList.toggle('sel',b.dataset.t===mq.pick));};mq.pick=mq.team;const keep=mq.team;
    document.querySelectorAll('#qtsel button').forEach(b=>b.onclick=()=>{mq.pick=b.dataset.t;qc();});
    $('qjoin').onclick=()=>{if(!mq.pick)return;mq.team=mq.pick;ls.set('sb-qteam',mq.team);mq.a={};mq.t={};mq.qk=null;mq.sent=false;};
    $('qchg').onclick=()=>{mq.pick=mq.team;mq.team='';qc();};qc();}
