@@ -118,6 +118,46 @@
   button.wrongb { background:#475569; color:#fff; border-color:#475569; }
   button.aib { background:#0891b2; color:#fff; border-color:#0891b2; }
   .aiq { display:inline-block; padding:1px 8px; border-radius:6px; background:#cffafe; color:#155e75; font-weight:800; font-size:12px; margin-left:6px; }
+
+  /* ===== 管理画面 v2：上＝いまの状態、中央＝いまの問題とクイズ一覧、下＝操作ボタン（位置固定） ===== */
+  body { padding-bottom:104px; }
+  .hd { position:sticky; top:0; z-index:20; display:flex; align-items:center; gap:22px; padding:12px 24px; background:#0f172a; color:#fff; }
+  .hd-q { font-size:30px; font-weight:900; white-space:nowrap; } .hd-q small { font-size:15px; font-weight:500; opacity:.7; }
+  .hd-ph { font-size:17px; font-weight:800; padding:6px 16px; border-radius:99px; background:#fde047; color:#0f172a; white-space:nowrap; }
+  .hd-n { font-size:16px; white-space:nowrap; } .hd-n b { font-size:26px; font-weight:900; margin:0 2px; }
+  .hd-n b#atimer { color:#fde047; }
+  .lay { display:grid; grid-template-columns:minmax(0,1fr) 380px; gap:16px; padding:16px 24px 0; max-width:1320px; margin:0 auto; align-items:start; }
+  @media (max-width:1000px) { .lay { grid-template-columns:1fr; } }
+  .col1 { display:flex; flex-direction:column; gap:16px; min-width:0; }
+  .now { padding:22px 24px; }
+  .q-t { font-size:22px; font-weight:800; line-height:1.5; margin-bottom:14px; word-break:auto-phrase; }
+  .q-o { display:grid; grid-template-columns:40px minmax(0,1fr) auto 64px; align-items:center; gap:12px; padding:10px 12px; border:1px solid var(--line); border-radius:12px; margin-top:8px; font-size:18px; font-weight:700; }
+  .q-o .pill { width:36px; height:36px; display:flex; align-items:center; justify-content:center; border-radius:50%; font-size:18px; padding:0; }
+  .q-o b { text-align:right; font-size:18px; }
+  .q-o em { font-style:normal; font-size:13px; font-weight:800; padding:3px 10px; border-radius:99px; }
+  .q-o.ok { border-color:#16a34a; background:#f0fdf4; } .t-ok { background:#16a34a; color:#fff; }
+  .q-o.ai { border-color:#ef4444; background:#fef2f2; } .t-ai { background:#ef4444; color:#fff; }
+  .pill.A { background:#1e9bff !important; color:#fff !important; } .pill.B { background:#f0443e !important; color:#fff !important; } .pill.C { background:#2fbf3a !important; color:#fff !important; } .pill.D { background:#f6b900 !important; color:#fff !important; }
+  .q-by, .q-nx { margin-top:12px; font-size:13px; color:var(--mut); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .stp { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+  .stp button { height:84px; font-size:18px; font-weight:800; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; border-radius:14px; }
+  .stp button i { font-style:normal; font-size:13px; color:var(--mut); }
+  .stp button.on { background:#0f172a; color:#fff; border-color:#0f172a; } .stp button.on i { color:#fde047; }
+  .big-n { margin-top:18px; font-size:18px; font-weight:700; } .big-n b { font-size:44px; font-weight:900; margin-right:6px; }
+  .card h3 small { font-weight:500; color:var(--mut); font-size:12px; }
+  .pcs { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .pc { font-size:13px; font-weight:700; padding:4px 10px; border-radius:99px; border:1px solid var(--line); background:#fff; }
+  .pc.ans { background:#0f172a; color:#fff; border-color:#0f172a; } .pc.off { opacity:.4; text-decoration:line-through; }
+  .qlist { position:sticky; top:82px; padding:14px; }
+  .ql { max-height:calc(100vh - 290px); }
+  details.side { max-width:1320px; margin:16px auto 0; padding:0 24px; border-top:none; display:block; }
+  details.side[open] { display:grid; gap:16px; }
+  .ft { position:fixed; left:0; right:0; bottom:0; z-index:30; background:#fff; border-top:1px solid var(--line); box-shadow:0 -4px 16px rgba(15,23,42,.10); padding:14px 24px; }
+  .ftb { display:grid; grid-template-columns:150px minmax(0,1fr) 150px 150px; gap:12px; max-width:1272px; margin:0 auto; }
+  .ftb button { height:68px; font-size:18px; font-weight:800; border-radius:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .ftb button.main { font-size:24px; }
+  .ftb button:disabled { opacity:.3; cursor:default; }
+  @media (max-width:760px) { .ftb { grid-template-columns:84px minmax(0,1fr) 84px 84px; gap:8px; } .ftb button { font-size:14px; } .ftb button.main { font-size:17px; } }
 </style>
 </head>
 <body>
@@ -272,13 +312,6 @@ function render() {
   else if (ph === 'final') { pri = pend ? ['残りを一度に発表', 'admin:revealAll'] : null; bkB = ['admin:unfinal', '{}', '最終結果の表示を戻しますか？']; }
   const canRes = ph === 'revealed' || ph === 'explain';
   const call = (a) => `act('${a[0]}',${a[1] || '{}'}${a[2] ? `,'${a[2]}'` : ''})`;
-  const bar = `<div class="bar2"><div class="bst"><b>${ph === 'lobby' ? '開始前' : `第${q}問`}</b><span class="phase ph-${ph}">${ph === 'lobby' ? ['タイトル', 'ルール説明', 'QR（参加受付）'][pre] : PHASE[ph]}</span><span>${ph === 'lobby' ? `参加 ${n}人` : `回答 ${st.answeredCount} / ${n}`}</span>${ph === 'open' && st.deadline ? '<span>残り <b id="atimer">--</b></span>' : ''}</div>
-    <div class="bbt">
-      <button ${bkB ? `onclick="${call(bkB)}"` : 'disabled'}>← 戻る</button>
-      <button class="main" ${pri ? `onclick="${call([pri[1], pri[2]])}"` : 'disabled'}>${pri ? '▶ ' + pri[0] : '終了'}</button>
-      <button ${canRes ? `onclick="act('admin:interim')"` : 'disabled'}>途中結果</button>
-      <button ${canRes || (ph === 'interim' && !pend) ? `onclick="act('admin:final')"` : 'disabled'}>最終結果</button>
-    </div></div>`;
   const doneN = (st.history || []).filter((x) => x.correct).length;
   const listCard = `<div class="card qlist"><h3>クイズ一覧</h3><div class="ql">${(st.bankList || []).map((b) => `<div class="qr2 ${ph !== 'lobby' && b.no === q ? 'cur' : b.no < (ph === 'lobby' ? 1 : q) ? 'done' : ''}"><i>${b.no}</i><span class="qa2">${esc(b.author)}</span><span class="qt2">${esc(b.text)}</span><b>${esc(b.correct)}</b></div>`).join('')}</div></div>`;
 
@@ -333,29 +366,39 @@ function render() {
     <div class="ctrl" style="margin-top:10px"><button class="small danger" onclick="act('admin:deleteQuestionData',{},'アップロードしたCSVと解説画像をすべて削除しますか？（同梱CSVに戻ります。参加者・得点は消えません）')">CSV・画像を削除</button></div>
     <div id="upmsg" style="font-size:12px;color:var(--mut);margin-top:6px"></div></div>`;
 
-  $root.innerHTML = bar + `<div class="wrap">
-    <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
-      ${reqs ? `<div class="card req"><h3 style="color:#92400e;display:flex;justify-content:space-between;align-items:center"><span>引き継ぎの申請（${st.requests.length}件）</span>${st.requests.length > 1 ? `<button class="main small" style="padding:6px 14px" onclick="act('admin:approveAllRestore',{},'元の端末が切断中の申請をすべて承認しますか？')">まとめて承認</button>` : ''}</h3>${reqs}</div>` : ''}
+  const phLabel = ph === 'lobby' ? ['タイトル表示中', 'ルール説明中', 'QR表示中（参加受付）'][pre] : PHASE[ph];
+  const nowHtml = ph === 'lobby'
+    ? `<div class="stp">${['タイトル', 'ルール説明', 'QR（参加受付）'].map((t, i) => `<button class="${pre === i ? 'on' : ''}" onclick="act('admin:pre',{n:${i}})"><i>${i + 1}</i>${t}</button>`).join('')}</div>
+       <div class="big-n"><b>${n}</b>人 参加中</div>`
+    : Q ? `<div class="q-t">${Q.text ? esc(Q.text) : '（問題文なし）'}</div>
+       ${opts.map((c) => `<div class="q-o ${key === c ? 'ok' : ''} ${Q.ai === c ? 'ai' : ''}"><span class="pill ${c}">${c}</span><span class="q-ot">${esc(Q[c.toLowerCase()] || '')}</span>${key === c ? '<em class="t-ok">正解</em>' : Q.ai === c ? '<em class="t-ai">AI</em>' : ''}<b>${st.counts[c] || 0}人</b></div>`).join('')}
+       ${Q.author ? `<div class="q-by">作成者：${esc(Q.author)}</div>` : ''}` : '';
+  const chips = st.players.map((p) => `<span class="pc ${p.online ? '' : 'off'} ${(ph === 'open' || ph === 'closed') && p.choice ? 'ans' : ''}">${esc(p.name)}</span>`).join('');
+  $root.innerHTML = `
+  <header class="hd">
+    <div class="hd-q">${ph === 'lobby' ? '開始前' : `第${q}問<small> / ${st.total}</small>`}</div>
+    <div class="hd-ph ph-${ph}">${phLabel}</div>
+    <div class="hd-n">${ph === 'lobby' ? `参加 <b>${n}</b>人` : `回答 <b>${st.answeredCount}</b> / ${n}`}</div>
+    ${ph === 'open' && st.deadline ? '<div class="hd-n">残り <b id="atimer">--</b></div>' : ''}
+  </header>
+  <div class="lay">
+    <div class="col1">
+      <section class="card now">${nowHtml}
+        ${nx && ph !== 'lobby' ? `<div class="q-nx">次：第${nx.no}問（${esc(nx.author || '')}）${esc(nx.text)}</div>` : ''}
+        <div class="msg">${esc(msg)}</div>
+      </section>
+      ${reqs ? `<div class="card req"><h3 style="color:#92400e">引き継ぎの申請（${st.requests.length}件）</h3>${reqs}</div>` : ''}
+      <section class="card"><h3>参加者 ${n}人<small>　接続中 ${st.onlineCount}人${ph === 'open' || ph === 'closed' ? '　／　色つき＝回答済み' : ''}</small></h3><div class="pcs">${chips || '<span style="color:var(--mut)">まだいません</span>'}</div></section>
+    </div>
+    ${listCard}
+  </div>
+  <details class="more side" ${window.__side ? 'open' : ''} ontoggle="window.__side=this.open"><summary>その他（細かい操作・設定・データ・リセット）</summary>
       <div class="card">
-        ${Q && ph !== 'lobby' ? `<div class="qbox">
-          <div class="qt">${Q.text ? esc(Q.text) : '<span style="color:var(--mut)">（問題文なし）</span>'}</div>
-          ${opts.map((c) => `<div class="qo"><span class="pill ${c}">${c}</span> ${esc(Q[c.toLowerCase()] || '')} ${key === c ? '<span class="ok">← 正解</span>' : ''}${Q.ai === c ? ' <span class="aiq">🤖 AIダミー</span>' : ''}</div>`).join('')}
-        </div>` : ''}
-        ${nx && (ph === 'lobby' || ph === 'revealed' || ph === 'explain') ? `<div class="qnext">次：第${nx.no}問「${esc(nx.text)}」${nx.author ? `（作成者：${esc(nx.author)}）` : ''}</div>` : ''}
-        ${ph === 'lobby' ? `<div class="stats"><div class="stat"><b>${n}</b>参加者</div></div>` : `
-        <div class="stats">
-          <div class="stat"><b>${st.answeredCount} / ${n}</b>回答済み</div>
-          ${opts.map((c) => `<div class="stat ${c}"><b>${st.counts[c] || 0}</b>${c}</div>`).join('')}
-          ${st.correct ? `<div class="stat"><b class="ok">${st.correct}</b>正解</div>` : ''}
-        </div>
-        <div class="bar"><div style="width:${pct}%"></div></div>`}
-        <div class="undo">
+        ${ph === 'lobby' ? '' : `<div class="ctrl" style="margin-top:0">${ctrl}</div>`}
+        <div class="undo" style="justify-content:flex-start">
           <button class="small" onclick="act('admin:resetGame',{},'回答と得点を消して、最初（タイトル）からやり直しますか？（参加者は残ります）')">最初からやり直す</button>
           <button class="small danger" onclick="act('admin:resetAll',{},'参加者も含めて全部消して、0からやり直しますか？')">0から全部リセット</button>
         </div>
-        <div class="msg">${esc(msg)}</div>
-        <details class="more" ${window.__more ? 'open' : ''} ontoggle="window.__more=this.open"><summary>その他の操作・設定</summary>
-        ${ph === 'lobby' ? '' : `<div class="ctrl">${ctrl}</div>`}
         <div class="tl"><span class="lbl">制限時間（次の問題から）：</span>
           ${[15, 20, 30, 45, 60].map((sec) => `<button class="small ${st.timeLimit === sec ? 'on' : ''}" onclick="act('admin:setTimeLimit',{sec:${sec}})">${sec}秒</button>`).join('')}
           <button class="small ${st.timeLimit === 0 ? 'on' : ''}" onclick="act('admin:setTimeLimit',{sec:0})">なし</button>
@@ -371,7 +414,6 @@ function render() {
           <button class="small" onclick="act('admin:demoClear',{},'ダミー参加者を全員削除しますか？')">ダミー参加者を削除</button>
           <span style="color:var(--mut);font-size:12px;margin-left:8px">ダミー ${st.demoCount}人（回答受付が始まると自動で回答します）</span>
         </div>` : ''}
-        </details>
       </div>
       <div class="card">
         <h3 style="display:flex;justify-content:space-between;align-items:center">
@@ -380,9 +422,6 @@ function render() {
         <table><thead><tr><th>順位</th><th>名前</th><th>${ph === 'lobby' ? '' : `第${q}問の回答`}</th><th>得点</th><th></th></tr></thead>
         <tbody>${rows || '<tr><td colspan="5" style="color:var(--mut)">まだ参加者がいません</td></tr>'}</tbody></table>
       </div>
-    </div>
-    ${listCard}
-    <details class="more side" ${window.__side ? 'open' : ''} ontoggle="window.__side=this.open"><summary>データ・設定</summary>
       <div class="card">
         <h3>投影画面</h3>
         
@@ -404,8 +443,13 @@ function render() {
         </div>
         <div style="color:var(--mut);font-size:12px;margin-top:8px">CSV：正解数と各問題の回答（Excelで開ける）。ツールが止まっても手作業で集計を続けられます<br>状態ファイル：予備の公開先へそのまま引き継ぐためのファイル（参加者の写真も入っています。取り扱いに注意）。正解発表のたびに保存しておくと安心です</div>
       </div>
-    </details>
-  </div>`;
+  </details>
+  <footer class="ft"><div class="ftb">
+      <button ${bkB ? `onclick="${call(bkB)}"` : 'disabled'}>← 戻る</button>
+      <button class="main" ${pri ? `onclick="${call([pri[1], pri[2]])}"` : 'disabled'}>${pri ? '▶ ' + pri[0] : '終了'}</button>
+      <button ${canRes ? `onclick="act('admin:interim')"` : 'disabled'}>途中結果</button>
+      <button ${canRes || (ph === 'interim' && !pend) ? `onclick="act('admin:final')"` : 'disabled'}>最終結果</button>
+  </div></footer>`;
 }
 
 // CSV・解説画像のアップロード（複数選択可）
