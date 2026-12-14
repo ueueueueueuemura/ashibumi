@@ -25,6 +25,10 @@
   .tl { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:12px; padding-top:12px; border-top:1px dashed var(--line); }
   .tl .lbl { color:var(--mut); font-size:13px; margin-right:4px; }
   .tl button.on, button.small.on { background:#0f172a; color:#fff; border-color:#0f172a; }
+  .steps { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+  .steps button { height:38px; padding:0 16px; font-size:14px; font-weight:700; white-space:nowrap; }
+  .steps button.on { background:#e2e8f0; border-color:#94a3b8; }
+  .steps .sep { width:1px; height:24px; background:var(--line); margin:0 4px; }
   .halfnote { margin-top:10px; padding:8px 12px; border-radius:8px; background:#dcfce7; color:#14532d; font-weight:700; }
   .ph-revealed { background:#ffe4e6; color:#9f1239; } .ph-explain { background:#fef9c3; color:#854d0e; } .ph-final { background:#ede9fe; color:#5b21b6; }
   .ctrl { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; align-items:center; }
@@ -195,7 +199,7 @@ function render() {
   const fixBtns = () => `<span style="color:var(--mut);margin-left:8px">正解の訂正：</span>
       ${opts.filter((c) => c !== st.correct).map((c) => `<button class="small" onclick="act('admin:reveal',{correct:'${c}'},'正解を${c}に訂正しますか？')">${c}に訂正</button>`).join('')}`;
   const atHalf = st.half > 0 && st.totalRevealed === st.half;
-  if (ph === 'lobby') ctrl = `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">${['① タイトル', '② ルール説明', '③ QR（参加受付）'].map((t, i) => `<button class="small ${(st.pre || 0) === i ? 'on' : ''}" onclick="act('admin:pre',{n:${i}})">${t}</button>`).join('')}</div>` + ((st.pre || 0) === 0 ? `<button class="main" onclick="act('admin:pre',{n:1})">▶ ルール説明へ</button>` : st.pre === 1 ? `<button class="main" onclick="act('admin:pre',{n:2})">▶ QR（参加受付）へ</button>` : nextBtn('第1問を開始') + blankBtn);
+  if (ph === 'lobby') ctrl = `<div class="steps">${['① タイトル', '② ルール説明', '③ QR（参加受付）'].map((t, i) => `<button class="${(st.pre || 0) === i ? 'on' : ''}" onclick="act('admin:pre',{n:${i}})">${t}</button>`).join('')}<span class="sep"></span>${(st.pre || 0) === 0 ? `<button class="main" onclick="act('admin:pre',{n:1})">▶ 次へ</button>` : st.pre === 1 ? `<button class="main" onclick="act('admin:pre',{n:2})">▶ 次へ</button>` : nextBtn('第1問を開始')}</div>` + ((st.pre || 0) === 2 ? blankBtn : '');
   if (ph === 'intro') ctrl = `<button class="main" onclick="act('admin:startAnswer')">▶ 問題と選択肢を表示（回答受付開始）</button>`;
   if (ph === 'open' && st.timeUp) ctrl = `<span style="font-weight:800;color:#b91c1c;margin-right:6px">⏰ 時間切れ（回答の受付は終了。投影画面は出題画面のまま）</span>
       <button class="main" onclick="act('admin:close')">■ 回答一覧を表示する</button>
