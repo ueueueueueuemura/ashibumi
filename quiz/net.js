@@ -3,6 +3,16 @@
   var PREFIX = 'aidiot-quizking26-k3v9x7q2/';
   var BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
   var rand = function () { return Math.random().toString(36).slice(2, 10); };
+  // クイズ用の接続（rt.js が開く /ws）だけ差し替え、それ以外（MQTTのブローカー接続）は本物のWebSocketを使う
+  var NativeWS = window.WebSocket;
+  function install(Impl) {
+    var W = function (url, protocols) {
+      if (/\/ws$/.test(String(url)) && String(url).indexOf(location.host) >= 0) return new Impl();
+      return protocols === undefined ? new NativeWS(url) : new NativeWS(url, protocols);
+    };
+    W.CONNECTING = 0; W.OPEN = 1; W.CLOSING = 2; W.CLOSED = 3; W.prototype = NativeWS.prototype;
+    window.WebSocket = W;
+  }
   var clients = [], subs = new Set(), onMsg = function () {}, onUp = function () {};
   function start() {
     BROKERS.forEach(function (u) {
@@ -29,7 +39,7 @@
     LocalWS.prototype._recv = function (t) { if (this.readyState === 1 && this.onmessage) this.onmessage({ data: t }); };
     LocalWS.prototype.send = function (d) { if (this._s) this._s.send(d); };
     LocalWS.prototype.close = function () { this.readyState = 3; if (this._s) this._s.close(); };
-    window.WebSocket = LocalWS;
+    install(LocalWS);
 
     var rem = new Map(), phPub = new Map();
     var down = function (id, t, d) { var r = rem.get(id); pub('dn/' + id, { n: r ? ++r.dn : 0, t: t, d: d, e: epoch }); };
@@ -128,7 +138,7 @@
   NetWS.prototype._fail = function () { if (this.readyState === 3) return; this.readyState = 3; this._end(); if (this.onclose) this.onclose(); };
   NetWS.prototype.send = function (d) { if (this.readyState === 1) pub('up/' + this._id, { n: ++this._n, t: 'send', d: d }); };
   NetWS.prototype.close = function () { if (this.readyState === 3) return; var was = this.readyState; this.readyState = 3; if (was === 1) pub('up/' + this._id, { n: ++this._n, t: 'close' }); this._end(); };
-  window.WebSocket = NetWS;
+  install(NetWS);
   sub('host');
   start();
 })();
