@@ -26,6 +26,12 @@
   .tl .lbl { color:var(--mut); font-size:13px; margin-right:4px; }
   .tl button.on, button.small.on { background:#0f172a; color:#fff; border-color:#0f172a; }
   .steps { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+  .go { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:16px; }
+  .go button, .go .steps button { height:48px; padding:0 22px; font-size:16px; font-weight:700; white-space:nowrap; }
+  .go > button.main { min-width:280px; }
+  .go .steps { gap:10px; }
+  details.more { margin-top:14px; border-top:1px dashed var(--line); padding-top:10px; }
+  details.more > summary { cursor:pointer; color:var(--mut); font-size:13px; font-weight:700; }
   .steps button { height:38px; padding:0 16px; font-size:14px; font-weight:700; white-space:nowrap; }
   .steps button.on { background:#e2e8f0; border-color:#94a3b8; }
   .steps .sep { width:1px; height:24px; background:var(--line); margin:0 4px; }
@@ -229,6 +235,19 @@ function render() {
   }
   if (inQ) ctrl += `<button class="small danger" onclick="act('admin:undoQuestion',{},'第${q}問を取り消しますか？（この問題の回答は消えます）')">この問題を取り消す</button>`;
 
+  // かんたん操作：大きい「進む」ボタン1つ＋「戻る」。それ以外は「その他の操作・設定」の中
+  const P = (label, ev, data) => `<button class="main" onclick="act('${ev}'${data ? ',' + data : ''})">▶ ${label}</button>`;
+  const Bk = (ev, conf) => `<button class="back" onclick="act('${ev}',{}${conf ? `,'${conf}'` : ''})">← 戻る</button>`;
+  let go = '';
+  if (ph === 'lobby') go = ctrl;
+  else if (ph === 'intro') go = P('問題を表示（回答スタート）', 'admin:startAnswer');
+  else if (ph === 'open') go = Bk('admin:backIntro') + P('回答を締め切る', 'admin:close');
+  else if (ph === 'closed') go = Bk('admin:reopen') + (key ? P('正解を発表', 'admin:answer') : answerBtn(true));
+  else if (ph === 'revealed') go = Bk('admin:unreveal', '正解発表を取り消しますか？') + P('解説を表示', 'admin:explain') + `<button onclick="act('admin:interim')">途中結果</button>`;
+  else if (ph === 'explain') go = Bk('admin:unexplain') + (nx ? P(`第${q + 1}問へ`, 'admin:next') : P('最終結果を発表', 'admin:final')) + `<button onclick="act('admin:interim')">途中結果</button>` + (nx ? `<button onclick="act('admin:final')">最終結果</button>` : '');
+  else if (ph === 'interim') go = Bk('admin:uninterim') + (st.nextRevealRank === null ? (nx ? P(`第${q + 1}問へ`, 'admin:next') : P('最終結果を発表', 'admin:final')) : P('残りを一度に発表', 'admin:revealAll'));
+  else if (ph === 'final') go = Bk('admin:unfinal', '最終結果の表示を戻しますか？') + (st.nextRevealRank === null ? '' : P('残りを一度に発表', 'admin:revealAll'));
+
   const rows = st.players.map((p) => {
     const choice = p.choice ? `<span class="pill ${p.choice}">${p.choice}</span>` : `<span class="pill none">－</span>`;
     const mark = st.correct && p.choice ? (p.choice === st.correct ? '<span class="ok">◯</span>' : Q && Q.ai === p.choice ? '<span class="aiq">AI −1</span>' : '✕') : '';
@@ -288,7 +307,6 @@ function render() {
         ${Q && ph !== 'lobby' ? `<div class="qbox">
           <div class="qt">${Q.text ? esc(Q.text) : '<span style="color:var(--mut)">（問題文なし）</span>'}</div>
           ${opts.map((c) => `<div class="qo"><span class="pill ${c}">${c}</span> ${esc(Q[c.toLowerCase()] || '')} ${key === c ? '<span class="ok">← 正解</span>' : ''}${Q.ai === c ? ' <span class="aiq">🤖 AIダミー</span>' : ''}</div>`).join('')}
-          ${Q.ai ? `<div class="qn">🤖 ${Q.ai}を選んだ人にはAIの演出だけが付きます（不正解の演出は付きません）</div>` : ''}
           ${Q.author ? `<div class="qa">${Q.authorImg ? `<img src="${esc(Q.authorImg)}" alt="">` : `<span class="noimg">写真なし</span>`}
             <div><b>作成者：${esc(Q.author)}</b> <span style="color:var(--mut);font-size:12px">${Q.authorFromPlayer ? '（参加者の登録写真を使用）' : ''}</span>${Q.comment ? `<div class="qn">解説：${esc(Q.comment)}</div>` : ''}</div></div>`
             : Q.comment ? `<div class="qn">解説：${esc(Q.comment)}</div>` : ''}
@@ -304,10 +322,10 @@ function render() {
           ${st.correct ? `<div class="stat"><b class="ok">${st.correct}</b>正解</div>` : ''}
         </div>
         <div class="bar"><div style="width:${pct}%"></div></div>`}
-        <div class="ctrl">${ctrl}</div>
-        ${ph === 'revealed' && atHalf ? `<div class="halfnote">折り返し地点です（全${st.total}問中${st.totalRevealed}問終了）。途中結果を表示しましょう</div>` : ''}
-        ${ph === 'final' ? `<div class="halfnote" style="background:#ede9fe;color:#5b21b6">最下位から1位まで自動でスムーズに発表します（5位〜1位は少しゆっくり表示）。スマホにも、発表された人から順位が出ます</div>` : ''}
+        <div class="go">${go}</div>
         <div class="msg">${esc(msg)}</div>
+        <details class="more" ${window.__more ? 'open' : ''} ontoggle="window.__more=this.open"><summary>その他の操作・設定</summary>
+        ${ph === 'lobby' ? '' : `<div class="ctrl">${ctrl}</div>`}
         <div class="tl"><span class="lbl">制限時間（次の問題から）：</span>
           ${[15, 20, 30, 45, 60].map((sec) => `<button class="small ${st.timeLimit === sec ? 'on' : ''}" onclick="act('admin:setTimeLimit',{sec:${sec}})">${sec}秒</button>`).join('')}
           <button class="small ${st.timeLimit === 0 ? 'on' : ''}" onclick="act('admin:setTimeLimit',{sec:0})">なし</button>
@@ -323,6 +341,7 @@ function render() {
           <button class="small" onclick="act('admin:demoClear',{},'ダミー参加者を全員削除しますか？')">ダミー参加者を削除</button>
           <span style="color:var(--mut);font-size:12px;margin-left:8px">ダミー ${st.demoCount}人（回答受付が始まると自動で回答します）</span>
         </div>` : ''}
+        </details>
       </div>
       <div class="card">
         <h3 style="display:flex;justify-content:space-between;align-items:center">
