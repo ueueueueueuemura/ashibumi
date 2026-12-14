@@ -28,8 +28,8 @@
   .halfnote { margin-top:10px; padding:8px 12px; border-radius:8px; background:#dcfce7; color:#14532d; font-weight:700; }
   .ph-revealed { background:#ffe4e6; color:#9f1239; } .ph-explain { background:#fef9c3; color:#854d0e; } .ph-final { background:#ede9fe; color:#5b21b6; }
   .ctrl { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; align-items:center; }
-  button { font:inherit; font-weight:700; padding:12px 18px; border-radius:10px; border:1px solid var(--line); background:#fff; cursor:pointer; }
-  button.main { background:#0f172a; color:#fff; border-color:#0f172a; font-size:16px; }
+  button { font:inherit; font-weight:700; padding:7px 14px; border-radius:10px; border:1px solid var(--line); background:#fff; cursor:pointer; }
+  button.main { background:#0f172a; color:#fff; border-color:#0f172a; font-size:14px; }
   button.A { background:var(--a); color:#fff; border-color:var(--a); font-size:16px; }
   button.B { background:var(--b); color:#fff; border-color:var(--b); font-size:16px; }
   button.danger { color:#b91c1c; }
@@ -166,7 +166,7 @@ function render() {
   const opts = (Q && Q.opts) || ['A', 'B'];
   const nx = st.nextQuestion;
   const nextBtn = (label) => nx
-    ? `<button class="main" onclick="act('admin:next')">▶ ${label}（製作者発表）</button>`
+    ? `<button class="main" onclick="act('admin:next')">▶ ${label}</button>`
     : `<span style="color:var(--mut)">CSVの問題はすべて出題しました</span>`;
   const blankBtn = nx ? '' : `<button class="small" onclick="act('admin:next',{blank:true},'問題文なしで追加出題しますか？（正解は手動で選びます）')">問題文なしで追加出題</button>`;
   // 締切後の発表：管理画面で好きな順に「不正解」「AIの選択肢」「正解」を1つずつ
@@ -270,7 +270,7 @@ function render() {
       <button class="small" onclick="document.getElementById('csvFile').click()">CSV・画像をアップロード</button>
       ${bk.source === 'upload' ? `<button class="small" onclick="act('admin:useBundledCSV',{},'アップロードしたCSVをやめて、同梱のCSVに戻しますか？')">同梱CSVに戻す</button>` : ''}
     </div>
-    <div style="color:var(--mut);font-size:12px;margin-top:6px">CSVと解説画像はまとめて選択できます（画像だけの追加・差し替えも可）。次の問題から反映（未発表の現在の問題にも反映）。出題済みの問題・得点は変わりません</div>
+    
     <div style="margin-top:10px"><b>解説画像・動画 ${st.images.length}件</b>
       <div class="thumbs">${st.images.map((im) => im.isVideo ? `<video src="${esc(im.url)}" title="${esc(im.name)}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;background:#000" muted></video>` : `<img src="${esc(im.url)}" title="${esc(im.name)}" alt="">`).join('')}</div></div>
     <div class="ctrl" style="margin-top:10px"><button class="small danger" onclick="act('admin:deleteQuestionData',{},'アップロードしたCSVと解説画像をすべて削除しますか？（同梱CSVに戻ります。参加者・得点は消えません）')">CSV・画像を削除</button></div>
@@ -309,18 +309,10 @@ function render() {
           <button class="small ${st.timeLimit === 0 ? 'on' : ''}" onclick="act('admin:setTimeLimit',{sec:0})">なし</button>
           <button class="small ${[0, 15, 20, 30, 45, 60].includes(st.timeLimit) ? '' : 'on'}" onclick="customTime()">${[0, 15, 20, 30, 45, 60].includes(st.timeLimit) ? 'その他…' : st.timeLimit + '秒'}</button>
         </div>
-        <div class="tl" style="border-top:none;margin-top:4px;padding-top:0"><span class="lbl">投影画面の音：</span>
-          <button class="small ${st.sound.on ? 'on' : ''}" onclick="act('admin:setSound',{on:true})">ON</button>
-          <button class="small ${st.sound.on ? '' : 'on'}" onclick="act('admin:setSound',{on:false})">OFF</button>
-          <span class="lbl" style="margin-left:10px">音量：</span>
-          ${[['小', 0.3], ['中', 0.6], ['大', 1]].map(([l, v]) => `<button class="small ${st.sound.volume === v ? 'on' : ''}" onclick="act('admin:setSound',{volume:${v}})">${l}</button>`).join('')}
-          
-          <span style="margin-left:10px;font-size:12px;${st.screenCount && st.screenAudio < st.screenCount ? 'color:#b91c1c;font-weight:700' : 'color:var(--mut)'}">${!st.screenCount ? '投影画面が開かれていません' : st.screenAudio >= st.screenCount ? '投影画面の音：鳴らせる状態です' : '投影画面の音がまだ有効になっていません → 投影画面をどこか1回クリックしてください'}</span>
-        </div>
         <div class="tl" style="border-top:none;margin-top:4px;padding-top:0"><span class="lbl">参加登録の写真：</span>
           <button class="small ${st.allowNoPhoto ? '' : 'on'}" onclick="act('admin:allowNoPhoto',{on:false})">必須</button>
           <button class="small ${st.allowNoPhoto ? 'on' : ''}" onclick="act('admin:allowNoPhoto',{on:true})">写真なしも許可</button>
-          <span style="color:var(--mut);font-size:12px;margin-left:8px">写真あり ${st.photoCount} / ${n}人${st.allowNoPhoto ? '（許可中は写真なしでも登録できます。終わったら「必須」に戻してください）' : ''}</span>
+          <span style="color:var(--mut);font-size:12px;margin-left:8px">写真あり ${st.photoCount} / ${n}人</span>
         </div>
         ${st.demo ? `<div class="tl" style="border-top:none;margin-top:4px;padding-top:0;background:#fef9c3;border-radius:8px;padding:6px 8px"><span class="lbl">🧪 デザイン確認モード：</span>
           <button class="small" onclick="act('admin:demoPlayers',{count:30})">ダミー参加者を30人にする</button>
@@ -340,8 +332,8 @@ function render() {
       <div class="card">
         <h3>参加用QRコード</h3>
         <div class="qr">${st.qr}</div>
-        <div class="url">参加者：<b>${esc(st.joinUrl)}</b></div>
-        <button style="width:100%;margin:8px 0" class="${st.showQR ? 'main' : ''}" onclick="act('admin:toggleQR')">${st.showQR ? '投影画面のQRを閉じる' : '投影画面にQRを大きく表示（再案内用）'}</button>
+        
+        <button style="width:100%;margin:8px 0" class="${st.showQR ? 'main' : ''}" onclick="act('admin:toggleQR')">${st.showQR ? '投影画面のQRを閉じる' : '投影画面にQRを表示'}</button>
         <div class="url">投影画面：<a href="screen.html" target="_blank">投影画面を別タブで開く</a></div>
       </div>
       ${bankCard}

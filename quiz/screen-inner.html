@@ -556,6 +556,7 @@
   .opt, .opt.A, .opt.B, .opt.C, .opt.D { background:var(--bar) !important; color:#fff !important; border:.4vh solid var(--edge) !important; border-radius:1.6vh !important; box-shadow:var(--sh), inset 0 .5vh 0 rgba(255,255,255,.35) !important; }
   .opt .t { color:#fff; text-shadow:.05em .05em 0 rgba(0,20,90,.6); }
   .opt .l { display:inline-flex; align-items:center; justify-content:center; width:1.5em; height:1.5em; border-radius:50%; color:#fff !important; border:.12em solid #fff; text-shadow:none !important; box-shadow:0 .15em .3em rgba(0,20,90,.5), inset 0 .12em 0 rgba(255,255,255,.4); line-height:1; }
+  .opt .l { flex:none; }
   .opt.A .l { background:var(--a); } .opt.B .l { background:var(--b); } .opt.C .l { background:var(--c); } .opt.D .l { background:var(--d); }
   .col h2 > span:first-child { display:inline-flex; align-items:center; justify-content:center; width:1.25em; height:1.25em; border-radius:50%; color:#fff !important; border:.08em solid #fff; text-shadow:none !important; font-size:.8em; }
   .col.A h2 > span:first-child { background:var(--a); } .col.B h2 > span:first-child { background:var(--b); } .col.C h2 > span:first-child { background:var(--c); } .col.D h2 > span:first-child { background:var(--d); }
@@ -615,6 +616,18 @@
   .pre-c b { font-family:'Mochiy Pop One','Noto Sans JP',sans-serif; font-size:14vh; line-height:1.1; color:var(--yl); text-shadow:.05em .05em 0 var(--navy); }
   .pre-c.ai { background:linear-gradient(180deg,#ff8a84 0%,#f0443e 46%,#cf2a24 54%,#e83a34 100%); }
   .pre-c.ai b { color:#fff; }
+  .pre.rules { gap:3.6vh; align-items:stretch; padding:0 3vw; }
+  .pre.rules .pre-h { font-size:8vh; text-align:center; color:var(--yl); }
+  .rl { display:flex; align-items:center; gap:2.4vw; padding:3vh 2.6vw; border-radius:2.2vh; border:.45vh solid var(--edge); background:var(--bar); box-shadow:var(--sh), inset 0 .6vh 0 rgba(255,255,255,.35); text-align:left; font-size:4.6vh; font-weight:900; color:#fff; line-height:1.35; }
+  .rl > i { flex:none; font-style:normal; width:9vh; height:9vh; border-radius:50%; background:var(--yl); color:var(--navy); display:flex; align-items:center; justify-content:center; font-family:'Mochiy Pop One','Noto Sans JP',sans-serif; font-size:5.6vh; border:.4vh solid #fff; }
+  .rl > div { flex:1; min-width:0; display:flex; align-items:center; justify-content:space-between; gap:2vw; }
+  .rl b { color:var(--yl); }
+  .rl > div > span:first-child { white-space:nowrap; }
+  .rl .pt { flex:none; font-family:'Mochiy Pop One','Noto Sans JP',sans-serif; font-size:5vh; padding:1vh 1.8vw; border-radius:99px; border:.4vh solid #fff; white-space:nowrap; }
+  .rl .pt.ok { background:var(--yl); color:var(--navy); }
+  .rl .pt.ng { background:#fff; color:#e02020; }
+  .rl.ai { background:linear-gradient(180deg,#ff8a84 0%,#f0443e 46%,#cf2a24 54%,#e83a34 100%); }
+  .rl.ai b { color:#fff; text-decoration:underline; text-decoration-color:var(--yl); text-underline-offset:.2em; }
 </style>
 </head>
 <body>
@@ -819,8 +832,10 @@ function renderInner() {
     return;
   }
   if (st.phase === 'lobby' && st.pre === 1) {
-    $app.innerHTML = `<div class="pre"><div class="pre-h">選択肢の中に <b>AI</b> が潜んでいます</div>
-      <div class="pre-r"><div class="pre-c ok"><span>正解</span><b>＋1点</b></div><div class="pre-c ai"><span>AIが考えた選択肢</span><b>−1点</b></div></div></div>`;
+    $app.innerHTML = `<div class="pre rules"><div class="pre-h">ルール</div>
+      <div class="rl"><i>1</i><div><span>みなさんに <b>1人1問</b> 作ってもらったクイズを出題します</span></div></div>
+      <div class="rl"><i>2</i><div><span>4つの選択肢から、スマホで答えを選びます</span><span class="pt ok">正解 ＋1点</span></div></div>
+      <div class="rl ai"><i>3</i><div><span>そのうち1つは <b>AIが考えたニセモノ</b> です</span><span class="pt ng">選ぶと −1点</span></div></div></div>`;
     return;
   }
   if (st.phase === 'lobby') {
