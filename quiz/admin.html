@@ -33,6 +33,7 @@
   .go button, .go .steps button { height:48px; padding:0 22px; font-size:16px; font-weight:700; white-space:nowrap; }
   .go > button.main { min-width:280px; }
   .go .steps { gap:10px; }
+  .undo { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; margin-top:14px; }
   details.more { margin-top:14px; border-top:1px dashed var(--line); padding-top:10px; }
   details.more > summary { cursor:pointer; color:var(--mut); font-size:13px; font-weight:700; }
   .steps button { height:38px; padding:0 16px; font-size:14px; font-weight:700; white-space:nowrap; }
@@ -236,7 +237,6 @@ function render() {
          <button class="small" onclick="act('admin:revealAll',{},'残りの順位をすべて一度に発表しますか？')">残りを一度に発表</button>`)
       + `<button onclick="act('admin:unfinal',{},'最終結果の表示をやめて戻しますか？（発表の進み具合はリセットされます）')">← 結果表示を戻す</button>`;
   }
-  if (inQ) ctrl += `<button class="small danger" onclick="act('admin:undoQuestion',{},'第${q}問を取り消しますか？（この問題の回答は消えます）')">この問題を取り消す</button>`;
 
   // かんたん操作：大きい「進む」ボタン1つ＋「戻る」。それ以外は「その他の操作・設定」の中
   const P = (label, ev, data) => `<button class="main" onclick="act('${ev}'${data ? ',' + data : ''})">▶ ${label}</button>`;
@@ -321,6 +321,11 @@ function render() {
         </div>
         <div class="bar"><div style="width:${pct}%"></div></div>`}
         <div class="go">${go}</div>
+        <div class="undo">
+          ${inQ ? `<button class="small" onclick="act('admin:undoQuestion',{},'第${q}問をなかったことにして、1つ前の状態に戻しますか？（この問題の回答は消えます）')">この問題を取り消す</button>` : ''}
+          <button class="small" onclick="act('admin:resetGame',{},'回答と得点を消して、最初（タイトル）からやり直しますか？（参加者は残ります）')">最初からやり直す</button>
+          <button class="small danger" onclick="act('admin:resetAll',{},'参加者も含めて全部消して、0からやり直しますか？')">0から全部リセット</button>
+        </div>
         <div class="msg">${esc(msg)}</div>
         <details class="more" ${window.__more ? 'open' : ''} ontoggle="window.__more=this.open"><summary>その他の操作・設定</summary>
         ${ph === 'lobby' ? '' : `<div class="ctrl">${ctrl}</div>`}
@@ -349,7 +354,7 @@ function render() {
         <tbody>${rows || '<tr><td colspan="5" style="color:var(--mut)">まだ参加者がいません</td></tr>'}</tbody></table>
       </div>
     </div>
-    <details class="more side" ${window.__side ? 'open' : ''} ontoggle="window.__side=this.open"><summary>データ・設定・リセット</summary>
+    <details class="more side" ${window.__side ? 'open' : ''} ontoggle="window.__side=this.open"><summary>データ・設定</summary>
       <div class="card">
         <h3>投影画面</h3>
         
@@ -370,13 +375,6 @@ function render() {
           <button class="small" onclick="document.getElementById('stateFile').click()">状態ファイルから復元</button>
         </div>
         <div style="color:var(--mut);font-size:12px;margin-top:8px">CSV：正解数と各問題の回答（Excelで開ける）。ツールが止まっても手作業で集計を続けられます<br>状態ファイル：予備の公開先へそのまま引き継ぐためのファイル（参加者の写真も入っています。取り扱いに注意）。正解発表のたびに保存しておくと安心です</div>
-      </div>
-      <div class="card">
-        <h3>リセット</h3>
-        <div class="ctrl" style="margin-top:0">
-          <button class="danger" onclick="act('admin:resetGame',{},'回答と得点をすべて消して最初からやり直しますか？（参加者は残ります）')">回答をリセット</button>
-          <button class="danger" onclick="act('admin:resetAll',{},'参加者（写真を含む）も含めてすべて削除しますか？')">全リセット</button>
-        </div>
       </div>
     </details>
   </div>`;
