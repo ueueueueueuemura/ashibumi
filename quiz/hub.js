@@ -723,6 +723,7 @@ var QuizHub = (() => {
         qIsVideo: this.imgIsVideo(q.qimg)
       } : null;
       const nx = this.bank.items[st.questions.length];
+      v.bankList = this.bank.items.map((it, i) => ({ no: i + 1, text: it.q || "", author: it.author || "", correct: it.correct || "" }));
       v.nextQuestion = nx ? { no: st.questions.length + 1, text: nx.q, author: nx.author } : null;
       v.bank = {
         file: this.bank.file,
