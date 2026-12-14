@@ -1,15 +1,15 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<script src="mqtt.min.js?v=4"></script>
-<script src="net.js?v=4"></script>
+<script src="mqtt.min.js?v=5"></script>
+<script src="net.js?v=5"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>アイディオットクイズ王決定戦2026！｜投影画面</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="fx.css?v=4">
+<link rel="stylesheet" href="fx.css?v=5">
 <style>
   :root { --a:#2f6fed; --b:#ff8a00; --ok:#e5173f; --bg:#fff8ec; --ink:#1f2a44; --mut:#6b7280; --y:#ffcf33; --line:.45vh; }
   * { box-sizing:border-box; }
@@ -628,6 +628,17 @@
   .rl .pt.ng { background:#fff; color:#e02020; }
   .rl.ai { background:linear-gradient(180deg,#ff8a84 0%,#f0443e 46%,#cf2a24 54%,#e83a34 100%); }
   .rl.ai b { color:#fff; text-decoration:underline; text-decoration-color:var(--yl); text-underline-offset:.2em; }
+  /* ===== 日本語の改行：文節の途中で折り返さない・行の長さをそろえる ===== */
+  .qtext, .qsmall, .opt .t, .rl, .pre-h, .pre-t, .bubble, .cmt, .ecmt, .ltitle, .title, .ans-text { word-break:auto-phrase; line-break:strict; text-wrap:balance; }
+  /* ===== 正解発表：演出は使わず、正解とAIのニセモノを一目でわかる形に ===== */
+  .robot, .rdim, .stamp, .www, .col h2 .aitag { display:none !important; }
+  .col.win::before, .col.ai::before { display:block; text-align:center; font-weight:900; font-size:3.3vh; line-height:1; padding:1.4vh .4vw; border-radius:1.2vh; white-space:nowrap; flex:none; }
+  .col.win::before { content:'◎ 正解 ＋1点'; background:var(--navy); color:var(--yl); }
+  .col.ai { background:linear-gradient(180deg,#ff8a84,#e02a24) !important; border:.4vh solid #fff !important; border-style:solid !important; box-shadow:var(--sh) !important; color:#fff; }
+  .col.ai::before { content:'AIのニセモノ −1点'; background:#fff; color:#e02020; }
+  .col.ai h2 .ct, .col.ai h2 small, .col.ai .pnm { color:#fff !important; }
+  .cols:has(.col.win) .col:not(.win):not(.ai) { opacity:.45; }
+  .ptile.gone .pic, .ptile.lose .pic { filter:grayscale(1); }
 </style>
 </head>
 <body>
@@ -638,10 +649,10 @@
 <div id="burst"></div>
 <div id="ov"></div>
 <div class="conn" id="conn">再接続中…</div>
-<script src="qrcode.js?v=4"></script>
-<script src="sound.js?v=4"></script>
-<script src="rt.js?v=4"></script>
-<script src="fx.js?v=4"></script>
+<script src="qrcode.js?v=5"></script>
+<script src="sound.js?v=5"></script>
+<script src="rt.js?v=5"></script>
+<script src="fx.js?v=5"></script>
 <script>
 
 // デプロイ前から開いていた画面は、新しい版を自動で読み込み直す（同じ版では1回だけ）
@@ -963,12 +974,12 @@ const colOf = (c) => $app.querySelector(`.col[data-c="${c}"]`);
 function partWrong(animate) {
   for (const c of st.wrongChoices || []) {
     const t = tilesOf(c);
-    if (animate) FX.wrong(colOf(c), t, st.qNo); else FX.wrongStatic(t);
+    FX.wrongStatic(t);
   }
 }
 function partAI(animate) {
   const c = st.aiChoice; if (!c) return;
-  if (animate) FX.ai(colOf(c), tilesOf(c), c); else FX.aiStatic(colOf(c), tilesOf(c));
+  FX.aiStatic(colOf(c), tilesOf(c));
 }
 function partCorrect(Q, animate) {
   const c = st.correct; if (!c) return;

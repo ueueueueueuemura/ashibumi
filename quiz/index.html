@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<script src="mqtt.min.js?v=4"></script>
-<script src="net.js?v=4"></script>
+<script src="mqtt.min.js?v=5"></script>
+<script src="net.js?v=5"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>アイディオットクイズ王決定戦2026！</title>
@@ -230,6 +230,7 @@
   .pbtn, .photoBtns button, label.pbtn { background:#fff !important; color:var(--navy) !important; border:2px solid var(--edge) !important; box-shadow:0 4px 10px rgba(0,20,90,.35) !important; }
   .emg { background:rgba(10,47,149,.98); } .emg .codebox { background:#fff; color:var(--navy); border-color:var(--edge); box-shadow:0 6px 14px rgba(0,20,90,.45); }
 
+  .big, .mut, .status, .qno { word-break:auto-phrase; line-break:strict; text-wrap:balance; }
 </style>
 </head>
 <body>
@@ -238,7 +239,7 @@
 <div class="conn" id="conn">再接続中…</div>
 <div class="emg" id="emg"></div>
 
-<script src="rt.js?v=4"></script>
+<script src="rt.js?v=5"></script>
 <script>
 // 端末ごとのID（ブラウザに保存。リロードしても同じ人として扱う）
 function getDeviceId() {

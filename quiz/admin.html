@@ -2,10 +2,10 @@
 <html lang="ja">
 <head>
 <script>window.QUIZ_HOST=1;</script>
-<script src="hub.js?v=4"></script>
-<script src="mqtt.min.js?v=4"></script>
-<script src="net.js?v=4"></script>
-<script src="setup.js?v=4"></script>
+<script src="hub.js?v=5"></script>
+<script src="mqtt.min.js?v=5"></script>
+<script src="net.js?v=5"></script>
+<script src="setup.js?v=5"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>クイズ｜管理画面</title>
@@ -13,7 +13,10 @@
   :root { --a:#2563eb; --b:#d97706; --ok:#e11d48; --bg:#f1f5f9; --line:#e2e8f0; --mut:#64748b; }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:#0f172a; font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif; font-size:14px; }
-  .wrap { display:grid; grid-template-columns:1fr 320px; gap:16px; padding:16px; max-width:1400px; margin:0 auto; }
+  .wrap { display:grid; grid-template-columns:1fr; gap:16px; padding:16px; max-width:920px; margin:0 auto; }
+  details.side { border-top:none; margin-top:0; padding:0 4px; }
+  details.side[open] { display:grid; gap:16px; }
+  details.side .qr { max-width:240px; }
   @media (max-width:900px) { .wrap { grid-template-columns:1fr; } }
   .card { background:#fff; border-radius:12px; padding:16px; border:1px solid var(--line); }
   h1 { font-size:22px; margin:0; }
@@ -101,8 +104,8 @@
 <div id="root"></div>
 <input type="file" id="csvFile" accept=".csv,text/csv,image/*,video/mp4,video/webm,video/quicktime" multiple hidden>
 <input type="file" id="stateFile" accept=".json,application/json" hidden>
-<script src="qrcode.js?v=4"></script>
-<script src="rt.js?v=4"></script>
+<script src="qrcode.js?v=5"></script>
+<script src="rt.js?v=5"></script>
 <script>
 
 // デプロイ前から開いていた画面は、新しい版を自動で読み込み直す（同じ版では1回だけ）
@@ -307,11 +310,6 @@ function render() {
         ${Q && ph !== 'lobby' ? `<div class="qbox">
           <div class="qt">${Q.text ? esc(Q.text) : '<span style="color:var(--mut)">（問題文なし）</span>'}</div>
           ${opts.map((c) => `<div class="qo"><span class="pill ${c}">${c}</span> ${esc(Q[c.toLowerCase()] || '')} ${key === c ? '<span class="ok">← 正解</span>' : ''}${Q.ai === c ? ' <span class="aiq">🤖 AIダミー</span>' : ''}</div>`).join('')}
-          ${Q.author ? `<div class="qa">${Q.authorImg ? `<img src="${esc(Q.authorImg)}" alt="">` : `<span class="noimg">写真なし</span>`}
-            <div><b>作成者：${esc(Q.author)}</b> <span style="color:var(--mut);font-size:12px">${Q.authorFromPlayer ? '（参加者の登録写真を使用）' : ''}</span>${Q.comment ? `<div class="qn">解説：${esc(Q.comment)}</div>` : ''}</div></div>`
-            : Q.comment ? `<div class="qn">解説：${esc(Q.comment)}</div>` : ''}
-          ${Q.qimg ? `<div class="qn">問題画像：${Q.qImg ? (Q.qIsVideo ? `<video src="${esc(Q.qImg)}" style="height:56px;vertical-align:middle;border-radius:6px" muted playsinline></video>` : `<img src="${esc(Q.qImg)}" alt="" style="height:48px;vertical-align:middle;border-radius:6px">`) : `<b style="color:#b45309">「${esc(Q.qimg)}」未アップロード</b>`}</div>` : ''}
-          ${Q.eimg ? `<div class="qn">解説メディア：${Q.explainImg ? (Q.explainIsVideo ? `<video src="${esc(Q.explainImg)}" style="height:56px;vertical-align:middle;border-radius:6px" muted playsinline></video>` : `<img src="${esc(Q.explainImg)}" alt="" style="height:48px;vertical-align:middle;border-radius:6px">`) : `<b style="color:#b45309">「${esc(Q.eimg)}」未アップロード</b>`}</div>` : ''}
         </div>` : ''}
         ${nx && (ph === 'lobby' || ph === 'revealed' || ph === 'explain') ? `<div class="qnext">次：第${nx.no}問「${esc(nx.text)}」${nx.author ? `（作成者：${esc(nx.author)}）` : ''}</div>` : ''}
         ${ph === 'lobby' ? `<div class="stats"><div class="stat"><b>${n}</b>参加者</div></div>` : `
@@ -345,16 +343,15 @@ function render() {
       </div>
       <div class="card">
         <h3 style="display:flex;justify-content:space-between;align-items:center">
-          <span>参加者（${n}人／接続中 ${st.onlineCount}人）— 順位は得点順（正解 +1点、AIのダミー −1点）</span>
+          <span>参加者（${n}人／接続中 ${st.onlineCount}人）</span>
           <button class="small" onclick="showCodes=!showCodes;render()">${showCodes ? '復帰コードを隠す' : '復帰コードを表示'}</button></h3>
         <table><thead><tr><th>順位</th><th>名前</th><th>${ph === 'lobby' ? '' : `第${q}問の回答`}</th><th>得点</th><th></th></tr></thead>
         <tbody>${rows || '<tr><td colspan="5" style="color:var(--mut)">まだ参加者がいません</td></tr>'}</tbody></table>
       </div>
     </div>
-    <div class="side">
+    <details class="more side" ${window.__side ? 'open' : ''} ontoggle="window.__side=this.open"><summary>データ・設定・リセット</summary>
       <div class="card">
-        <h3>参加用QRコード</h3>
-        <div class="qr">${st.qr}</div>
+        <h3>投影画面</h3>
         
         <button style="width:100%;margin:8px 0" class="${st.showQR ? 'main' : ''}" onclick="act('admin:toggleQR')">${st.showQR ? '投影画面のQRを閉じる' : '投影画面にQRを表示'}</button>
         <div class="url">投影画面：<a href="screen.html" target="_blank">投影画面を別タブで開く</a></div>
@@ -381,7 +378,7 @@ function render() {
           <button class="danger" onclick="act('admin:resetAll',{},'参加者（写真を含む）も含めてすべて削除しますか？')">全リセット</button>
         </div>
       </div>
-    </div>
+    </details>
   </div>`;
 }
 
