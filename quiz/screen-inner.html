@@ -631,7 +631,7 @@
   /* ===== 日本語の改行：文節の途中で折り返さない・行の長さをそろえる ===== */
   .qtext, .qsmall, .opt .t, .rl, .pre-h, .pre-t, .bubble, .cmt, .ecmt, .ltitle, .title, .ans-text { word-break:auto-phrase; line-break:strict; text-wrap:balance; }
   /* ===== 正解発表：演出は使わず、正解とAIのニセモノを一目でわかる形に ===== */
-  .robot, .rdim, .stamp, .www, .col h2 .aitag { display:none !important; }
+  .robot, .rdim, .aidim, .stamp, .www, .col h2 .aitag { display:none !important; }
   .col.win::before, .col.ai::before { display:block; text-align:center; font-weight:900; font-size:3.3vh; line-height:1; padding:1.4vh .4vw; border-radius:1.2vh; white-space:nowrap; flex:none; }
   .col.win::before { content:'◎ 正解 ＋1点'; background:var(--navy); color:var(--yl); }
   .col.ai { background:linear-gradient(180deg,#ff8a84,#e02a24) !important; border:.4vh solid #fff !important; border-style:solid !important; box-shadow:var(--sh) !important; color:#fff; }

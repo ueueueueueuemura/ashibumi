@@ -2,10 +2,10 @@
 <html lang="ja">
 <head>
 <script>window.QUIZ_HOST=1;</script>
-<script src="hub.js?v=6"></script>
-<script src="mqtt.min.js?v=6"></script>
-<script src="net.js?v=6"></script>
-<script src="setup.js?v=6"></script>
+<script src="hub.js?v=7"></script>
+<script src="mqtt.min.js?v=7"></script>
+<script src="net.js?v=7"></script>
+<script src="setup.js?v=7"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>クイズ｜管理画面</title>
@@ -27,7 +27,7 @@
   @media (max-width:860px) { .bbt { grid-template-columns:80px minmax(0,1fr) 84px 84px; width:100%; margin-left:0; } }
   .qlist { padding:14px; position:sticky; top:86px; }
   .ql { max-height:calc(100vh - 170px); overflow:auto; display:flex; flex-direction:column; }
-  .qr2 { display:grid; grid-template-columns:26px 74px minmax(0,1fr) 20px; gap:8px; align-items:center; padding:7px 6px; border-bottom:1px solid var(--line); font-size:13px; }
+  .qr2 { display:grid; grid-template-columns:22px 70px minmax(0,1fr) 16px 52px; gap:8px; align-items:center; padding:7px 6px; border-bottom:1px solid var(--line); font-size:13px; }
   .qr2 i { font-style:normal; color:var(--mut); text-align:right; }
   .qr2 .qa2 { font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .qr2 .qt2 { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -158,6 +158,9 @@
   .ftb button.main { font-size:24px; }
   .ftb button:disabled { opacity:.3; cursor:default; }
   @media (max-width:760px) { .ftb { grid-template-columns:84px minmax(0,1fr) 84px 84px; gap:8px; } .ftb button { font-size:14px; } .ftb button.main { font-size:17px; } }
+  .mv { display:flex; gap:2px; justify-content:flex-end; }
+  .mv button { width:24px; height:24px; padding:0; font-size:11px; line-height:1; border-radius:6px; }
+  .mv button:disabled { opacity:.25; cursor:default; }
 </style>
 </head>
 <body>
@@ -165,8 +168,8 @@
 <div id="root"></div>
 <input type="file" id="csvFile" accept=".csv,text/csv,image/*,video/mp4,video/webm,video/quicktime" multiple hidden>
 <input type="file" id="stateFile" accept=".json,application/json" hidden>
-<script src="qrcode.js?v=6"></script>
-<script src="rt.js?v=6"></script>
+<script src="qrcode.js?v=7"></script>
+<script src="rt.js?v=7"></script>
 <script>
 
 // デプロイ前から開いていた画面は、新しい版を自動で読み込み直す（同じ版では1回だけ）
@@ -313,7 +316,8 @@ function render() {
   const canRes = ph === 'revealed' || ph === 'explain';
   const call = (a) => `act('${a[0]}',${a[1] || '{}'}${a[2] ? `,'${a[2]}'` : ''})`;
   const doneN = (st.history || []).filter((x) => x.correct).length;
-  const listCard = `<div class="card qlist"><h3>クイズ一覧</h3><div class="ql">${(st.bankList || []).map((b) => `<div class="qr2 ${ph !== 'lobby' && b.no === q ? 'cur' : b.no < (ph === 'lobby' ? 1 : q) ? 'done' : ''}"><i>${b.no}</i><span class="qa2">${esc(b.author)}</span><span class="qt2">${esc(b.text)}</span><b>${esc(b.correct)}</b></div>`).join('')}</div></div>`;
+  const askedN = ph === 'lobby' ? 0 : q;
+  const listCard = `<div class="card qlist"><h3>クイズ一覧</h3><div class="ql">${(st.bankList || []).map((b) => `<div class="qr2 ${ph !== 'lobby' && b.no === q ? 'cur' : b.no < (ph === 'lobby' ? 1 : q) ? 'done' : ''}"><i>${b.no}</i><span class="qa2">${esc(b.author)}</span><span class="qt2">${esc(b.text)}</span><b>${esc(b.correct)}</b>${b.no > askedN ? `<span class="mv"><button ${b.no - 1 > askedN ? `onclick="act('admin:moveQ',{from:${b.no - 1},to:${b.no - 2}})"` : 'disabled'} title="上へ">▲</button><button ${b.no < (st.bankList || []).length ? `onclick="act('admin:moveQ',{from:${b.no - 1},to:${b.no}})"` : 'disabled'} title="下へ">▼</button></span>` : '<span class="mv"></span>'}</div>`).join('')}</div></div>`;
 
   const rows = st.players.map((p) => {
     const choice = p.choice ? `<span class="pill ${p.choice}">${p.choice}</span>` : `<span class="pill none">－</span>`;

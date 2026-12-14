@@ -219,6 +219,10 @@ var QuizHub = (() => {
     loadBank() {
       this.bank = this.uploaded ? buildBank(this.uploaded.text, this.uploaded.name, "upload") : buildBank(questions_default, "questions.csv", "bundled");
       if (this.uploaded) this.bank.uploadedAt = this.uploaded.at;
+      // 管理画面で並べ替えた出題順を反映（qorder＝元のCSVの行番号を、出題する順に並べたもの）
+      const o = this.state && this.state.qorder, its = this.bank.items;
+      if (Array.isArray(o) && o.length === its.length && new Set(o).size === o.length && o.every((i) => its[i])) this.bank.items = o.map((i) => its[i]);
+      else if (this.state) this.state.qorder = null;
     }
     async save() {
       await this.ctx.storage.put("state", this.state);
@@ -908,7 +912,7 @@ var QuizHub = (() => {
         this.stopTimer(this.curQ());
         const old = await this.ctx.storage.list({ prefix: "ph:" });
         for (const k of old.keys()) await this.ctx.storage.delete(k);
-        this.state = { ...freshState(), timeLimit: st.timeLimit, sound: st.sound, allowNoPhoto: st.allowNoPhoto };
+        this.state = { ...freshState(), timeLimit: st.timeLimit, sound: st.sound, allowNoPhoto: st.allowNoPhoto, qorder: st.qorder || null };
         await this.changed();
         return { ok: true };
       }
@@ -1206,6 +1210,15 @@ var QuizHub = (() => {
           this.loadBank();
           this.applyBankToCurrent();
           return;
+        case "admin:moveQ": {
+          const its = this.bank.items, from = Number(d.from), to = Number(d.to), min = st.questions.length;
+          if (!(from >= min && to >= min && from < its.length && to < its.length) || from === to) return;
+          const ord = Array.isArray(st.qorder) && st.qorder.length === its.length ? st.qorder.slice() : its.map((_, i) => i);
+          ord.splice(to, 0, ord.splice(from, 1)[0]);
+          its.splice(to, 0, its.splice(from, 1)[0]);
+          st.qorder = ord;
+          return;
+        }
         case "admin:pre":
           st.pre = Math.max(0, Math.min(2, Number(d.n) || 0));
           return;
