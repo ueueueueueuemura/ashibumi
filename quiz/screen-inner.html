@@ -639,6 +639,13 @@
   .col.ai h2 .ct, .col.ai h2 small, .col.ai .pnm { color:#fff !important; }
   .cols:has(.col.win) .col:not(.win):not(.ai) { opacity:.45; }
   .ptile.gone .pic, .ptile.lose .pic { filter:grayscale(1); }
+  /* ===== 画像つきの問題：左に画像を大きく、右に選択肢を縦に並べる ===== */
+  .qbody.has-qimg { display:grid; grid-template-columns:46% 1fr; grid-template-rows:auto minmax(0,1fr); gap:2.4vh 2.4vw; align-items:stretch; }
+  .qbody.has-qimg > .speak, .qbody.has-qimg > .qplain { grid-column:1 / -1; }
+  .qbody.has-qimg > .qimg { grid-column:1; grid-row:2; height:100%; min-height:0; }
+  .qbody.has-qimg > .opts { grid-column:2; grid-row:2; grid-template-columns:1fr !important; align-content:center; gap:1.8vh !important; }
+  .qbody.has-qimg .opt { min-height:0 !important; padding:1.4vh 1.6vw !important; }
+  .qbody.has-qimg .opt .l { font-size:6.5vh !important; }
 </style>
 </head>
 <body>
