@@ -1,0 +1,15 @@
+// 親機の準備：問題の画像と問題データを読み込む（問題データは初回だけ。以後は前回の続きから）
+(function () {
+  var MEDIA = ['inoue','ishii','iwata','kawakubo','kobayashi','koto','kuroki','machida','miyauchi','nakada','oshima','sakaguchi','sakaguchi_q','sanada','shinohara','shiotani','takayoshi','uemura','watanabe'].map(function (n) { return n + '.jpg'; });
+  var toDataUrl = function (blob) { return new Promise(function (r) { var f = new FileReader(); f.onload = function () { r(f.result); }; f.readAsDataURL(blob); }); };
+  (async function () {
+    var hub = window.__hub, a = hub.adminClient();
+    await a.emit('admin:hello', { key: 'design' });
+    for (var i = 0; i < MEDIA.length; i++) {
+      try { var b = await (await fetch('media/' + MEDIA[i])).blob(); await a.emit('admin:uploadImage', { name: MEDIA[i], dataUrl: await toDataUrl(b) }); } catch (e) {}
+    }
+    if (!hub.room.uploaded) {
+      try { var csv = await (await fetch('questions.csv')).text(); await a.emit('admin:uploadCSV', { name: 'questions.csv', text: csv }); } catch (e) {}
+    }
+  })();
+})();

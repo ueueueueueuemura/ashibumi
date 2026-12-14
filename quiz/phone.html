@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<script src="mqtt.min.js"></script>
+<script src="net.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>アイディオットクイズ王決定戦2026！</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root { --a:#2f6fed; --b:#ff8a00; --ok:#e5173f; --bg:#fff8ec; --ink:#1f2a44; --mut:#6b7280; --y:#ffcf33; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; height:100%; color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif; }
+  /* 背景：グラデーション＋細かいドット */
+  body { display:flex; flex-direction:column; min-height:100dvh; background:radial-gradient(rgba(31,42,68,.10) 1.5px, transparent 1.6px) 0 0/22px 22px, linear-gradient(135deg, #ffe3ec 0%, #fff4d6 45%, #dff3ff 100%); background-attachment:fixed; }
+  header { display:flex; justify-content:space-between; align-items:center; padding:12px 16px; background:#fff; border-bottom:3px solid var(--ink); font-size:14px; }
+  header .name { font-weight:800; }
+  main { flex:1; display:flex; flex-direction:column; padding:16px; gap:16px; }
+  .center { flex:1; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; gap:12px; }
+  .big { font-size:28px; font-weight:900; }
+  .mut { color:var(--mut); }
+  .qno { text-align:center; font-size:20px; font-weight:900; }
+  .status { text-align:center; min-height:1.5em; color:var(--mut); font-weight:600; }
+  .status.warn { color:#c2410c; font-weight:800; }
+  .ptimer { display:inline-block; margin-left:8px; padding:2px 12px; border-radius:99px; background:#fff; border:2px solid var(--ink); font-size:16px; vertical-align:middle; }
+  .ptimer.warn { background:var(--ok); color:#fff; }
+  .choices { flex:1; display:grid; grid-template-rows:1fr 1fr; gap:18px; padding:0 4px 6px 0; }
+  .choice { border:3px solid var(--ink); border-radius:22px; font-size:96px; font-weight:900; color:#fff; opacity:.5; box-shadow:6px 6px 0 var(--ink); transition:transform .08s, opacity .15s, box-shadow .15s; text-shadow:3px 3px 0 rgba(31,42,68,.35); }
+  .choice.A { background:var(--a); } .choice.B { background:var(--b); }
+  .choice.sel { opacity:1; box-shadow:6px 6px 0 var(--ink), 0 0 0 6px var(--y); }
+  .choice.unsent { opacity:1; box-shadow:6px 6px 0 var(--ink), 0 0 0 6px #fb923c; }
+  .choice:active { transform:translate(3px,3px); box-shadow:3px 3px 0 var(--ink); }
+  .choice:disabled { cursor:default; }
+  .locked .choice:not(.sel) { opacity:.2; }
+  .result { font-size:72px; font-weight:900; }
+  .result.ok { color:var(--ok); text-shadow:4px 4px 0 var(--y); }
+  input { width:100%; max-width:320px; font-size:20px; padding:14px; border-radius:14px; border:3px solid var(--ink); background:#fff; color:var(--ink); text-align:center; }
+  input.code { letter-spacing:.5em; font-size:28px; max-width:220px; }
+  button.primary { font-size:18px; font-weight:800; padding:14px 32px; border:3px solid var(--ink); border-radius:14px; background:var(--y); color:var(--ink); box-shadow:4px 4px 0 var(--ink); }
+  button.primary:active { transform:translate(2px,2px); box-shadow:2px 2px 0 var(--ink); }
+  button.link { background:transparent; border:none; color:var(--mut); font-size:14px; text-decoration:underline; padding:8px; }
+  .err { color:var(--ok); font-weight:700; min-height:1.4em; }
+  .rank { font-size:80px; font-weight:900; line-height:1; text-shadow:4px 4px 0 var(--y); }
+  .conn { position:fixed; bottom:8px; left:50%; transform:translateX(-50%); background:#b91c1c; color:#fff; padding:6px 14px; border-radius:99px; font-size:13px; display:none; z-index:5; }
+  .conn.show { display:block; }
+  /* 長時間切断時の緊急パネル */
+  .emg { position:fixed; inset:0; background:rgba(255,248,236,.98); display:none; flex-direction:column; justify-content:center; align-items:center; text-align:center; padding:24px; gap:14px; z-index:10; }
+  .emg.show { display:flex; }
+  .emg .codebox { background:#fff; color:var(--ink); border:3px solid var(--ink); box-shadow:5px 5px 0 var(--ink); border-radius:16px; padding:16px 24px; }
+  .emg .codebox .c { font-size:48px; font-weight:900; letter-spacing:.2em; }
+  .emg .note { font-size:13px; color:#c2410c; font-weight:700; }
+
+  /* ===== テーマ：AI（愛）上等（黒×ネオンピンク×ゴールド） ===== */
+  :root { --pink:#ff2e88; --hot:#ff6fae; --gold1:#fff0b3; --gold2:#e8b84a; --gold3:#a8731a; --a:#ff2e88; --b:#19b8ff; --ok:#e8b84a; --ink:#1f2a44; --mut:#ffc2dc; }
+  html, body { color:#fff; font-family:'Noto Sans JP',-apple-system,"Hiragino Sans",sans-serif; }
+  body { background:radial-gradient(90vw 60vh at 0% 0%, rgba(255,46,136,.3), transparent 70%), radial-gradient(90vw 60vh at 100% 100%, rgba(25,184,255,.2), transparent 70%), repeating-linear-gradient(135deg, rgba(255,255,255,.03) 0 22px, transparent 22px 44px), #ffffff !important; background-attachment:fixed !important; }
+  header { background:linear-gradient(180deg,#ffffff,#ffffff); border-bottom:2px solid var(--pink); box-shadow:0 0 22px rgba(255,46,136,.55); color:#fff; }
+  .big, .qno, .choice, .rank { font-family:'Mochiy Pop One','Noto Sans JP',sans-serif !important; font-weight:400 !important; }
+  .mut { color:var(--mut); opacity:.85; }
+  .status { color:var(--mut); }
+  .status.warn { color:#ffe08a; }
+  .choice { border:2px solid rgba(31,42,68,.25); box-shadow:none; text-shadow:3px 3px 0 rgba(31,42,68,0.25); }
+  .choice.A { background:linear-gradient(135deg,#ff2e88,#b3135e); box-shadow:0 0 22px rgba(255,46,136,.5); }
+  .choice.B { background:linear-gradient(135deg,#19b8ff,#3d4dff); box-shadow:0 0 22px rgba(25,184,255,.45); }
+  .choice.sel { border-color:#1f2a44; box-shadow:0 0 0 4px var(--gold2), 0 0 34px rgba(31,42,68,.55); }
+  .choice.unsent { box-shadow:0 0 0 4px #ffe08a; }
+  .choice:active { transform:scale(.97); box-shadow:none; }
+  input { background:#ffffff; border:2px solid var(--pink); color:#fff; border-radius:10px; box-shadow:inset 0 0 16px rgba(255,46,136,.25); }
+  input:focus { outline:none; box-shadow:0 0 22px rgba(255,46,136,.8), inset 0 0 16px rgba(255,46,136,.3); }
+  button.primary { background:var(--pink); color:#fff; border:2px solid var(--pink); border-radius:999px; box-shadow:0 0 26px rgba(255,46,136,.7); font-weight:900; }
+  button.primary:active { transform:scale(.97); box-shadow:0 0 14px rgba(255,46,136,.7); }
+  button.link { color:var(--mut); }
+  .err { color:#ffe08a; }
+  .result.ok, .rank { background:linear-gradient(180deg,var(--gold1) 0%,var(--gold2) 48%,var(--gold3) 52%,var(--gold2) 100%); -webkit-background-clip:text; background-clip:text; color:transparent; text-shadow:none; filter:drop-shadow(0 3px 0 #1f2a44) drop-shadow(0 0 12px rgba(232,184,74,.4)); }
+  .result:not(.ok) { color:#9b8fa0; }
+  .ptimer { font-family:'Noto Sans JP',sans-serif; font-weight:900; background:#ffffff; border:2px solid var(--pink); color:#fff; box-shadow:0 0 12px rgba(255,46,136,.6); }
+  .ptimer.warn { background:#ff2e4d; border-color:#1f2a44; }
+  .emg { background:rgba(255,255,255,.97); }
+  .emg .codebox { background:#ffffff; color:#fff; border:3px solid var(--gold2); box-shadow:0 0 0 5px rgba(31,42,68,0.25), 0 0 0 7px var(--gold3), 0 0 30px rgba(232,184,74,.35); }
+  .emg .note { color:#ffe08a; }
+  /* 写真 */
+  .photo { width:150px; height:150px; border-radius:50%; background:#ffffff center/cover no-repeat; border:3px solid var(--pink); box-shadow:0 0 22px rgba(255,46,136,.6); display:flex; align-items:center; justify-content:center; color:var(--mut); font-size:13px; text-align:center; line-height:1.5; }
+  .photo.sm { width:72px; height:72px; font-size:11px; border-width:2px; }
+  .pbtns { display:flex; gap:10px; }
+  .pbtn { font:inherit; font-size:15px; font-weight:800; padding:10px 16px; border-radius:999px; border:2px solid var(--pink); background:#ffffff; color:#fff; }
+  .pbtn input { display:none; }
+  .result.ai { color:var(--cyan, #3ee8ff); font-size:44px; filter:drop-shadow(0 0 10px rgba(62,232,255,.6)); }
+  .hint { font-size:12px; color:var(--mut); }
+  .penalty { font-family:'Mochiy Pop One',sans-serif; font-size:40px; color:#ff4d6d; text-shadow:0 0 14px rgba(255,77,109,.7); }
+  /* AIの選択肢を選んだ人への煽り（正解発表の時に1回だけ） */
+  .taunt { position:fixed; inset:0; z-index:20; background:rgba(255,255,255,.86); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; padding:24px; animation:tin .3s; }
+  @keyframes tin { from { opacity:0 } }
+  .taunt .bot { width:150px; height:175px; animation:botin .6s cubic-bezier(.2,1.6,.4,1) both, botlaugh .3s .6s infinite alternate; }
+  @keyframes botin { from { transform:translateY(60px) scale(.3); opacity:0 } }
+  @keyframes botlaugh { from { transform:rotate(-6deg) } to { transform:rotate(6deg) translateY(-6px) } }
+  .taunt .eye { animation:eyec .3s infinite alternate; } @keyframes eyec { to { stroke:#ff2e88 } }
+  .taunt .mouth { transform-box:fill-box; transform-origin:center; animation:mth .15s infinite alternate; } @keyframes mth { from { transform:scaleY(.3) } to { transform:scaleY(1.2) } }
+  .taunt .tb { background:#fff; color:#111; border-radius:18px; padding:16px 20px; font-weight:900; font-size:20px; line-height:1.5; text-align:center; box-shadow:0 0 30px rgba(62,232,255,.6); animation:botin .5s .5s both; }
+  .taunt .tb .w { color:#00a8c6; font-family:'Mochiy Pop One',sans-serif; }
+  .taunt .pn { font-family:'Mochiy Pop One',sans-serif; font-size:56px; color:#ff4d6d; text-shadow:0 0 18px rgba(255,77,109,.8); animation:pin .5s 1.2s cubic-bezier(.2,1.8,.4,1) both; }
+  @keyframes pin { from { transform:scale(3); opacity:0 } }
+  .taunt .ws { position:absolute; font-family:'Mochiy Pop One',sans-serif; color:#3ee8ff; font-size:34px; text-shadow:0 0 10px #3ee8ff; animation:wsu 1.6s infinite; opacity:0; }
+  @keyframes wsu { 0% { transform:translateY(0) scale(.6); opacity:0 } 20% { opacity:1 } 100% { transform:translateY(-120px) scale(1.2); opacity:0 } }
+  .taunt .close { color:var(--mut); font-size:13px; margin-top:6px; }
+  /* 三択・四択 */
+  .choices.n3 { grid-template-rows:1fr 1fr 1fr; gap:12px; } .choices.n4 { grid-template-rows:1fr 1fr; grid-template-columns:1fr 1fr; gap:12px; }
+  .choices.n3 .choice, .choices.n4 .choice { font-size:72px; }
+  .choice.C { background:linear-gradient(135deg,#f5a524,#b8640a); box-shadow:0 0 22px rgba(245,165,36,.45); }
+  .choice.D { background:linear-gradient(135deg,#22c55e,#0f7a3a); box-shadow:0 0 22px rgba(34,197,94,.4); }
+
+  /* ===== テーマ v2：AI（ラブ）上等｜本編のトンマナ（黒×白×赤・ヤンキー） ===== */
+  :root { --red:#ff4f8b; --wh:#1f2a44; --pink:var(--red); --hot:#ff7aa8; --gold1:var(--wh); --gold2:var(--wh); --gold3:var(--red);
+          --a:#ff4f8b; --b:#1f2a44; --ok:#ff4f8b; --ink:#1f2a44; --mut:#a9a6a0; --cyan:#1f2a44; }
+  html, body { color:var(--wh); }
+  body { background:radial-gradient(ellipse 90% 50% at 50% 40%, rgba(255,79,139,.16), transparent 70%), repeating-linear-gradient(115deg, transparent 0 30px, rgba(255,79,139,.06) 30px 31px), #ffffff !important; }
+  body::before { content:'愛'; position:fixed; left:50%; top:52%; transform:translate(-50%,-50%); font-family:'Mochiy Pop One',sans-serif; font-size:88vw; line-height:1; color:transparent; -webkit-text-stroke:1.5px rgba(255,79,139,.14); pointer-events:none; z-index:0; }
+  header, main { position:relative; z-index:1; }
+  header { background:#ffffff; border-bottom:3px solid var(--red); box-shadow:none; color:var(--wh); }
+  header .name { font-family:'Mochiy Pop One',sans-serif; font-weight:400; }
+  .big, .qno, .choice, .rank, .penalty, .result { font-family:'Mochiy Pop One','Noto Sans JP',sans-serif !important; font-weight:400 !important; }
+  .big { color:var(--wh); text-shadow:.05em .05em 0 var(--red); }
+  .qno { color:var(--wh); }
+  .mut { color:var(--mut); opacity:1; }
+  .status { color:var(--wh); font-weight:900; }
+  .status.warn { color:#fff; background:var(--red); border-radius:4px; padding:4px 8px; }
+  .ptimer { background:#ffffff; border:2px solid var(--wh); color:var(--wh); border-radius:4px; box-shadow:3px 3px 0 var(--red); }
+  .ptimer.warn { background:var(--red); color:#fff; border-color:#1f2a44; box-shadow:3px 3px 0 #1f2a44; }
+
+  /* 回答ボタン：A 赤／B 生成り／C 黒／D 灰（投影画面と同じ） */
+  .choices { padding:0 8px 8px 0; }
+  .choice { border:3px solid var(--wh) !important; border-radius:8px; text-shadow:.05em .05em 0 rgba(31,42,68,0.25); box-shadow:6px 6px 0 var(--red) !important; opacity:1; }
+  .choice.A { background:var(--red) !important; color:#fff; box-shadow:6px 6px 0 var(--wh) !important; }
+  .choice.B { background:var(--paper) !important; color:var(--red); border-color:#1f2a44 !important; text-shadow:.05em .05em 0 #1f2a44; }
+  .choice.C { background:#ffffff !important; color:var(--wh); text-shadow:.05em .05em 0 var(--red); }
+  .choice.D { background:repeating-linear-gradient(135deg,#4a4a51 0 14px,#3d3d43 14px 28px) !important; color:#fff; }
+  .choice.sel { outline:5px solid #1f2a44; outline-offset:4px; }
+  .choice.unsent { outline:5px dashed #1f2a44; outline-offset:4px; }
+  .choice:active { transform:translate(3px,3px); box-shadow:2px 2px 0 var(--red) !important; }
+  .locked .choice:not(.sel) { opacity:.22; }
+
+  /* 結果 */
+  .result.ok { background:none !important; -webkit-background-clip:border-box !important; background-clip:border-box !important; color:var(--red) !important; -webkit-text-fill-color:var(--red); text-shadow:.05em .05em 0 #1f2a44 !important; filter:none !important; }
+  .result:not(.ok) { color:#77747a; }
+  .rank { background:none !important; -webkit-background-clip:border-box !important; background-clip:border-box !important; color:var(--wh) !important; -webkit-text-fill-color:var(--wh); text-shadow:.05em .05em 0 var(--red) !important; filter:none !important; }
+  .result.ai { color:var(--wh); filter:none; text-shadow:.05em .05em 0 var(--red); }
+  .penalty { color:var(--red); text-shadow:.05em .05em 0 #1f2a44; }
+
+  /* 入力・ボタン */
+  input { background:#fff; color:#111; border:3px solid #1f2a44; border-radius:4px; box-shadow:5px 5px 0 var(--red); }
+  input:focus { outline:none; box-shadow:5px 5px 0 var(--red), 0 0 0 3px var(--wh); }
+  input::placeholder { color:#999; }
+  button.primary { background:var(--red); color:#fff; border:3px solid #1f2a44; border-radius:6px; box-shadow:5px 5px 0 #1f2a44; font-family:'Mochiy Pop One','Noto Sans JP',sans-serif; font-weight:400; font-size:20px; }
+  button.primary:active { transform:translate(3px,3px); box-shadow:2px 2px 0 #1f2a44; }
+  button.link { color:var(--wh); }
+  .err { color:#fff; }
+  .hint { color:var(--mut); }
+  .photo { background-color:#ffffff; border:3px solid var(--wh); border-radius:8px; box-shadow:6px 6px 0 var(--red); color:var(--mut); }
+  .pbtn { background:#ffffff; color:var(--wh); border:2px solid var(--wh); border-radius:4px; box-shadow:3px 3px 0 var(--red); }
+  .emg { background:rgba(255,255,255,.97); }
+  .emg .codebox { background:#ffffff; color:var(--wh); border:3px solid var(--wh); border-radius:6px; box-shadow:8px 8px 0 var(--red); }
+  .emg .note { color:var(--wh); }
+  .conn { background:var(--red); border-radius:4px; }
+  .taunt { background:rgba(255,255,255,.9); }
+  .taunt .tb { background:var(--paper); color:#000; border:3px solid #1f2a44; border-radius:6px; box-shadow:6px 6px 0 var(--red); }
+  .taunt .tb .w, .taunt .ws { color:var(--red); text-shadow:none; font-family:'Mochiy Pop One',sans-serif; }
+  .taunt .pn { color:var(--red); text-shadow:.05em .05em 0 #1f2a44; font-family:'Mochiy Pop One',sans-serif; }
+
+  /* ===== テーマ v3：ケンカ色を1割落として、バラエティ番組寄りに ===== */
+  :root { --yl:#ffd60a; }
+  body { background:radial-gradient(ellipse 80% 40% at 50% -5%, rgba(255,255,255,.10), transparent 70%), radial-gradient(ellipse 90% 50% at 50% 40%, rgba(255,79,139,.18), transparent 70%), radial-gradient(circle, rgba(255,79,139,.16) 1.2px, transparent 1.6px) 0 0/18px 18px, #ffffff !important; }
+  body::before { -webkit-text-stroke:1.5px rgba(255,79,139,.10); }
+  .choice, .photo, input, .emg .codebox, .taunt .tb { border-radius:16px !important; }
+  button.primary, .pbtn, .ptimer { border-radius:999px !important; }
+  button.primary { background:var(--yl); color:#000; border-color:#1f2a44; box-shadow:5px 5px 0 var(--red); }
+  button.primary:active { box-shadow:2px 2px 0 var(--red); }
+  .ptimer.warn { background:var(--yl); color:#000; border-color:#1f2a44; box-shadow:3px 3px 0 var(--red); }
+  .status.warn { background:var(--yl); color:#000; border-radius:999px; }
+  .choice.sel { outline-color:var(--yl); }
+  .choice.unsent { outline-color:var(--yl); }
+  .result.ok { color:var(--yl) !important; -webkit-text-fill-color:var(--yl); text-shadow:.05em .05em 0 var(--red), -.03em -.03em 0 #1f2a44, .03em .03em 0 #1f2a44 !important; }
+  .rank { text-shadow:.05em .05em 0 var(--red), .08em .08em 0 var(--yl) !important; }
+  .taunt .tb .w, .taunt .ws { color:var(--red); }
+  .hint, .mut, .status { text-wrap:balance; word-break:keep-all; overflow-wrap:anywhere; }
+  /* 確認ページ用：端末の枠（カメラ部分）に重ならないよう上を空ける */
+
+  /* ===== テーマ v4：POP（明るい背景・紺のフチ・ピンク／水色／黄色／緑） ===== */
+  :root { --red:#ff4f8b; --wh:#1f2a44; --paper:#fff; --ink:#1f2a44; --mut:#6b7280; --pink:#ff4f8b; --hot:#ff7aa8; --gold1:#ffb300; --gold2:#ff8a00; --gold3:#ff4f8b;
+          --a:#ff4f8b; --b:#2f9bff; --c:#ffd60a; --d:#22c55e; --ok:#ff4f8b; --yl:#ffd60a; }
+  html, body { color:var(--ink); }
+  body { background:radial-gradient(rgba(31,42,68,.09) 1.5px, transparent 1.7px) 0 0/22px 22px, linear-gradient(135deg,#ffe0ec 0%,#fff6d8 48%,#d9f1ff 100%) !important; }
+  body::before, body::after { display:none !important; }
+  b, strong { color:inherit; }
+  .big, .qno, .status, button.link, .emg .note, .rank, .result.ai { color:var(--ink) !important; }
+  .big { text-shadow:.05em .05em 0 var(--yl) !important; }
+  .err { color:#e11d48 !important; }
+  .choice { border:3px solid var(--ink) !important; color:#fff; }
+  .choice.A { background:var(--a) !important; color:#fff; box-shadow:6px 6px 0 var(--ink) !important; text-shadow:none; }
+  .choice.B { background:var(--b) !important; color:#fff; box-shadow:6px 6px 0 var(--ink) !important; text-shadow:none; }
+  .choice.C { background:var(--c) !important; color:var(--ink); box-shadow:6px 6px 0 var(--ink) !important; text-shadow:none; }
+  .choice.D { background:var(--d) !important; color:#fff; box-shadow:6px 6px 0 var(--ink) !important; text-shadow:none; }
+  .choice.sel { box-shadow:6px 6px 0 var(--ink), 0 0 0 6px var(--yl) !important; }
+
+</style>
+</head>
+<body>
+<header><span class="name" id="hName">アイディオットクイズ王決定戦2026！</span><span id="hScore"></span></header>
+<main id="main"></main>
+<div class="conn" id="conn">再接続中…</div>
+<div class="emg" id="emg"></div>
+
+<script src="rt.js"></script>
+<script>
+// 端末ごとのID（ブラウザに保存。リロードしても同じ人として扱う）
+function getDeviceId() {
+  let id = null;
+  try { id = localStorage.getItem('quizDeviceId'); } catch (e) {}
+  if (!id) {
+    id = (crypto.randomUUID ? crypto.randomUUID() : (Date.now().toString(36) + Math.random().toString(36).slice(2)));
+    try { localStorage.setItem('quizDeviceId', id); } catch (e) {}
+  }
+  return id;
+}
+const deviceId = getDeviceId();
+const socket = io({ reconnectionDelayMax: 3000 });
+const $main = document.getElementById('main');
+const EMERGENCY_AFTER_MS = 15000; // この時間つながらなければ緊急パネル（復帰コード）を表示
+
+let st = null;
+let renaming = false;
+let clockOffset = 0; // サーバーとこの端末の時計のずれ（ミリ秒）
+let pending = null;       // 送信中の選択（体感速度向上のため先に表示）
+let unsent = null;        // 切断中に押した回答 { choice, qNo }
+let lostMsg = '';         // 切断で届かなかった時のメッセージ
+let restoreName = null;   // 引き継ぎ確認中の名前
+let restoreLocked = false;
+let emgTimer = null;
+
+// ---------- 接続 ----------
+socket.on('connect', () => {
+  clearTimeout(emgTimer);
+  document.getElementById('conn').classList.remove('show');
+  document.getElementById('emg').classList.remove('show');
+  socket.emit('player:hello', { deviceId }, (v) => {
+    st = v; syncClock(v);
+    flushUnsent();
+    render();
+  });
+});
+socket.on('disconnect', () => {
+  document.getElementById('conn').classList.add('show');
+  clearTimeout(emgTimer);
+  emgTimer = setTimeout(showEmergency, EMERGENCY_AFTER_MS);
+});
+socket.on('state', (v) => {
+  if (st && v.qNo !== st.qNo) lostMsg = ''; // 次の問題に進んだらメッセージを消す
+  st = v; syncClock(v); pending = null; render();
+});
+
+// デプロイ前から開いていた画面は、新しい版を自動で読み込み直す（同じ版では1回だけ）
+const APP_VERSION = '2026-12-12-d';
+function checkVersion(v) {
+  if (!v || !v.appVersion || v.appVersion === APP_VERSION) return;
+  try { if (sessionStorage.getItem('quizReloadedFor') === v.appVersion) return; sessionStorage.setItem('quizReloadedFor', v.appVersion); } catch (e) { return; }
+  location.reload();
+}
+function syncClock(v) { checkVersion(v); if (v && v.serverNow) clockOffset = v.serverNow - Date.now(); }
+
+// 制限時間のカウントダウン（0.2秒ごとに表示だけ更新）
+function tick() {
+  const el = document.getElementById('ptimer');
+  if (!el || !st || !st.deadline) return;
+  const rem = Math.max(0, Math.ceil((st.deadline - (Date.now() + clockOffset)) / 1000));
+  el.textContent = `残り ${rem}秒`;
+  el.classList.toggle('warn', rem <= 5);
+}
+setInterval(tick, 200);
+
+// 切断中に押した回答を、再接続後に送る（まだ同じ問題の受付中なら）
+function flushUnsent() {
+  if (!unsent || !st || !st.registered) return;
+  const u = unsent; unsent = null;
+  if (st.phase === 'open' && st.qNo === u.qNo) {
+    pending = u.choice;
+    socket.emit('player:answer', { choice: u.choice, qNo: u.qNo }, (r) => {
+      if (r && r.error) { pending = null; lostMsg = '通信が切れていたため、回答が届きませんでした'; render(); }
+    });
+  } else {
+    lostMsg = `通信が切れていたため、第${u.qNo}問の回答（${u.choice}）は届きませんでした`;
+  }
+}
+
+function showEmergency() {
+  if (socket.connected || !st || !st.registered || !st.code) return;
+  const el = document.getElementById('emg');
+  el.innerHTML = `
+    <div class="big">通信が切れています</div>
+    <div class="mut">自動でつなぎ直しています。このままお待ちください。</div>
+    <div class="mut" style="margin-top:8px">主催者から<b style="color:var(--ink)">新しいQRコード</b>が案内されたら、<br>そちらから参加し直し、同じ名前と下のコードを入力してください。</div>
+    <div class="codebox"><div style="font-size:13px">${esc(st.name)} さんの復帰コード</div><div class="c">${esc(st.code)}</div></div>
+    <div class="note">※ このページは閉じたり再読み込みしたりしないでください（スクショ推奨）</div>`;
+  el.classList.add('show');
+}
+
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+
+// ---------- 描画 ----------
+function render() {
+  if (!st) return;
+  document.getElementById('hName').textContent = st.registered ? st.name : 'アイディオットクイズ王決定戦2026！';
+  document.getElementById('hScore').textContent = st.registered ? `得点 ${st.score}点` : '';
+
+  if (!st.registered) {
+    if (st.restorePending) return renderPending();
+    if (restoreName) { if (!document.getElementById('code')) renderRestore(); return; }
+  }
+  // 名前入力中は再描画しない（入力内容が消えないように）
+  if (!st.registered || renaming) {
+    if (!document.getElementById('nm')) renderRegister(renaming ? st.name : '');
+    return;
+  }
+
+  if (changingPhoto) { if (!document.getElementById('pv')) changePhoto(); return; }
+  if (st.phase === 'lobby') {
+    $main.innerHTML = `<div class="center">
+      <div class="photo" style="${st.photo ? `background-image:url('${esc(st.photo)}')` : ''}">${st.photo ? '' : '写真なし'}</div>
+      <div class="big">登録しました</div><div class="mut">開始までお待ちください</div>
+      <button class="link" id="rename">名前を変更</button><button class="link" id="chgp" style="margin-top:-8px">写真を${st.photo ? '変更' : '登録'}</button></div>`;
+    document.getElementById('rename').onclick = () => { renaming = true; renderRegister(st.name); };
+    document.getElementById('chgp').onclick = () => { changingPhoto = true; changePhoto(); };
+    return;
+  }
+  if (st.phase === 'intro') {
+    $main.innerHTML = `<div class="center"><div class="mut">まもなく出題</div>
+      <div class="big" style="font-size:40px">第${st.qNo}問</div>
+      <div class="mut">前の画面をご覧ください</div></div>`;
+    return;
+  }
+  if (['interim', 'final'].includes(st.phase) && st.rankPending) {
+    $main.innerHTML = `<div class="center"><div class="big">${st.phase === 'interim' ? '途中結果発表中！' : '結果発表中！'}</div>
+      <div class="mut">あなたの順位はまだ発表されていません。<br>前の画面をご覧ください</div></div>`;
+    return;
+  }
+  if (st.phase === 'interim') {
+    $main.innerHTML = `<div class="center"><div class="big" style="font-size:22px">途中結果</div>
+      <div class="mut">第${st.totalRevealed}問終了時点のあなたの順位</div>
+      <div class="rank">${st.rank}<span style="font-size:32px">位</span></div>
+      <div class="mut">${st.totalPlayers}人中 ／ ${st.score}点</div>
+      <div class="mut" style="margin-top:12px">後半もがんばりましょう！</div></div>`;
+    return;
+  }
+  if (st.phase === 'final') {
+    $main.innerHTML = `<div class="center"><div class="mut">あなたの順位</div>
+      <div class="rank">${st.rank}<span style="font-size:32px">位</span></div>
+      <div class="mut">${st.totalPlayers}人中 ／ ${st.score}点</div></div>`;
+    return;
+  }
+
+  const isUnsent = unsent && unsent.qNo === st.qNo;
+  const choice = isUnsent ? unsent.choice : (pending || st.myChoice);
+  const open = st.phase === 'open' && !st.timeUp; // 時間切れの後は押せない（画面は出題中のまま）
+  let status = '', warn = false;
+  if (isUnsent) { status = `「${choice}」は未送信です（つながり次第、自動で送信します）`; warn = true; }
+  else if (lostMsg) { status = lostMsg; warn = true; }
+  else if (st.phase === 'open' && st.timeUp) status = choice ? `時間切れ！「${choice}」で回答しました` : '時間切れ！回答できませんでした';
+  else if (open) status = choice ? `「${choice}」を選択中（変更できます）` : '';
+  else if (st.phase === 'closed') status = choice ? `「${choice}」で締切 ／ 正解発表を待っています` : '回答が締め切られました';
+
+  if (st.phase === 'revealed' || st.phase === 'explain') {
+    // 発表は管理画面の操作で1つずつ。自分に関係する発表がまだなら「発表を待っています」
+    const r = st.result;
+    const label = { correct: '正解！', wrong: '残念…', ai: 'AIに<br>騙されました…', none: '未回答' }[r] || '';
+    if (r === 'ai') aiTaunt(st.qNo);
+    $main.innerHTML = `<div class="qno">第${st.qNo}問${st.total ? ` <span class="mut" style="font-size:14px">/ ${st.total}</span>` : ""}</div>
+      ${lostMsg ? `<div class="status warn">${esc(lostMsg)}</div>` : ''}
+      <div class="center">
+        ${st.correct ? `<div class="mut">正解は</div><div class="big" style="font-size:64px">${st.correct}</div>` : ''}
+        ${r ? `<div class="result ${r === 'correct' ? 'ok' : r === 'ai' ? 'ai' : ''}">${label}</div>${r === 'ai' ? '<div class="penalty">−1点</div>' : r === 'correct' ? '<div class="mut">＋1点</div>' : ''}` : '<div class="big" style="font-size:24px">結果発表中…</div><div class="mut">前の画面をご覧ください</div>'}
+        <div class="mut">${choice ? `あなたの回答：${choice}` : ''}</div>
+        
+      </div>`;
+    return;
+  }
+
+  $main.innerHTML = `<div class="qno">第${st.qNo}問${st.total ? ` <span class="mut" style="font-size:14px">/ ${st.total}</span>` : ""}${open && st.deadline ? ' <span id="ptimer" class="ptimer"></span>' : ''}</div>
+    <div class="status ${warn ? 'warn' : ''}">${esc(status)}</div>
+    <div class="choices n${(st.opts || ['A', 'B']).length} ${open ? '' : 'locked'}">
+      ${(st.opts || ['A', 'B']).map((c) => `<button class="choice ${c} ${choice === c ? (isUnsent ? 'unsent' : 'sel') : ''}" data-c="${c}" ${open ? '' : 'disabled'}>${c}</button>`).join('')}
+    </div>`;
+  $main.querySelectorAll('.choice').forEach((b) => b.onclick = () => answer(b.dataset.c));
+  tick();
+}
+
+function answer(c) {
+  if (st.phase !== 'open' || st.timeUp) return;
+  lostMsg = '';
+  if (navigator.vibrate) navigator.vibrate(20);
+  if (!socket.connected) { unsent = { choice: c, qNo: st.qNo }; render(); return; }
+  pending = c; render();
+  socket.emit('player:answer', { choice: c, qNo: st.qNo }, (r) => {
+    if (r && r.error) { pending = null; lostMsg = r.error; render(); }
+  });
+}
+
+// ---------- AIの煽り（AIのダミーを選んだ人だけ、正解発表の時に1回） ----------
+function aiTaunt(qNo) {
+  const k = 'quizTaunt:' + qNo;
+  try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); } catch (e) {}
+  const el = document.createElement('div');
+  el.className = 'taunt';
+  el.innerHTML = `<svg class="bot" viewBox="0 0 120 140">
+      <line x1="60" y1="4" x2="60" y2="22" stroke="#9adfff" stroke-width="4"/><circle cx="60" cy="6" r="6" fill="#ff2e88"/>
+      <rect x="10" y="22" width="100" height="78" rx="18" fill="#cfd8e6" stroke="#3ee8ff" stroke-width="3"/>
+      <rect x="20" y="34" width="80" height="50" rx="10" fill="#0b1830"/>
+      <path class="eye" d="M32 58 Q40 46 48 58" stroke="#3ee8ff" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path class="eye" d="M72 58 Q80 46 88 58" stroke="#3ee8ff" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <rect class="mouth" x="44" y="66" width="32" height="10" rx="5" fill="#3ee8ff"/>
+      <rect x="0" y="48" width="10" height="24" rx="4" fill="#9aa6b8"/><rect x="110" y="48" width="10" height="24" rx="4" fill="#9aa6b8"/>
+      <rect x="34" y="104" width="52" height="34" rx="8" fill="#cfd8e6" stroke="#3ee8ff" stroke-width="3"/>
+      <text x="60" y="127" text-anchor="middle" font-family="Dela Gothic One" font-size="14" fill="#0b1830">AI</text></svg>
+    <div class="tb">それ、わたし <span style="color:#c40d12">AI</span> が作った<br>ニセモノの答えです。<br>まんまと騙されましたね <span class="w">ｗｗｗ</span></div>
+    <div class="pn">−1点</div>
+    <div class="close">タップで閉じる</div>
+    <span class="ws" style="left:12%;top:30%">ｗ</span><span class="ws" style="right:14%;top:24%;animation-delay:.5s">ｗ</span><span class="ws" style="left:20%;bottom:22%;animation-delay:.9s">ｗ</span>`;
+  document.body.appendChild(el);
+  if (navigator.vibrate) navigator.vibrate([120, 80, 120, 80, 300]);
+  const close = () => el.remove();
+  el.onclick = close;
+  setTimeout(close, 6500);
+}
+
+// ---------- 登録 ----------
+// 写真：その場で撮る（カメラ）か、カメラロールから選ぶ。送る前に小さく切り抜いて縮小する
+let photoData = null; // 登録前に選んだ写真（data URL）
+function photoButtons(id) {
+  return `<div class="pbtns">
+      <label class="pbtn">📷 写真を撮る<input type="file" accept="image/*" capture="user" data-ph="${id}"></label>
+      <label class="pbtn">🖼 写真を選ぶ<input type="file" accept="image/*" data-ph="${id}"></label></div>`;
+}
+function bindPhoto(onPick) {
+  $main.querySelectorAll('input[data-ph]').forEach((inp) => inp.onchange = async () => {
+    const f = inp.files[0]; inp.value = '';
+    if (!f) return;
+    try { onPick(await squarePhoto(f, 320)); }
+    catch (e) { const er = document.getElementById('err'); if (er) er.textContent = '写真を読み込めませんでした。別の写真を選んでください'; }
+  });
+}
+function renderRegister(prefill = '') {
+  const isNew = !st.registered;
+  const need = isNew && !st.allowNoPhoto;
+  $main.innerHTML = `<div class="center">
+    <div class="big">${isNew ? '参加登録' : '名前の変更'}</div>
+    ${isNew ? `<div class="photo" id="pv" style="${photoData ? `background-image:url('${photoData}');color:transparent` : ''}">${photoData ? '' : '顔写真<br>（必須）'.replace('（必須）', need ? '（必須）' : '')}</div>
+    ${photoButtons('reg')}
+    ` : ''}
+    <div class="mut" style="margin-top:6px">同じ名字の人は「田中ひ」のように1文字足す</div>
+    <input id="nm" maxlength="12" autocomplete="off" value="${esc(prefill)}" placeholder="例：田中">
+    <div class="err" id="err"></div>
+    <button class="primary" id="go">${isNew ? '参加する' : '変更する'}</button>
+    
+    ${!isNew ? '<button class="link" id="cancel">戻る</button>' : ''}</div>`;
+  const nm = document.getElementById('nm');
+  if (isNew) bindPhoto((d) => { photoData = d; const pv = document.getElementById('pv'); pv.style.backgroundImage = `url('${d}')`; pv.style.color = 'transparent'; pv.textContent = ''; document.getElementById('err').textContent = ''; });
+  const go = () => {
+    if (isNew && !photoData && !st.allowNoPhoto) { document.getElementById('err').textContent = '写真を撮るか選んでください'; return; }
+    if (!nm.value.trim()) { document.getElementById('err').textContent = '名字を入力してください'; return; }
+    const btn = document.getElementById('go'); btn.disabled = true; btn.textContent = '送信中…';
+    socket.emit('player:register', { name: nm.value, photo: isNew ? photoData : undefined }, (r) => {
+      btn.disabled = false; btn.textContent = isNew ? '参加する' : '変更する';
+      if (r && r.needRestore) { restoreName = r.name; restoreLocked = false; renderRestore(); return; }
+      if (r && r.error) { document.getElementById('err').textContent = r.error; return; }
+      photoData = null; renaming = false; st.registered = true; st.name = nm.value.trim(); st.score = st.score || 0; render();
+    });
+  };
+  document.getElementById('go').onclick = go;
+  nm.onkeydown = (e) => { if (e.key === 'Enter') go(); };
+  const cancel = document.getElementById('cancel');
+  if (cancel) cancel.onclick = () => { renaming = false; $main.innerHTML = ''; render(); };
+}
+// 登録後の写真の変更
+function changePhoto() {
+  $main.innerHTML = `<div class="center"><div class="big" style="font-size:22px">写真を変更</div>
+    <div class="photo" id="pv" style="${st.photo ? `background-image:url('${esc(st.photo)}')` : ''}">${st.photo ? '' : '写真なし'}</div>
+    ${photoButtons('chg')}<div class="err" id="err"></div><button class="link" id="back">戻る</button></div>`;
+  bindPhoto((d) => {
+    const er = document.getElementById('err'); er.textContent = '送信中…';
+    socket.emit('player:photo', { photo: d }, (r) => {
+      if (r && r.error) { er.textContent = r.error; return; }
+      changingPhoto = false; $main.innerHTML = ''; render();
+    });
+  });
+  document.getElementById('back').onclick = () => { changingPhoto = false; $main.innerHTML = ''; render(); };
+}
+let changingPhoto = false;
+// 正方形に切り抜いて縮小（顔写真用）
+function squarePhoto(file, size) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const side = Math.min(img.width, img.height);
+      const c = document.createElement('canvas'); c.width = c.height = size;
+      const g = c.getContext('2d');
+      g.fillStyle = '#fff'; g.fillRect(0, 0, size, size);
+      g.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, size, size);
+      URL.revokeObjectURL(url);
+      resolve(c.toDataURL('image/jpeg', 0.8));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('load')); };
+    img.src = url;
+  });
+}
+
+// ---------- 引き継ぎ（緊急時のみ出る画面） ----------
+function renderRestore(err = '') {
+  $main.innerHTML = `<div class="center">
+    <div class="big" style="font-size:22px">「${esc(restoreName)}」さんの記録があります</div>
+    <div class="mut">前回の続きから参加する場合は、<br>前の画面に表示された<b>復帰コード（4桁）</b>を入力してください</div>
+    ${restoreLocked ? '' : `<input id="code" class="code" inputmode="numeric" maxlength="4" autocomplete="off">
+    <button class="primary" id="go">続きから参加する</button>`}
+    <div class="err" id="err">${esc(err)}</div>
+    <button class="link" id="ask">コードが分からない → 主催者に引き継ぎを依頼する</button>
+    <button class="link" id="back">別の名前で参加する</button></div>`;
+  const code = document.getElementById('code');
+  const go = () => socket.emit('player:restore', { name: restoreName, code: code.value }, (r) => {
+    if (r && r.error) { if (r.locked) restoreLocked = true; renderRestore(r.error); return; }
+    restoreName = null;
+  });
+  if (code) { document.getElementById('go').onclick = go; code.onkeydown = (e) => { if (e.key === 'Enter') go(); }; code.focus(); }
+  document.getElementById('ask').onclick = () => socket.emit('player:requestRestore', { name: restoreName }, (r) => {
+    if (r && r.error) renderRestore(r.error);
+  });
+  document.getElementById('back').onclick = () => { restoreName = null; renderRegister(''); };
+}
+
+function renderPending() {
+  $main.innerHTML = `<div class="center">
+    <div class="big" style="font-size:22px">主催者の承認待ちです</div>
+    <div class="mut">「${esc(st.restorePending)}」さんの記録の引き継ぎを依頼しました。<br>主催者が承認すると自動で続きから参加できます。</div>
+    <button class="link" id="cancel">依頼を取り消す</button></div>`;
+  document.getElementById('cancel').onclick = () => socket.emit('player:cancelRestore', {}, () => { restoreName = null; render(); });
+}
+</script>
+</body>
+</html>
