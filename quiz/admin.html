@@ -195,7 +195,7 @@ function render() {
   const fixBtns = () => `<span style="color:var(--mut);margin-left:8px">正解の訂正：</span>
       ${opts.filter((c) => c !== st.correct).map((c) => `<button class="small" onclick="act('admin:reveal',{correct:'${c}'},'正解を${c}に訂正しますか？')">${c}に訂正</button>`).join('')}`;
   const atHalf = st.half > 0 && st.totalRevealed === st.half;
-  if (ph === 'lobby') ctrl = nextBtn('第1問を開始') + blankBtn;
+  if (ph === 'lobby') ctrl = `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">${['タイトル', 'ルール説明', 'QR（参加受付）'].map((t, i) => `<button class="small ${(st.pre || 0) === i ? 'on' : ''}" onclick="act('admin:pre',{n:${i}})">${t}</button>`).join('')}</div>` + nextBtn('第1問を開始') + blankBtn;
   if (ph === 'intro') ctrl = `<button class="main" onclick="act('admin:startAnswer')">▶ 問題と選択肢を表示（回答受付開始）</button>`;
   if (ph === 'open' && st.timeUp) ctrl = `<span style="font-weight:800;color:#b91c1c;margin-right:6px">⏰ 時間切れ（回答の受付は終了。投影画面は出題画面のまま）</span>
       <button class="main" onclick="act('admin:close')">■ 回答一覧を表示する</button>

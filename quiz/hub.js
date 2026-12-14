@@ -158,6 +158,7 @@ var QuizHub = (() => {
       questions: [],
       // [{ answers:{deviceId:'A'〜'D'}, correct, text, a, b, c, d, key, ai, author, img, comment, shown }]
       current: -1,
+      pre: 0,
       phase: "lobby",
       restore: {},
       // 引き継ぎ申請 newDeviceId -> { name, targetId, at }
@@ -572,6 +573,7 @@ var QuizHub = (() => {
       const st = this.state;
       return {
         phase: st.phase,
+        pre: st.pre || 0,
         qNo: st.current + 1,
         total: Math.max(this.bank.items.length, st.questions.length),
         totalRevealed: st.questions.filter((q) => q.correct).length,
@@ -1203,6 +1205,9 @@ var QuizHub = (() => {
           this.loadBank();
           this.applyBankToCurrent();
           return;
+        case "admin:pre":
+          st.pre = Math.max(0, Math.min(2, Number(d.n) || 0));
+          return;
         case "admin:toggleQR":
           st.screenQR = !st.screenQR;
           return;
@@ -1212,6 +1217,7 @@ var QuizHub = (() => {
           st.questions = [];
           st.current = -1;
           st.phase = "lobby";
+          st.pre = 0;
           st.revealRank = null;
           st.pendingReveal = null;
           st.finalPaused = false;

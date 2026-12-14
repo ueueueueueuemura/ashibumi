@@ -603,6 +603,18 @@
   .top .sub, .foot .sub { font-size:3.8vh !important; }
   .badge { font-size:3.2vh; }
   .chip { font-size:3vh; }
+  /* ===== 冒頭のタイトル・ルール説明 ===== */
+  .pre { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:7vh; text-align:center; }
+  .pre-t { font-family:'Mochiy Pop One','Noto Sans JP',sans-serif; font-size:15vh; line-height:1.25; color:var(--yl); text-shadow:.06em .06em 0 var(--navy), 0 0 .4em rgba(0,30,120,.6); }
+  .pre-t span { color:#fff; margin-left:.15em; }
+  .pre-h { font-size:9vh; font-weight:900; color:#fff; text-shadow:.06em .06em 0 var(--navy); }
+  .pre-h b { color:var(--yl); font-size:1.25em; }
+  .pre-r { display:flex; gap:4vw; }
+  .pre-c { min-width:36vw; padding:4vh 3vw; border-radius:2.4vh; border:.5vh solid var(--edge); background:var(--bar); box-shadow:var(--sh), inset 0 .6vh 0 rgba(255,255,255,.35); display:flex; flex-direction:column; gap:1.5vh; }
+  .pre-c span { font-size:5.6vh; font-weight:900; color:#fff; }
+  .pre-c b { font-family:'Mochiy Pop One','Noto Sans JP',sans-serif; font-size:14vh; line-height:1.1; color:var(--yl); text-shadow:.05em .05em 0 var(--navy); }
+  .pre-c.ai { background:linear-gradient(180deg,#ff8a84 0%,#f0443e 46%,#cf2a24 54%,#e83a34 100%); }
+  .pre-c.ai b { color:#fff; }
 </style>
 </head>
 <body>
@@ -802,6 +814,15 @@ function renderInner() {
     <div class="msg"><b style="font-size:5vh">参加用QRコード</b><br>接続が切れた方はこちらから入り直してください<br>同じ名前で入ると続きから参加できます</div>
     <div class="qr">${st.qr}</div></div>` : '';
 
+  if (st.phase === 'lobby' && !st.pre) {
+    $app.innerHTML = `<div class="pre"><div class="pre-t">アイディオット<br>クイズ王決定戦<span>2026！</span></div></div>`;
+    return;
+  }
+  if (st.phase === 'lobby' && st.pre === 1) {
+    $app.innerHTML = `<div class="pre"><div class="pre-h">選択肢の中に <b>AI</b> が潜んでいます</div>
+      <div class="pre-r"><div class="pre-c ok"><span>正解</span><b>＋1点</b></div><div class="pre-c ai"><span>AIが考えた選択肢</span><b>−1点</b></div></div></div>`;
+    return;
+  }
   if (st.phase === 'lobby') {
     $app.innerHTML = `
       <div class="lobby">

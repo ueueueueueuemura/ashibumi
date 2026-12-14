@@ -8,8 +8,10 @@
     for (var i = 0; i < MEDIA.length; i++) {
       try { var b = await (await fetch('media/' + MEDIA[i])).blob(); await a.emit('admin:uploadImage', { name: MEDIA[i], dataUrl: await toDataUrl(b) }); } catch (e) {}
     }
-    if (!hub.room.uploaded) {
-      try { var csv = await (await fetch('questions.csv')).text(); await a.emit('admin:uploadCSV', { name: 'questions.csv', text: csv }); } catch (e) {}
+    var CSV_VER = 'cc47f2e5', had = null;
+    try { had = localStorage.getItem('aqk26v:csv'); } catch (e) {}
+    if (!hub.room.uploaded || had !== CSV_VER) {
+      try { var csv = await (await fetch('questions.csv?v=' + CSV_VER)).text(); await a.emit('admin:uploadCSV', { name: 'questions.csv', text: csv }); localStorage.setItem('aqk26v:csv', CSV_VER); } catch (e) {}
     }
   })();
 })();

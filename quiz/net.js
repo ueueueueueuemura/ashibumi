@@ -21,7 +21,7 @@
   // ================= 親機（管理画面） =================
   if (window.QUIZ_HOST) {
     var epoch = rand() + rand(), startAt = Date.now(), dead = false;
-    var hub = QuizHub.createHub({ DEMO: '1', ADMIN_KEY: 'design' });
+    var hub = QuizHub.createHub({ ADMIN_KEY: 'design' });
     window.__hub = hub;
     // 管理画面自身は親機に直接つなぐ
     var LocalWS = function () { var me = this; me.readyState = 0; setTimeout(function () { me._s = hub.connect(me); }, 0); };
