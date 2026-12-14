@@ -2,10 +2,10 @@
 <html lang="ja">
 <head>
 <script>window.QUIZ_HOST=1;</script>
-<script src="hub.js?v=8"></script>
-<script src="mqtt.min.js?v=8"></script>
-<script src="net.js?v=8"></script>
-<script src="setup.js?v=8"></script>
+<script src="hub.js?v=9"></script>
+<script src="mqtt.min.js?v=9"></script>
+<script src="net.js?v=9"></script>
+<script src="setup.js?v=9"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>クイズ｜管理画面</title>
@@ -161,6 +161,9 @@
   .mv { display:flex; gap:2px; justify-content:flex-end; }
   .mv button { width:24px; height:24px; padding:0; font-size:11px; line-height:1; border-radius:6px; }
   .mv button:disabled { opacity:.25; cursor:default; }
+  .hd-r { margin-left:auto; display:flex; gap:8px; }
+  .hd-r button { height:38px; padding:0 14px; font-size:13px; font-weight:700; background:transparent; color:#fff; border:1px solid rgba(255,255,255,.45); border-radius:10px; white-space:nowrap; }
+  .hd-r button:hover { background:rgba(255,255,255,.12); }
 </style>
 </head>
 <body>
@@ -168,8 +171,8 @@
 <div id="root"></div>
 <input type="file" id="csvFile" accept=".csv,text/csv,image/*,video/mp4,video/webm,video/quicktime" multiple hidden>
 <input type="file" id="stateFile" accept=".json,application/json" hidden>
-<script src="qrcode.js?v=8"></script>
-<script src="rt.js?v=8"></script>
+<script src="qrcode.js?v=9"></script>
+<script src="rt.js?v=9"></script>
 <script>
 
 // デプロイ前から開いていた画面は、新しい版を自動で読み込み直す（同じ版では1回だけ）
@@ -312,7 +315,7 @@ function render() {
   else if (ph === 'revealed') { pri = ['解説を出す', 'admin:explain']; bkB = ['admin:unreveal']; }
   else if (ph === 'explain') { pri = nx ? [`第${q + 1}問へ`, 'admin:next'] : ['最終結果を発表', 'admin:final']; bkB = ['admin:unexplain']; }
   else if (ph === 'interim') { pri = pend ? ['残りを一度に発表', 'admin:revealAll'] : nx ? [`第${q + 1}問へ`, 'admin:next'] : ['最終結果を発表', 'admin:final']; bkB = ['admin:uninterim']; }
-  else if (ph === 'final') { pri = pend ? ['残りを一度に発表', 'admin:revealAll'] : null; bkB = ['admin:unfinal', '{}', '最終結果の表示を戻しますか？']; }
+  else if (ph === 'final') { pri = pend ? ['残りを一度に発表', 'admin:revealAll'] : ['タイトルに戻る（最初から）', 'admin:resetGame', '{}', '回答と得点を消して、タイトルに戻しますか？（参加者は残ります）']; bkB = ['admin:unfinal', '{}', '最終結果の表示を戻しますか？']; }
   const canRes = ph === 'revealed' || ph === 'explain';
   const call = (a) => `act('${a[0]}',${a[1] || '{}'}${a[2] ? `,'${a[2]}'` : ''})`;
   const doneN = (st.history || []).filter((x) => x.correct).length;
@@ -384,6 +387,10 @@ function render() {
     <div class="hd-ph ph-${ph}">${phLabel}</div>
     <div class="hd-n">${ph === 'lobby' ? `参加 <b>${n}</b>人` : `回答 <b>${st.answeredCount}</b> / ${n}`}</div>
     ${ph === 'open' && st.deadline ? '<div class="hd-n">残り <b id="atimer">--</b></div>' : ''}
+    <div class="hd-r">
+      <button onclick="act('admin:resetGame',{},'回答と得点を消して、タイトルに戻しますか？（参加者は残ります）')">タイトルに戻る（最初から）</button>
+      <button onclick="act('admin:resetAll',{},'参加者も含めて全部消して、0からやり直しますか？')">全部リセット</button>
+    </div>
   </header>
   <div class="lay">
     <div class="col1">
@@ -450,7 +457,7 @@ function render() {
   </details>
   <footer class="ft"><div class="ftb">
       <button ${bkB ? `onclick="${call(bkB)}"` : 'disabled'}>← 戻る</button>
-      <button class="main" ${pri ? `onclick="${call([pri[1], pri[2]])}"` : 'disabled'}>${pri ? '▶ ' + pri[0] : '終了'}</button>
+      <button class="main" ${pri ? `onclick="${call([pri[1], pri[2], pri[3]])}"` : 'disabled'}>${pri ? '▶ ' + pri[0] : '終了'}</button>
       <button ${canRes ? `onclick="act('admin:interim')"` : 'disabled'}>途中結果</button>
       <button ${canRes || (ph === 'interim' && !pend) ? `onclick="act('admin:final')"` : 'disabled'}>最終結果</button>
   </div></footer>`;
