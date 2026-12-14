@@ -185,7 +185,7 @@ var QuizHub = (() => {
   var MAX_CODE_FAILS = 5;
   var NO_RANK = 9999;
   var FINAL_START_MS = 900;
-  var finalGap = (rank) => rank > 5 ? 650 : rank === 2 ? 1800 : 1400;
+  var finalGap = (rank) => rank > 5 ? 750 : rank === 1 ? 4200 : 3000;
   var POST = ["revealed", "explain"];
   var newCode = () => String(crypto.getRandomValues(new Uint32Array(1))[0] % 1e4).padStart(4, "0");
   var cleanName = (n) => String(n || "").replace(/\s+/g, " ").trim().slice(0, 12);
@@ -622,7 +622,8 @@ var QuizHub = (() => {
       v.score = me.score;
       v.totalPlayers = r.length;
       if (["interim", "final"].includes(st.phase)) {
-        if (me.rank >= (st.revealRank ?? NO_RANK)) v.rank = me.rank;
+        const rrMe = st.revealRank ?? NO_RANK, heldMe = this.heldRank();
+        if (me.rank >= rrMe && !(heldMe !== null && rrMe > 1 && me.rank === heldMe)) v.rank = me.rank;
         else v.rankPending = true;
       }
       return v;
@@ -653,13 +654,17 @@ var QuizHub = (() => {
       v.ranking = null;
       if (["interim", "final"].includes(st.phase)) {
         const r = this.ranking(), rr = st.revealRank ?? NO_RANK;
-        v.ranking = r.filter((p) => p.rank >= rr);
+        const held = this.heldRank();
+        v.ranking = r.filter((p) => p.rank >= rr && !(held !== null && rr > 1 && p.rank === held));
+        v.lastRank = held;
         v.hiddenRanks = [...new Set(r.filter((p) => p.rank < rr).map((p) => p.rank))];
         v.revealRank = rr;
         v.pendingRank = null;
         v.totalPlayers = r.length;
         const ph = Object.fromEntries(Object.entries(st.players).map(([id, p]) => [id, this.photoUrl(p)]));
-        v.ranking = v.ranking.map((p) => ({ ...p, photo: ph[p.id] || null }));
+        const doneQ = st.questions.filter((qq) => qq.correct);
+        const rate = (id) => doneQ.length ? Math.round(doneQ.filter((qq) => qq.answers[id] === qq.correct).length / doneQ.length * 100) : 0;
+        v.ranking = v.ranking.map((p) => ({ ...p, photo: ph[p.id] || null, rate: rate(p.id) }));
       }
       if (q) {
         const intro = st.phase === "intro";
@@ -772,9 +777,15 @@ var QuizHub = (() => {
       const low = ranks.filter((r) => r > 5);
       return low.length ? Math.min(...low) : NO_RANK;
     }
+    // 最終結果では最下位を最後（1位と同時）まで伏せる。伏せる順位（なければ null）
+    heldRank() {
+      if (this.state.phase !== "final") return null;
+      const ranks = [...new Set(this.ranking().map((p) => p.rank))];
+      return ranks.length >= 3 ? Math.max(...ranks) : null;
+    }
     nextRevealRank() {
-      const rr = this.state.revealRank ?? NO_RANK;
-      const ranks = [...new Set(this.ranking().map((p) => p.rank))].filter((r) => r < rr);
+      const rr = this.state.revealRank ?? NO_RANK, held = this.heldRank();
+      const ranks = [...new Set(this.ranking().map((p) => p.rank))].filter((r) => r < rr && r !== held);
       return ranks.length ? Math.max(...ranks) : null;
     }
     // 未発表の現在の問題に、読み込み直したCSVの内容を反映
