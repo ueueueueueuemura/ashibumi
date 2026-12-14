@@ -2,7 +2,7 @@
 (function () {
   var MEDIA = ['inoue','ishii','iwata','kawakubo','kobayashi','koto','kuroki','machida','miyauchi','nakada','oshima','sakaguchi','sakaguchi_q','sanada','shinohara','shiotani','takayoshi','uemura','watanabe'].map(function (n) { return n + '.jpg'; });
   var toDataUrl = function (blob) { return new Promise(function (r) { var f = new FileReader(); f.onload = function () { r(f.result); }; f.readAsDataURL(blob); }); };
-  (async function () {
+  var run = async function () {
     var hub = window.__hub, a = hub.adminClient();
     await a.emit('admin:hello', { key: 'design' });
     for (var i = 0; i < MEDIA.length; i++) {
@@ -13,5 +13,6 @@
     if (!hub.room.uploaded || had !== CSV_VER) {
       try { var csv = await (await fetch('questions.csv?v=' + CSV_VER)).text(); await a.emit('admin:uploadCSV', { name: 'questions.csv', text: csv }); localStorage.setItem('aqk26v:csv', CSV_VER); } catch (e) {}
     }
-  })();
+  };
+  if (window.__isHost) run(); else window.__hostReady = run;
 })();
