@@ -202,6 +202,34 @@
   .choice.D { background:var(--d) !important; color:#fff; box-shadow:6px 6px 0 var(--ink) !important; text-shadow:none; }
   .choice.sel { box-shadow:6px 6px 0 var(--ink), 0 0 0 6px var(--yl) !important; }
 
+  /* ===== テーマ v5：クイズ番組風（青いスタジオ・光沢のあるボタン） ===== */
+  :root { --ink:#fff; --wh:#fff; --mut:#cfe2ff; --navy:#0b2a7a; --a:#1e9bff; --b:#f0443e; --c:#2fbf3a; --d:#f6b900; --yl:#ffd60a; --ok:#ffd60a; --edge:#cfe8ff; }
+  html, body { color:#fff; }
+  body { background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cg fill='%23ffffff' fill-opacity='.16'%3E%3Cpath d='M40 20l5 14 15 1-12 9 4 15-12-9-12 9 4-15-12-9 15-1z'/%3E%3Cpath d='M190 120l7 20 21 1-17 13 6 21-17-12-17 12 6-21-17-13 21-1z'/%3E%3Cpath d='M90 190l3 9 10 1-8 6 3 10-8-6-8 6 3-10-8-6 10-1z'/%3E%3C/g%3E%3C/svg%3E") 0 0/220px 220px,
+      radial-gradient(ellipse 120% 70% at 50% 25%, #49b1ff 0%, #1c6fe0 45%, #0a2f95 100%) !important; background-attachment:fixed !important; }
+  header { background:linear-gradient(180deg,#1557c4,#0a2f95) !important; color:#fff !important; border-bottom:3px solid var(--edge) !important; box-shadow:0 4px 12px rgba(0,20,90,.4) !important; }
+  .big, .qno, .status, button.link, .emg .note, .rank, .result.ai { color:#fff !important; }
+  .big, .qno, .rank { text-shadow:.06em .06em 0 var(--navy) !important; }
+  .mut, .hint { color:var(--mut) !important; opacity:1; }
+  .result.ok { color:var(--yl) !important; -webkit-text-fill-color:var(--yl) !important; background:none !important; text-shadow:.06em .06em 0 var(--navy) !important; filter:none !important; }
+  .result:not(.ok) { color:#cfe2ff; }
+  .err, .status.warn { color:var(--yl) !important; }
+  .ptimer { background:radial-gradient(circle at 35% 28%, #ff8a80, #e02020 70%); color:#fff; border:2px solid #fff; }
+  .ptimer.warn { background:var(--yl); color:var(--navy); }
+  .choice { border:3px solid #fff !important; border-radius:22px; color:#fff !important; text-shadow:.05em .05em 0 rgba(0,20,90,.5) !important; }
+  .choice.A { background:linear-gradient(180deg,#6cc4ff 0%,#1e9bff 48%,#1280e0 52%,#1e9bff 100%) !important; }
+  .choice.B { background:linear-gradient(180deg,#ff8a84 0%,#f0443e 48%,#d42b25 52%,#f0443e 100%) !important; }
+  .choice.C { background:linear-gradient(180deg,#7be083 0%,#2fbf3a 48%,#1fa02a 52%,#2fbf3a 100%) !important; }
+  .choice.D { background:linear-gradient(180deg,#ffe27a 0%,#f6b900 48%,#dfa300 52%,#f6b900 100%) !important; }
+  .choice, .choice.A, .choice.B, .choice.C, .choice.D { box-shadow:0 8px 18px rgba(0,20,90,.45), inset 0 6px 0 rgba(255,255,255,.35) !important; }
+  .choice.sel { box-shadow:0 0 0 6px var(--yl), 0 8px 18px rgba(0,20,90,.45), inset 0 6px 0 rgba(255,255,255,.35) !important; }
+  input { background:#fff !important; color:var(--navy) !important; border:3px solid var(--edge) !important; box-shadow:0 6px 14px rgba(0,20,90,.35) !important; }
+  button.primary { background:linear-gradient(180deg,#fff1a8,#ffc400) !important; color:var(--navy) !important; border:3px solid #fff !important; box-shadow:0 6px 14px rgba(0,20,90,.45) !important; }
+  .photo { border:3px solid #fff !important; box-shadow:0 6px 14px rgba(0,20,90,.45) !important; background-color:#fff; color:#6b7280; }
+  .pbtn, .photoBtns button, label.pbtn { background:#fff !important; color:var(--navy) !important; border:2px solid var(--edge) !important; box-shadow:0 4px 10px rgba(0,20,90,.35) !important; }
+  .emg { background:rgba(10,47,149,.98); } .emg .codebox { background:#fff; color:var(--navy); border-color:var(--edge); box-shadow:0 6px 14px rgba(0,20,90,.45); }
+
 </style>
 </head>
 <body>

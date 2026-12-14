@@ -533,6 +533,65 @@
   .av { border-color:var(--ink) !important; box-shadow:.8vh .8vh 0 var(--red) !important; }
   .row.top2, .fcard.r2:not(.hide), .frow.t2 { background:#d9f1ff !important; }
 
+  /* ===================================================================
+     テーマ v5：クイズ番組風（青いスタジオ・光沢のあるバー・丸い番号バッジ）
+     =================================================================== */
+  :root { --ink:#fff; --wh:#fff; --mut:#cfe2ff; --paper:#fff; --navy:#0b2a7a; --a:#1e9bff; --b:#f0443e; --c:#2fbf3a; --d:#f6b900; --red:#f0443e; --ok:#ffd60a; --yl:#ffd60a;
+          --sh:0 .7vh 1.8vh rgba(0,20,90,.45); --bar:linear-gradient(180deg,#58b0ff 0%,#2a7fe8 46%,#1659c8 54%,#1e6fdc 100%); --edge:#cfe8ff; }
+  html, body { color:#fff; background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cg fill='%23ffffff' fill-opacity='.16'%3E%3Cpath d='M40 20l5 14 15 1-12 9 4 15-12-9-12 9 4-15-12-9 15-1z'/%3E%3Cpath d='M190 120l7 20 21 1-17 13 6 21-17-12-17 12 6-21-17-13 21-1z'/%3E%3Cpath d='M90 190l3 9 10 1-8 6 3 10-8-6-8 6 3-10-8-6 10-1z'/%3E%3C/g%3E%3C/svg%3E") 0 0/36vh 36vh,
+      repeating-linear-gradient(90deg, rgba(255,255,255,.05) 0 3vw, transparent 3vw 9vw),
+      radial-gradient(ellipse 90% 70% at 50% 30%, #49b1ff 0%, #1c6fe0 42%, #0a2f95 100%) !important; }
+  .title, .ltitle, .intro .who { color:#fff; text-shadow:.06em .06em 0 var(--navy), 0 0 .5em rgba(0,30,120,.6) !important; }
+  .title .em, .ltitle .em, .answer, .lobby .count b { color:var(--yl) !important; -webkit-text-fill-color:var(--yl) !important; text-shadow:.06em .06em 0 var(--navy) !important; }
+  .title .sub, .title span.sub, .sub, .sub[style], .none, .url, .lobby .count, .qsmall, .pgrid .pnm, .foot .sub { color:#fff !important; }
+  .card, .row, .col, .fcard, .frow, .bubble { background:linear-gradient(180deg,#2f86ee,#124cb4); color:#fff; border:.4vh solid var(--edge); box-shadow:var(--sh), inset 0 .5vh 0 rgba(255,255,255,.28); }
+  /* 問題文：白いパネル */
+  .speech { background:linear-gradient(180deg,#ffffff,#dcedff); color:var(--navy); border:.45vh solid var(--edge); box-shadow:var(--sh); }
+  .speech .qtext, .speech .qsmall, .qtext { color:var(--navy); }
+  .speech::before { border-color:transparent var(--edge) transparent transparent; } .speech::after { border-color:transparent #ecf5ff transparent transparent; }
+  .bubble::before { border-color:transparent var(--edge) transparent transparent; } .bubble::after { border-color:transparent #2170da transparent transparent; }
+  .col .qtext, .top .qtext, .qsmall { color:#fff; }
+  /* 選択肢：光沢のある青いバー＋丸い番号バッジ */
+  .opt, .opt.A, .opt.B, .opt.C, .opt.D { background:var(--bar) !important; color:#fff !important; border:.4vh solid var(--edge) !important; border-radius:1.6vh !important; box-shadow:var(--sh), inset 0 .5vh 0 rgba(255,255,255,.35) !important; }
+  .opt .t { color:#fff; text-shadow:.05em .05em 0 rgba(0,20,90,.6); }
+  .opt .l { display:inline-flex; align-items:center; justify-content:center; width:1.5em; height:1.5em; border-radius:50%; color:#fff !important; border:.12em solid #fff; text-shadow:none !important; box-shadow:0 .15em .3em rgba(0,20,90,.5), inset 0 .12em 0 rgba(255,255,255,.4); line-height:1; }
+  .opt.A .l { background:var(--a); } .opt.B .l { background:var(--b); } .opt.C .l { background:var(--c); } .opt.D .l { background:var(--d); }
+  .col h2 > span:first-child { display:inline-flex; align-items:center; justify-content:center; width:1.25em; height:1.25em; border-radius:50%; color:#fff !important; border:.08em solid #fff; text-shadow:none !important; font-size:.8em; }
+  .col.A h2 > span:first-child { background:var(--a); } .col.B h2 > span:first-child { background:var(--b); } .col.C h2 > span:first-child { background:var(--c); } .col.D h2 > span:first-child { background:var(--d); }
+  .col h2 .ct, .col h2 small { color:#fff; }
+  .col.win { background:linear-gradient(180deg,#ffe680,#ffb800); border-color:#fff; box-shadow:0 0 4vh rgba(255,220,60,.9), var(--sh); color:var(--navy); }
+  .col.win h2 .ct, .col.win h2 small, .col.win .pnm, .col.win .qtext { color:var(--navy) !important; }
+  .col.win h2 > span:first-child { text-shadow:none !important; }
+  /* タイマー：赤い丸 */
+  .timer { background:radial-gradient(circle at 35% 28%, #ff8a80, #e02020 60%, #a80f0f); color:#fff; border:.5vh solid #fff; box-shadow:var(--sh); }
+  .timer small { color:#ffe1de; }
+  .timer.warn { background:radial-gradient(circle at 35% 28%, #fff3a0, #ffd60a 60%, #e0a800); color:var(--navy); border-color:#fff; box-shadow:var(--sh); }
+  .timer.warn small { color:var(--navy); }
+  .badge { background:var(--yl); color:var(--navy); border:.3vh solid #fff; box-shadow:0 .4vh .8vh rgba(0,20,90,.4); transform:none; }
+  .badge.closed { background:#fff; color:var(--navy); border-color:var(--edge); } .badge.timeup { background:var(--b); color:#fff; border-color:#fff; }
+  .intro .lead, .bubble .lb, .speak .who .nm, .cmt .meta .nm, .explain .ecmt .meta .nm { background:var(--yl); color:var(--navy) !important; border:.3vh solid #fff; box-shadow:0 .4vh .8vh rgba(0,20,90,.4); }
+  .progress { background:rgba(0,20,90,.45); border:.3vh solid var(--edge); }
+  .chip { background:linear-gradient(180deg,#2f86ee,#124cb4); color:#fff; border:.3vh solid var(--edge); box-shadow:var(--sh); } .chip span { color:#cfe2ff; }
+  .qr { border:.5vh solid var(--edge); box-shadow:var(--sh); }
+  .av { border-color:#fff !important; box-shadow:var(--sh) !important; }
+  .tile { background:#fff; color:var(--navy); border:.25vh solid var(--edge); } .tile.done { box-shadow:0 .3vh .6vh rgba(0,20,90,.4); border-color:#fff; }
+  .tile.A { background:var(--a); color:#fff; } .tile.B { background:var(--b); color:#fff; border-color:#fff; }
+  .tile.ok { background:var(--yl); color:var(--navy); border-color:#fff; box-shadow:0 0 1.6vh rgba(255,220,60,.9); } .tile.ng { background:#5f7fb8; border-color:#7f9bcc; color:#c6d4ee; }
+  .pgrid .pic { box-shadow:0 0 0 .3vh #fff, 0 .5vh 1vh rgba(0,20,90,.5); }
+  .ptile.gone .pnm { color:#9db6e6; } .ptile.win .pnm { color:var(--navy); text-shadow:none; }
+  .qimg img, .qimg video, .explain .eimg img, .explain .eimg video { border:.5vh solid #fff; box-shadow:var(--sh); }
+  .row .s, .frow .fs, .fcard .fs { color:#cfe2ff; }
+  .row.top1, .fcard.r1:not(.hide), .frow.t1 { background:linear-gradient(180deg,#fff1a8,#ffc400) !important; color:var(--navy); border-color:#fff !important; box-shadow:0 0 3vh rgba(255,220,60,.8), var(--sh) !important; }
+  .row.top2, .fcard.r2:not(.hide), .frow.t2 { background:linear-gradient(180deg,#ffffff,#c9d6ea) !important; color:var(--navy); border-color:#fff !important; box-shadow:var(--sh) !important; }
+  .row.top3, .fcard.r3:not(.hide), .frow.t3 { background:linear-gradient(180deg,#ffd0a6,#e08a45) !important; color:var(--navy); border-color:#fff !important; box-shadow:var(--sh) !important; }
+  .fcard.r1:not(.hide) .fr, .fcard.r1:not(.hide) .fn, .frow.t1 .fr, .frow.t1 .fn, .frow.t2 .fr { color:var(--navy) !important; text-shadow:none; }
+  .row.top1 .s, .fcard.r1 .fs, .frow.t1 .fs, .row.top2 .s, .fcard.r2 .fs, .frow.t2 .fs, .row.top3 .s, .fcard.r3 .fs, .frow.t3 .fs { color:#3b4f85; }
+  .fcard.hide { background:rgba(0,20,90,.35); border:.3vh dashed var(--edge) !important; color:#cfe2ff; }
+  .fcard.hide.rolling, .frow.pend { background:rgba(0,20,90,.45); border-color:var(--yl) !important; }
+  .frow.pend .fn { color:var(--yl); text-shadow:none; } .restlbl { color:#cfe2ff; }
+  .qrov { background:rgba(10,47,149,.97); } .qrov .msg { color:#fff; }
+
 </style>
 </head>
 <body>
