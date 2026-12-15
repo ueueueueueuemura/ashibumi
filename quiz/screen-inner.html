@@ -690,6 +690,34 @@
   /* 順位表：下から1行ずつ積み上がる（あふれたら上位が見える位置に揃い、下位が下へ押し出される） */
   .fwrap { display:flex; flex-direction:column; -webkit-mask-image:linear-gradient(#000 93%, transparent) !important; mask-image:linear-gradient(#000 93%, transparent) !important; }
   .flist { margin-top:auto; padding-bottom:3vh; flex:none; }
+  /* v7 文字の収まり：問題文・選択肢・解説は枠いっぱいに自動で文字サイズを合わせ、文節で改行 */
+  .qtext, .opt .t, .bubble, .ans-text { text-wrap:pretty !important; }
+  .qtext, .opt .t { white-space:normal !important; }
+  .qbody:not(.has-qimg) { justify-content:flex-start; gap:3vh; }
+  .qbody:not(.has-qimg) > .speak { flex:none; height:30vh; }
+  .qbody:not(.has-qimg) > .qplain { flex:none; height:30vh; display:flex; align-items:center; justify-content:center; box-sizing:border-box; }
+  .qbody.has-qimg > .speak { height:18vh; }
+  .speak .speech { height:100%; display:flex; align-items:center; box-sizing:border-box; min-width:0; }
+  .speak .speech .qtext { width:100%; }
+  .qbody:not(.has-qimg) > .opts { flex:1; min-height:0; grid-auto-rows:1fr; }
+  .qbody:not(.has-qimg) .opt { min-height:0 !important; box-sizing:border-box; overflow:hidden; }
+  .qbody.has-qimg > .opts { grid-auto-rows:1fr; align-content:stretch !important; }
+  .qbody.has-qimg .opt { overflow:hidden; box-sizing:border-box; }
+  .opt .t { flex:1; min-width:0; line-height:1.3; }
+  .qhead:has(.ans-text) { flex-wrap:nowrap; }
+  .qhead:has(.ans-text) .title, .qhead .answer { white-space:nowrap; flex:none; }
+  .qhead .ans-text { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .explain .ecmt .bubble { line-height:1.45; }
+  .qbody:not(.has-qimg) > .speak, .qbody:not(.has-qimg) > .qplain { height:27vh; }
+  .qbody:not(.has-qimg) { gap:2.6vh; }
+  .opts.n4 .opt, .opts.n3 .opt { padding:1.4vh 1.6vw 1.4vh 1.4vw !important; gap:1.4vw !important; }
+  .opts.n4 .opt .l, .opts.n3 .opt .l { font-size:7.5vh !important; }
+  .qbody.has-qimg .opt .l { font-size:5.6vh !important; }
+  .qhead .ans-text { white-space:normal !important; text-overflow:clip !important; overflow:visible !important; line-height:1.25; }
+  /* 正解発表：選択肢の文は記号・人数の下に列幅いっぱいで出す */
+  .board .col h2 { flex-wrap:wrap; row-gap:.6vh; align-items:center; }
+  .board .col h2 .ct { order:3; flex:1 0 100% !important; margin-left:0 !important; overflow-wrap:normal !important; word-break:auto-phrase !important; -webkit-line-clamp:unset !important; display:block !important; line-height:1.3 !important; }
+  .board .col h2 small { margin-left:auto !important; }
 </style>
 </head>
 <body>
@@ -952,6 +980,7 @@ function renderInner() {
           </div>
         </div>
         <div class="foot"><div class="progress"><div id="openBar" style="width:${pct}%"></div></div><div class="sub" id="openSub">${st.answeredCount} / ${n}人 回答済み</div></div>`;
+      fitOpen();
     } else {
       const bar = document.getElementById('openBar');
       const sub = document.getElementById('openSub');
@@ -1000,7 +1029,7 @@ function renderBoard(Q, qLabel) {
       ${Q.text ? `<div class="qsmall">${esc(Q.text)}</div>` : ''}
       <div class="cols n${OPTS(Q).length}" style="grid-template-columns:repeat(${OPTS(Q).length}, minmax(0, 1fr))">${OPTS(Q).map(col).join('')}</div>
       </div>`;
-    fitTiles();
+    fitBoardText(); fitTiles();
     // 文字の読み込みなどで列の大きさが変わったら合わせ直す
     if (window.ResizeObserver) { boardRO && boardRO.disconnect(); boardRO = new ResizeObserver(() => fitTiles()); $app.querySelectorAll('.pgrid').forEach((g) => boardRO.observe(g)); }
     board = { qNo: st.qNo, lk, applied };
@@ -1052,7 +1081,7 @@ function fitTiles() {
     g.style.setProperty('--s', Math.floor(s) + 'px');
   });
 }
-addEventListener('resize', () => { if ($app.querySelector('.board')) fitTiles(); });
+addEventListener('resize', () => { if ($app.querySelector('.board')) { fitBoardText(); fitTiles(); } });
 // 出題・解説の画像/動画を、縦横比を保ったまま枠いっぱいまで拡大する（元の画像が小さくても大きく表示）
 const mediaRO = window.ResizeObserver ? new ResizeObserver((es) => es.forEach((e) => fitMediaIn(e.target))) : null;
 function fitMediaIn(box) {
@@ -1089,6 +1118,36 @@ function renderInterim() {
 }
 
 // 解説画面：作成者・解説画像（中央に大きく）・解説文（その下）。画像がない時は解説を中央に
+// 枠に収まる最大の文字サイズを探す（els は同じサイズにそろえる）
+function fitFont(els, availH, maxPx, minPx, needW = true) {
+  els = els.filter(Boolean); if (!els.length) return;
+  const ok = () => els.every((e) => e.scrollHeight <= availH(e) + 1 && (!needW || e.scrollWidth <= e.clientWidth + 1));
+  let lo = minPx, hi = maxPx, best = minPx;
+  for (let k = 0; k < 14 && hi - lo > .5; k++) { const mid = (lo + hi) / 2; els.forEach((e) => { e.style.fontSize = mid + 'px'; }); if (ok()) { best = mid; lo = mid; } else hi = mid; }
+  els.forEach((e) => { e.style.fontSize = best + 'px'; });
+}
+const innerH = (b) => { const cs = getComputedStyle(b); return b.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom); };
+function fitBoardText() {
+  const vh = innerHeight / 100;
+  const cts = [...$app.querySelectorAll('.board .col h2 .ct')];
+  if (cts.length) fitFont(cts, () => 9.6 * vh, 3.8 * vh, 1.9 * vh);
+}
+function fitOpen() {
+  const vh = innerHeight / 100, qi = !!$app.querySelector('.qbody.has-qimg');
+  const qt = $app.querySelector('.qbody .qtext');
+  if (qt) fitFont([qt], () => innerH(qt.closest('.speech') || qt.closest('.qplain')), (qi ? 7 : 8.5) * vh, 2.6 * vh);
+  const ts = [...$app.querySelectorAll('.opts .opt .t')];
+  if (ts.length) fitFont(ts, (e) => innerH(e.closest('.opt')), (qi ? 5.6 : 7) * vh, 2.2 * vh);
+}
+function fitExplain() {
+  const vh = innerHeight / 100, img = !!$app.querySelector('.explain.has-img');
+  const bb = $app.querySelector('.explain .bubble');
+  if (bb) { const cap = (img ? 21 : 52) * vh; fitFont([bb], () => cap, (img ? 5 : 7.5) * vh, 2.4 * vh, false); }
+  const at = $app.querySelector('.qhead .ans-text');
+  if (at) fitFont([at], () => 9.4 * vh, 4.4 * vh, 2.2 * vh);
+}
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if ($app.querySelector('.qbody')) fitOpen(); if ($app.querySelector('.explain')) fitExplain(); });
+addEventListener('resize', () => { if ($app.querySelector('.qbody')) fitOpen(); if ($app.querySelector('.explain')) fitExplain(); });
 function renderExplain() {
   const Q = st.question || {};
   const qLabel = `第${st.qNo}問`;
@@ -1108,6 +1167,7 @@ function renderExplain() {
         <div class="bubble" style="font-size:${fs(txt)}"><span class="lb">解説</span>${txt ? esc(txt) : '<span style="color:var(--mut)">（解説はありません）</span>'}</div>
       </div>
     </div>`;
+  fitExplain();
 }
 
 // 最終結果：最下位から1位まで、1組ずつ自動で発表（新しい人が上に入り、下の人は滑らかに押し下げられる）
