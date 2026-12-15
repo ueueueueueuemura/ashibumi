@@ -1212,6 +1212,7 @@ var QuizHub = (() => {
           if (b.error) return `\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\u3067\u3057\u305F\uFF1A${b.error}`;
           this.uploaded = { name, text, at: Date.now() };
           this.ctx.storage.put("csv", this.uploaded);
+          this.state.qorder = null;
           this.loadBank();
           this.applyBankToCurrent();
           return;
