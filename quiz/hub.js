@@ -1073,8 +1073,8 @@ var QuizHub = (() => {
           st.phase = "interim";
           st.revealRank = NO_RANK;
           st.pendingReveal = null;
-          st.finalPaused = false;
-          this.ctx.storage.setAlarm(Date.now() + FINAL_START_MS);
+          
+          this.ctx.storage.deleteAlarm(); st.finalPaused = true;
           return;
         case "admin:uninterim":
           if (st.phase !== "interim") return "\u9014\u4E2D\u7D50\u679C\u306E\u8868\u793A\u4E2D\u3067\u306F\u3042\u308A\u307E\u305B\u3093";
@@ -1091,6 +1091,28 @@ var QuizHub = (() => {
           if (st.finalPaused) this.ctx.storage.deleteAlarm();
           else this.ctx.storage.setAlarm(Date.now() + 400);
           return;
+        // 順位の発表（ボタンで手動）：one＝次の順位、five＝5人ぶん（6位まで）、to20＝20位まで
+        case "admin:revealStep": {
+          if (!["interim", "final"].includes(st.phase)) return "\u7D50\u679C\u306E\u8868\u793A\u4E2D\u3067\u306F\u3042\u308A\u307E\u305B\u3093";
+          this.ctx.storage.deleteAlarm();
+          st.finalPaused = true;
+          st.pendingReveal = null;
+          const R = this.ranking(), cnt = (r) => R.filter((p) => p.rank === r).length;
+          let nr = this.nextRevealRank();
+          if (nr === null) return;
+          if (d.mode === "to20") {
+            while (nr !== null && nr >= 20) { st.revealRank = nr; nr = this.nextRevealRank(); }
+            return;
+          }
+          if (d.mode === "five") {
+            let c = 0;
+            while (nr !== null && nr > 5 && c < 5) { st.revealRank = nr; c += cnt(nr); nr = this.nextRevealRank(); }
+            if (!c) st.revealRank = nr;
+            return;
+          }
+          st.revealRank = nr;
+          return;
+        }
         case "admin:revealAll":
           if (!["interim", "final"].includes(st.phase)) return "\u7D50\u679C\u306E\u8868\u793A\u4E2D\u3067\u306F\u3042\u308A\u307E\u305B\u3093";
           this.ctx.storage.deleteAlarm();
@@ -1151,8 +1173,8 @@ var QuizHub = (() => {
           st.phase = "final";
           st.revealRank = NO_RANK;
           st.pendingReveal = null;
-          st.finalPaused = false;
-          this.ctx.storage.setAlarm(Date.now() + FINAL_START_MS);
+          
+          this.ctx.storage.deleteAlarm(); st.finalPaused = true;
           return;
         case "admin:unfinal":
           if (st.phase !== "final") return "\u6700\u7D42\u7D50\u679C\u8868\u793A\u4E2D\u3067\u306F\u3042\u308A\u307E\u305B\u3093";
@@ -1302,7 +1324,7 @@ var QuizHub = (() => {
             st.cover = null;
             st.phase = to;
             st.revealRank = NO_RANK;
-            this.ctx.storage.setAlarm(Date.now() + FINAL_START_MS);
+            this.ctx.storage.deleteAlarm(); st.finalPaused = true;
             return;
           }
           return;

@@ -687,6 +687,9 @@
   .col.ai .airobo b { font-size:4vh; font-weight:900; color:#ffe14d; transform:rotate(-8deg); margin:0 0 -1vh 9vw; white-space:nowrap; text-shadow:.06em .06em 0 #0b1a4a; animation:robotxt .64s steps(2) infinite; }
   @keyframes robolaugh { 0%,100% { transform:translateY(0) rotate(-2deg); } 50% { transform:translateY(-1.1vh) rotate(2deg); } }
   @keyframes robotxt { 0% { transform:rotate(-8deg) scale(1); } 50% { transform:rotate(-4deg) scale(1.08); } }
+  /* 順位表：下から1行ずつ積み上がる（あふれたら上位が見える位置に揃い、下位が下へ押し出される） */
+  .fwrap { display:flex; flex-direction:column; -webkit-mask-image:linear-gradient(#000 93%, transparent) !important; mask-image:linear-gradient(#000 93%, transparent) !important; }
+  .flist { margin-top:auto; padding-bottom:3vh; flex:none; }
 </style>
 </head>
 <body>
