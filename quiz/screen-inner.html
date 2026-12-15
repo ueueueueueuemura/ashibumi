@@ -673,6 +673,7 @@
   .col h2 { align-items:center; }
   .col h2 small { flex:none; margin-left:.5vw; position:static; }
   .col h2 .ct, .cols.n3 .col h2 .ct, .cols.n4 .col h2 .ct { white-space:normal; text-overflow:clip; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:5; font-size:2.3vh; line-height:1.25; margin-left:.7vw; min-width:0; flex:1 1 0; word-break:normal; overflow-wrap:anywhere; line-break:strict; }
+  .col h2 .ct.s1 { font-size:3.4vh !important; } .col h2 .ct.s2 { font-size:2.8vh !important; }
 </style>
 </head>
 <body>
@@ -973,7 +974,7 @@ function renderBoard(Q, qLabel) {
     const col = (c) => {
       const list = st.players.filter((p) => p.choice === c);
       const txt = OT(Q, c);
-      return `<div class="col ${c}" data-c="${c}"><h2><span>${c}</span><span class="ct">${esc(txt)}</span><span class="aitag">AIが作ったダミー</span><small>${list.length}人</small></h2>
+      return `<div class="col ${c}" data-c="${c}"><h2><span>${c}</span><span class="ct ${String(txt).length <= 9 ? 's1' : String(txt).length <= 16 ? 's2' : ''}">${esc(txt)}</span><span class="aitag">AIが作ったダミー</span><small>${list.length}人</small></h2>
         <div class="pgrid">${list.map(ptile).join('') || '<div class="none">なし</div>'}</div></div>`;
     };
     const noAns = st.players.filter((p) => !p.choice);
