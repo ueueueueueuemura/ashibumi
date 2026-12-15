@@ -2,10 +2,10 @@
 <html lang="ja">
 <head>
 <script>window.QUIZ_HOST=1;</script>
-<script src="hub.js?v=9"></script>
-<script src="mqtt.min.js?v=9"></script>
-<script src="net.js?v=9"></script>
-<script src="setup.js?v=9"></script>
+<script src="hub.js?v=10"></script>
+<script src="mqtt.min.js?v=10"></script>
+<script src="net.js?v=10"></script>
+<script src="setup.js?v=10"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>クイズ｜管理画面</title>
@@ -153,11 +153,16 @@
   details.side { max-width:1320px; margin:16px auto 0; padding:0 24px; border-top:none; display:block; }
   details.side[open] { display:grid; gap:16px; }
   .ft { position:fixed; left:0; right:0; bottom:0; z-index:30; background:#fff; border-top:1px solid var(--line); box-shadow:0 -4px 16px rgba(15,23,42,.10); padding:14px 24px; }
-  .ftb { display:grid; grid-template-columns:150px minmax(0,1fr) 150px 150px; gap:12px; max-width:1272px; margin:0 auto; }
-  .ftb button { height:68px; font-size:18px; font-weight:800; border-radius:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .ftb button.main { font-size:24px; }
-  .ftb button:disabled { opacity:.3; cursor:default; }
-  @media (max-width:760px) { .ftb { grid-template-columns:84px minmax(0,1fr) 84px 84px; gap:8px; } .ftb button { font-size:14px; } .ftb button.main { font-size:17px; } }
+  .ft { padding:8px 24px 12px; }
+  .rc { display:flex; gap:20px; max-width:1272px; margin:0 auto; }
+  .rg { display:flex; flex-direction:column; gap:4px; min-width:0; } .rg:nth-child(1) { flex:3; } .rg:nth-child(2) { flex:6; } .rg:nth-child(3) { flex:2; }
+  .rg > span { font-size:12px; font-weight:700; color:var(--mut); }
+  .rg > div { display:flex; gap:6px; }
+  .rg button { flex:1 1 0; min-width:0; height:48px; padding:0 4px; font-size:15px; font-weight:700; border-radius:8px; background:#fff; color:#0f172a; border:1px solid #cbd5e1; white-space:nowrap; }
+  .rg button.on { background:#2563eb; color:#fff; border-color:#2563eb; }
+  .rg button:disabled { opacity:.3; cursor:default; }
+  .qr2 { cursor:pointer; } .qr2:hover { background:#eef2ff; } .qr2.cur:hover { background:#0f172a; }
+  @media (max-width:900px) { .rc { flex-direction:column; gap:6px; } .rg button { height:40px; font-size:13px; } body { padding-bottom:230px !important; } }
   .mv { display:flex; gap:2px; justify-content:flex-end; }
   .mv button { width:24px; height:24px; padding:0; font-size:11px; line-height:1; border-radius:6px; }
   .mv button:disabled { opacity:.25; cursor:default; }
@@ -171,8 +176,8 @@
 <div id="root"></div>
 <input type="file" id="csvFile" accept=".csv,text/csv,image/*,video/mp4,video/webm,video/quicktime" multiple hidden>
 <input type="file" id="stateFile" accept=".json,application/json" hidden>
-<script src="qrcode.js?v=9"></script>
-<script src="rt.js?v=9"></script>
+<script src="qrcode.js?v=10"></script>
+<script src="rt.js?v=10"></script>
 <script>
 
 // デプロイ前から開いていた画面は、新しい版を自動で読み込み直す（同じ版では1回だけ）
@@ -320,7 +325,10 @@ function render() {
   const call = (a) => `act('${a[0]}',${a[1] || '{}'}${a[2] ? `,'${a[2]}'` : ''})`;
   const doneN = (st.history || []).filter((x) => x.correct).length;
   const askedN = ph === 'lobby' ? 0 : q;
-  const listCard = `<div class="card qlist"><h3>クイズ一覧</h3><div class="ql">${(st.bankList || []).map((b) => `<div class="qr2 ${ph !== 'lobby' && b.no === q ? 'cur' : b.no < (ph === 'lobby' ? 1 : q) ? 'done' : ''}"><i>${b.no}</i><span class="qa2">${esc(b.author)}</span><span class="qt2">${esc(b.text)}</span><b>${esc(b.correct)}</b>${b.no > askedN ? `<span class="mv"><button ${b.no - 1 > askedN ? `onclick="act('admin:moveQ',{from:${b.no - 1},to:${b.no - 2}})"` : 'disabled'} title="上へ">▲</button><button ${b.no < (st.bankList || []).length ? `onclick="act('admin:moveQ',{from:${b.no - 1},to:${b.no}})"` : 'disabled'} title="下へ">▼</button></span>` : '<span class="mv"></span>'}</div>`).join('')}</div></div>`;
+  const curKey = st.cover != null ? ['title', 'rules', 'qr'][st.cover] : ph === 'lobby' ? ['title', 'rules', 'qr'][pre] : ph;
+  const rb = (to, label, dis) => `<button class="${curKey === to ? 'on' : ''}" ${dis ? 'disabled' : `onpointerdown="act('admin:goto',{to:'${to}',n:${(st.history || []).length}})"`}>${label}</button>`;
+  const hs = st.history || [];
+  const listCard = `<div class="card qlist"><h3>クイズ一覧</h3><div class="ql">${(st.bankList || []).map((b) => { const h = hs[b.no - 1]; const cur = h && ph !== 'lobby' && b.no === q; return `<div class="qr2 ${cur ? 'cur' : h && h.correct ? 'done' : ''}" onclick="act('admin:goto',{to:'q',i:${b.no - 1}})"><i>${b.no}</i><span class="qa2">${esc(b.author)}</span><span class="qt2">${esc(b.text)}</span><b>${esc(b.correct)}</b>${b.no > hs.length ? `<span class="mv"><button ${b.no - 1 > hs.length ? `onclick="event.stopPropagation();act('admin:moveQ',{from:${b.no - 1},to:${b.no - 2}})"` : 'disabled onclick="event.stopPropagation()"'} title="上へ">▲</button><button ${b.no < (st.bankList || []).length ? `onclick="event.stopPropagation();act('admin:moveQ',{from:${b.no - 1},to:${b.no}})"` : 'disabled onclick="event.stopPropagation()"'} title="下へ">▼</button></span>` : '<span class="mv"></span>'}</div>`; }).join('')}</div></div>`;
 
   const rows = st.players.map((p) => {
     const choice = p.choice ? `<span class="pill ${p.choice}">${p.choice}</span>` : `<span class="pill none">－</span>`;
@@ -373,13 +381,12 @@ function render() {
     <div class="ctrl" style="margin-top:10px"><button class="small danger" onclick="act('admin:deleteQuestionData',{},'アップロードしたCSVと解説画像をすべて削除しますか？（同梱CSVに戻ります。参加者・得点は消えません）')">CSV・画像を削除</button></div>
     <div id="upmsg" style="font-size:12px;color:var(--mut);margin-top:6px"></div></div>`;
 
-  const phLabel = ph === 'lobby' ? ['タイトル表示中', 'ルール説明中', 'QR表示中（参加受付）'][pre] : PHASE[ph];
-  const nowHtml = ph === 'lobby'
-    ? `<div class="stp">${['タイトル', 'ルール説明', 'QR（参加受付）'].map((t, i) => `<button class="${pre === i ? 'on' : ''}" onclick="act('admin:pre',{n:${i}})"><i>${i + 1}</i>${t}</button>`).join('')}</div>
-       <div class="big-n"><b>${n}</b>人 参加中</div>`
-    : Q ? `<div class="q-t">${Q.text ? esc(Q.text) : '（問題文なし）'}</div>
+  const phLabel = st.cover != null ? ['タイトル表示中', 'ルール説明中', 'QR表示中'][st.cover] : ph === 'lobby' ? ['タイトル表示中', 'ルール説明中', 'QR表示中'][pre] : PHASE[ph];
+  const nowHtml = ph === 'lobby' || !Q
+    ? `<div class="big-n" style="margin-top:0"><b>${n}</b>人 参加中</div>`
+    : `<div class="q-t">${Q.text ? esc(Q.text) : '（問題文なし）'}</div>
        ${opts.map((c) => `<div class="q-o ${key === c ? 'ok' : ''} ${Q.ai === c ? 'ai' : ''}"><span class="pill ${c}">${c}</span><span class="q-ot">${esc(Q[c.toLowerCase()] || '')}</span>${key === c ? '<em class="t-ok">正解</em>' : Q.ai === c ? '<em class="t-ai">AI</em>' : ''}<b>${st.counts[c] || 0}人</b></div>`).join('')}
-       ${Q.author ? `<div class="q-by">作成者：${esc(Q.author)}</div>` : ''}` : '';
+       ${Q.author ? `<div class="q-by">作成者：${esc(Q.author)}</div>` : ''}`;
   const chips = st.players.map((p) => `<span class="pc ${p.online ? '' : 'off'} ${(ph === 'open' || ph === 'closed') && p.choice ? 'ans' : ''}">${esc(p.name)}</span>`).join('');
   $root.innerHTML = `
   <header class="hd">
@@ -388,13 +395,13 @@ function render() {
     <div class="hd-n">${ph === 'lobby' ? `参加 <b>${n}</b>人` : `回答 <b>${st.answeredCount}</b> / ${n}`}</div>
     ${ph === 'open' && st.deadline ? '<div class="hd-n">残り <b id="atimer">--</b></div>' : ''}
     <div class="hd-r">
-      <button onclick="act('admin:resetGame',{},'回答と得点を消して、タイトルに戻しますか？（参加者は残ります）')">タイトルに戻る（最初から）</button>
+      <button onclick="act('admin:resetGame',{},'回答と得点を消して、タイトルに戻しますか？（参加者は残ります）')">最初からやり直す</button>
       <button onclick="act('admin:resetAll',{},'参加者も含めて全部消して、0からやり直しますか？')">全部リセット</button>
     </div>
   </header>
   <div class="lay">
     <div class="col1">
-      <section class="card now">${nowHtml}
+      <section class="card now">${nowHtml}${(ph === 'interim' || ph === 'final') && pend ? `<div style="margin-top:14px"><button onclick="act('admin:revealAll')">残りの順位を一度に出す</button></div>` : ''}
         ${nx && ph !== 'lobby' ? `<div class="q-nx">次：第${nx.no}問（${esc(nx.author || '')}）${esc(nx.text)}</div>` : ''}
         <div class="msg">${esc(msg)}</div>
       </section>
@@ -455,11 +462,10 @@ function render() {
         <div style="color:var(--mut);font-size:12px;margin-top:8px">CSV：正解数と各問題の回答（Excelで開ける）。ツールが止まっても手作業で集計を続けられます<br>状態ファイル：予備の公開先へそのまま引き継ぐためのファイル（参加者の写真も入っています。取り扱いに注意）。正解発表のたびに保存しておくと安心です</div>
       </div>
   </details>
-  <footer class="ft"><div class="ftb">
-      <button ${bkB ? `onclick="${call(bkB)}"` : 'disabled'}>← 戻る</button>
-      <button class="main" ${pri ? `onclick="${call([pri[1], pri[2], pri[3]])}"` : 'disabled'}>${pri ? '▶ ' + pri[0] : '終了'}</button>
-      <button ${canRes ? `onclick="act('admin:interim')"` : 'disabled'}>途中結果</button>
-      <button ${canRes || (ph === 'interim' && !pend) ? `onclick="act('admin:final')"` : 'disabled'}>最終結果</button>
+  <footer class="ft"><div class="rc">
+      <div class="rg"><span>はじめ</span><div>${rb('title','タイトル')}${rb('rules','ルール')}${rb('qr','QR')}</div></div>
+      <div class="rg"><span>${st.history.length ? `第${q}問` : '問題'}</span><div>${rb('intro','出題者')}${rb('open','問題')}${rb('closed','締切')}${rb('revealed','正解')}${rb('explain','解説')}${rb('next','次の問題',!nx)}</div></div>
+      <div class="rg"><span>結果</span><div>${rb('interim','途中結果')}${rb('final','最終結果')}</div></div>
   </div></footer>`;
 }
 

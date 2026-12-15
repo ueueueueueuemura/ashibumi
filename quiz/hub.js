@@ -578,6 +578,7 @@ var QuizHub = (() => {
       return {
         phase: st.phase,
         pre: st.pre || 0,
+        cover: st.cover == null ? null : st.cover,
         qNo: st.current + 1,
         total: Math.max(this.bank.items.length, st.questions.length),
         totalRevealed: st.questions.filter((q) => q.correct).length,
@@ -1230,6 +1231,81 @@ var QuizHub = (() => {
           st.qorder = ord;
           return;
         }
+        case "admin:goto": {
+          const to = String(d.to || "");
+          const PRE = ["title", "rules", "qr"].indexOf(to);
+          if (PRE >= 0) {
+            if (st.phase === "lobby") { st.pre = PRE; st.cover = null; }
+            else st.cover = PRE;
+            return;
+          }
+          const leave = () => {
+            const c = this.curQ();
+            if (c) { c.deadline = null; c.timeUp = false; }
+            this.ctx.storage.deleteAlarm();
+            st.revealRank = null; st.pendingReveal = null; st.finalPaused = false;
+          };
+          const push = () => {
+            const item = this.bank.items[st.questions.length];
+            if (!item) return false;
+            st.questions.push({ answers: {}, correct: null, shown: { wrong: false, ai: false, correct: false }, ...fromItem(item) });
+            st.current = st.questions.length - 1;
+            return true;
+          };
+          if (to === "q" || to === "next") {
+            const its = this.bank.items;
+            if (to === "next" && d.n != null && Number(d.n) !== st.questions.length) return;
+            let i = to === "next" ? st.questions.length : Number(d.i);
+            if (!(i >= 0 && i < its.length)) return "\u554F\u984C\u304C\u3042\u308A\u307E\u305B\u3093";
+            leave();
+            st.cover = null;
+            if (i >= st.questions.length) {
+              const at = st.questions.length;
+              if (i !== at) {
+                const ord = Array.isArray(st.qorder) && st.qorder.length === its.length ? st.qorder.slice() : its.map((_, k) => k);
+                ord.splice(at, 0, ord.splice(i, 1)[0]);
+                its.splice(at, 0, its.splice(i, 1)[0]);
+                st.qorder = ord;
+              }
+              push();
+              st.phase = "intro";
+            } else {
+              st.current = i;
+              st.phase = st.questions[i].correct ? "revealed" : "intro";
+            }
+            return;
+          }
+          if (["intro", "open", "closed", "revealed", "explain"].includes(to)) {
+            const was = st.phase;
+            if (st.cover == null && was === to) return;
+            leave();
+            st.cover = null;
+            if (!this.curQ() && !push()) return "\u554F\u984C\u304C\u3042\u308A\u307E\u305B\u3093";
+            const c = this.curQ();
+            if (to === "revealed" || to === "explain") {
+              const correct = c.correct || c.key;
+              if (!optsOf(c).includes(correct)) return "\u6B63\u89E3\u304C\u6C7A\u307E\u3063\u3066\u3044\u307E\u305B\u3093";
+              c.correct = correct;
+              c.shown = { wrong: true, ai: true, correct: true };
+            } else {
+              c.correct = null;
+              c.shown = { wrong: false, ai: false, correct: false };
+            }
+            st.phase = to;
+            if (to === "open") this.startTimer(c);
+            return;
+          }
+          if (to === "interim" || to === "final") {
+            if (st.cover == null && st.phase === to) return;
+            leave();
+            st.cover = null;
+            st.phase = to;
+            st.revealRank = NO_RANK;
+            this.ctx.storage.setAlarm(Date.now() + FINAL_START_MS);
+            return;
+          }
+          return;
+        }
         case "admin:pre":
           st.pre = Math.max(0, Math.min(2, Number(d.n) || 0));
           return;
@@ -1243,6 +1319,7 @@ var QuizHub = (() => {
           st.current = -1;
           st.phase = "lobby";
           st.pre = 0;
+          st.cover = null;
           st.revealRank = null;
           st.pendingReveal = null;
           st.finalPaused = false;

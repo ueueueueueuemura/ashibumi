@@ -10,7 +10,7 @@ iframe{position:fixed;left:50%;top:50%;width:1920px;height:1080px;border:0;trans
 </style>
 </head>
 <body>
-<iframe id="f" src="screen-inner.html?v=8" allow="autoplay; fullscreen" title="投影画面"></iframe>
+<iframe id="f" src="screen-inner.html?v=10" allow="autoplay; fullscreen" title="投影画面"></iframe>
 <script>
 function fit(){var f=document.getElementById('f'),w=Math.max(1920,Math.round(1080*innerWidth/innerHeight)),k=Math.min(innerWidth/w,innerHeight/1080);f.style.width=w+'px';f.style.transform='translate(-50%,-50%) scale('+k+')';}
 fit();addEventListener('resize',fit);
