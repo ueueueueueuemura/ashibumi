@@ -674,6 +674,19 @@
   .col h2 small { flex:none; margin-left:.5vw; position:static; }
   .col h2 .ct, .cols.n3 .col h2 .ct, .cols.n4 .col h2 .ct { white-space:normal; text-overflow:clip; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:5; font-size:2.3vh; line-height:1.25; margin-left:.7vw; min-width:0; flex:1 1 0; word-break:normal; overflow-wrap:anywhere; line-break:strict; }
   .col h2 .ct.s1 { font-size:3.4vh !important; } .col h2 .ct.s2 { font-size:2.8vh !important; }
+  /* 正解発表v2：選択肢の行が先、その下に帯。正解だけ光る。AIはロボがにやける */
+  .board .col h2 { order:-1; }
+  .col.win { animation:winpulse 1.1s ease-in-out infinite; transform-origin:50% 60%; z-index:2; }
+  @keyframes winpulse { 0%,100% { box-shadow:0 0 4vh rgba(255,220,60,.9), var(--sh); transform:scale(1); } 50% { box-shadow:0 0 9vh 2vh rgba(255,230,90,1), var(--sh); transform:scale(1.025); } }
+  .col.ai { background:linear-gradient(180deg,#2a2f4d,#12152b) !important; border:.4vh solid #ff5a52 !important; box-shadow:var(--sh) !important; }
+  .col.ai::before { background:#e02a24; color:#fff; }
+  .airobo { display:none; }
+  .col.ai .airobo { display:flex; flex:none; flex-direction:column-reverse; align-items:center; justify-content:flex-end; gap:0; margin-top:auto; }
+  .col.ai .airobo svg { height:20vh; width:22vh; flex:none; }
+  .col.ai .airobo .rb { animation:robolaugh .32s ease-in-out infinite; transform-origin:50% 100%; transform-box:fill-box; }
+  .col.ai .airobo b { font-size:4vh; font-weight:900; color:#ffe14d; transform:rotate(-8deg); margin:0 0 -1vh 9vw; white-space:nowrap; text-shadow:.06em .06em 0 #0b1a4a; animation:robotxt .64s steps(2) infinite; }
+  @keyframes robolaugh { 0%,100% { transform:translateY(0) rotate(-2deg); } 50% { transform:translateY(-1.1vh) rotate(2deg); } }
+  @keyframes robotxt { 0% { transform:rotate(-8deg) scale(1); } 50% { transform:rotate(-4deg) scale(1.08); } }
 </style>
 </head>
 <body>
@@ -975,7 +988,7 @@ function renderBoard(Q, qLabel) {
       const list = st.players.filter((p) => p.choice === c);
       const txt = OT(Q, c);
       return `<div class="col ${c}" data-c="${c}"><h2><span>${c}</span><span class="ct ${String(txt).length <= 9 ? 's1' : String(txt).length <= 16 ? 's2' : ''}">${esc(txt)}</span><span class="aitag">AIが作ったダミー</span><small>${list.length}人</small></h2>
-        <div class="pgrid">${list.map(ptile).join('') || '<div class="none">なし</div>'}</div></div>`;
+        <div class="pgrid">${list.map(ptile).join('') || '<div class="none">なし</div>'}</div><div class="airobo"><svg viewBox="0 0 200 180" aria-hidden="true"><g class="rb"><line x1="100" y1="18" x2="100" y2="36" stroke="#0b1a4a" stroke-width="6"/><circle cx="100" cy="12" r="9" fill="#ff3b30" stroke="#0b1a4a" stroke-width="4"/><rect x="24" y="64" width="18" height="34" rx="6" fill="#8fa0bd" stroke="#0b1a4a" stroke-width="5"/><rect x="158" y="64" width="18" height="34" rx="6" fill="#8fa0bd" stroke="#0b1a4a" stroke-width="5"/><rect x="40" y="34" width="120" height="94" rx="24" fill="#dfe7f3" stroke="#0b1a4a" stroke-width="6"/><ellipse cx="76" cy="78" rx="16" ry="10" fill="#fff" stroke="#0b1a4a" stroke-width="4"/><ellipse cx="126" cy="78" rx="16" ry="10" fill="#fff" stroke="#0b1a4a" stroke-width="4"/><circle cx="82" cy="80" r="6" fill="#0b1a4a"/><circle cx="132" cy="80" r="6" fill="#0b1a4a"/><path d="M58 70 L96 66" stroke="#0b1a4a" stroke-width="8" stroke-linecap="round"/><path d="M108 66 L146 70" stroke="#0b1a4a" stroke-width="8" stroke-linecap="round"/><path d="M56 58 L94 50" stroke="#0b1a4a" stroke-width="6" stroke-linecap="round"/><path d="M108 52 L144 60" stroke="#0b1a4a" stroke-width="6" stroke-linecap="round"/><path d="M68 100 Q98 126 140 92 Q112 108 68 100Z" fill="#fff" stroke="#0b1a4a" stroke-width="5" stroke-linejoin="round"/><path d="M88 106 L90 113 M104 106 L106 114 M120 102 L123 109" stroke="#0b1a4a" stroke-width="3"/><rect x="62" y="134" width="76" height="46" rx="12" fill="#8fa0bd" stroke="#0b1a4a" stroke-width="6"/><path d="M140 150 Q168 146 158 118" fill="none" stroke="#0b1a4a" stroke-width="14" stroke-linecap="round"/><path d="M140 150 Q168 146 158 118" fill="none" stroke="#8fa0bd" stroke-width="7" stroke-linecap="round"/><circle cx="156" cy="112" r="11" fill="#dfe7f3" stroke="#0b1a4a" stroke-width="5"/></g></svg><b>うっしっし</b></div></div>`;
     };
     const noAns = st.players.filter((p) => !p.choice);
     $app.innerHTML = `<div class="board" style="display:contents">
