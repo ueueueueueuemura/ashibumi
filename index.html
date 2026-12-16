@@ -912,6 +912,8 @@ body.scr[data-ev][data-view=s-reveal] .row .pt{background:#b3121a!important;colo
 body.scr #sRunT:not(.swap){font-size:min(10vh,5.4vw)!important;white-space:nowrap;color:#fff!important;-webkit-text-stroke:0!important;filter:drop-shadow(0 0 .25em var(--acc,#e03a1e)) drop-shadow(.04em .05em 0 #000)!important}
 body.scr #sRunT.odpop:not(.swap){animation:cpop .5s cubic-bezier(.2,1.6,.4,1) both,odshake .32s ease-in-out .5s infinite alternate}
 @keyframes odshake{from{transform:rotate(-2.5deg) scale(1)}to{transform:rotate(2.5deg) scale(1.07)}}
+body.scr #cTitle{white-space:nowrap!important;font-size:min(3.6vw,6.5vh)!important}
+@media (max-aspect-ratio:17/10){body.scr[data-ev=total] #s-big::after{background-size:contain!important;background-color:#120600!important}}
 </style>
 </head>
 <body>
@@ -3392,7 +3394,7 @@ var qrcode = function() {
 <script>
 {
 const PREFIX='aidiot-bnk26-7f3k9q2x/';
-const VER='90';
+const VER='91';
 function verCheck(){fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(x=>{const m=x.match(/const VER='(\d+)'/);if(m&&m[1]!==VER&&!(typeof busy==='function'&&busy()))location.replace(location.pathname+'?v='+m[1]+location.hash);}).catch(()=>{});}
 verCheck();setInterval(verCheck,60000);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
