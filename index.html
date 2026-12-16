@@ -650,7 +650,7 @@ body.scr .row.hid .nm{letter-spacing:.2em;color:#9a958c!important}
 body.adm #aList button.rev{grid-column:span 2;font-weight:700}
 body.adm #aList button.rev:not(:disabled){background:#1f6feb;border-color:#1f6feb;color:#fff}
 
-body.scr #s-reveal.view{padding:5vh 8vw 5vh!important}
+body.scr #s-reveal.view{padding:11vh 9.5vw 4vh!important}
 #sakura{display:none}
 body.scr[data-ev=total][data-view=s-reveal]{background:#160303!important}
 body.scr[data-ev=total][data-view=s-reveal] #s-reveal::before{content:"";position:fixed;left:-6%;top:-6%;width:112%;height:112%;background:url(kekka4.jpg) center/cover no-repeat;filter:blur(2.2vh) brightness(.42) saturate(1.25);z-index:0;pointer-events:none}
@@ -713,6 +713,7 @@ body.scr[data-ev=total][data-view=s-reveal] .row.hid,body.scr[data-ev=total][dat
 body.scr[data-ev=total][data-view=s-reveal] .row.hid .no{background:#3a2a10!important;color:#e7b93c!important}
 
 body.scr .row .nm{padding-block:.2em}
+body.scr .row .st.ptr{padding-right:.3em}
 body.scr .row .nm .mem{display:block;font-size:.42em;line-height:1.25;letter-spacing:.06em;opacity:.85;font-family:var(--go);font-weight:700;text-shadow:none}
 #tsel,#qtsel{grid-template-columns:1fr;gap:8px}
 #tsel button,#qtsel button,body.ph #tsel button,body.ph #qtsel button{display:flex;align-items:center;gap:12px;padding:12px 14px;text-align:left}
@@ -3495,10 +3496,11 @@ function rankView(title,items,first,plain,step,simul){
     const isT=/総合/.test(title);const row=h('div','row r'+Math.min(t.rank,5)+(plain?'':t.rank===1&&isT?' top':t.last?' last':''));if(!first||step)row.style.animationName='none';
     const nm=h('div','nm',t.label);
     if(t.spit){row.classList.add('spit');nm.appendChild(h('span','badge','吹き出し'));}else if(!plain&&((t.rank===1&&isT)||t.last))nm.appendChild(h('span','badge',t.rank===1?(step?'祝 優勝':'優勝'):(step?'ナイスファイト！':'ドンマイ…')));
-    if(t.pt!=null)nm.appendChild(h('span','pt','+'+t.pt+'点'));
+    const ptR=t.pt!=null&&(t.val===''||t.val==null);
+    if(t.pt!=null&&!ptR)nm.appendChild(h('span','pt','+'+t.pt+'点'));
     if(t.mem)nm.appendChild(h('span','mem',t.mem));
     const tr=h('div',t.frac==null?'':'tr');if(t.frac!=null){const i=h('i');i.style.width=(t.frac*100)+'%';tr.appendChild(i);}
-    const st=h('div','st',t.val);if(t.unit)st.appendChild(h('small','',t.unit));
+    const st=h('div','st'+(ptR?' ptr':''),ptR?'+'+t.pt:t.val);if(ptR)st.appendChild(h('small','','点'));else if(t.unit)st.appendChild(h('small','',t.unit));
     row.append(h('div','no',t.noLabel||t.rank+'位'),nm,tr,st);
     if(t.last&&!plain)for(let k=0;k<14;k++){const d=h('i','drop');d.style.left=(3+Math.random()*94)+'%';d.style.animationDuration=(.7+Math.random()*.7)+'s';d.style.animationDelay=(1+Math.random())+'s';row.appendChild(d);}
     box.appendChild(row);
