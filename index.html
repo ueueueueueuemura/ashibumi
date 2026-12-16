@@ -663,8 +663,8 @@ body.scr[data-ev=total][data-view=s-reveal] #v-screen::before{color:#ffe9a8!impo
 body.scr[data-ev=total][data-view=s-reveal] #sRevTitle{font-family:"Dela Gothic One",var(--go)!important;font-weight:400!important;color:transparent!important;-webkit-text-stroke:0!important;background:linear-gradient(180deg,#fff6c8 0%,#ffe27a 30%,#f2b90f 52%,#fff0a8 62%,#e0a000 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;filter:drop-shadow(.02em 0 0 #4a2000) drop-shadow(-.02em 0 0 #4a2000) drop-shadow(0 .02em 0 #4a2000) drop-shadow(0 -.02em 0 #4a2000) drop-shadow(0 .04em 0 #2a1000) drop-shadow(0 0 .3em rgba(255,200,60,.85))!important}
 body.scr[data-ev=total][data-view=s-reveal] .row,body.scr[data-ev=total][data-view=s-reveal] .row.r2,body.scr[data-ev=total][data-view=s-reveal] .row.r3,body.scr[data-ev=total][data-view=s-reveal] .row.r4,body.scr[data-ev=total][data-view=s-reveal] .row.r5,body.scr[data-ev=total][data-view=s-reveal] .row.last{background:linear-gradient(180deg,rgba(60,6,10,.9),rgba(24,2,4,.92))!important;color:#fff3cf!important;border:.28vh solid #e7b93c!important;box-shadow:0 0 0 .15vh rgba(0,0,0,.6),0 .8vh 2vh rgba(0,0,0,.55),inset 0 0 2.4vh rgba(255,190,60,.12)}
 body.scr[data-ev=total][data-view=s-reveal] .row .nm,body.scr[data-ev=total][data-view=s-reveal] .row .st,body.scr[data-ev=total][data-view=s-reveal] .row.last .nm,body.scr[data-ev=total][data-view=s-reveal] .row.last .st{color:#fff3cf!important;text-shadow:0 .05em 0 rgba(0,0,0,.6)}
-body.scr[data-ev=total][data-view=s-reveal] .row.r1{background:linear-gradient(180deg,#fff6c8 0%,#ffe27a 30%,#f2b90f 52%,#fff0a8 62%,#e0a000 100%)!important;border:.4vh solid #fff6c8!important;box-shadow:0 0 0 .3vh #a8731a,0 0 4vh rgba(255,210,90,.75),0 1vh 3vh rgba(0,0,0,.5)!important}
-body.scr[data-ev=total][data-view=s-reveal] .row.r1 .nm,body.scr[data-ev=total][data-view=s-reveal] .row.r1 .st{color:#5a1200!important;text-shadow:0 .05em 0 rgba(255,255,255,.6)!important}
+body.scr[data-ev=total][data-view=s-reveal] .row.r1{background:linear-gradient(180deg,#fff4c4 0%,#ffe082 40%,#f6c02a 75%,#e5a400 100%)!important;border:.4vh solid #fff6c8!important;box-shadow:0 0 0 .3vh #a8731a,0 0 4vh rgba(255,210,90,.75),0 1vh 3vh rgba(0,0,0,.5)!important}
+body.scr[data-ev=total][data-view=s-reveal] .row.r1 .nm,body.scr[data-ev=total][data-view=s-reveal] .row.r1 .st{color:#4a1000!important;text-shadow:none!important}
 body.scr[data-ev=total][data-view=s-reveal] .row.r1 .badge{background:#b3121a!important;color:#fff3cf!important}
 body.scr[data-ev=total][data-view=s-reveal] .row.last{animation-name:none}
 body.scr[data-ev=total][data-view=s-reveal] .row.last .badge{background:#3b3536!important;color:#cfc8b8!important}
@@ -714,7 +714,7 @@ body.scr[data-ev=total][data-view=s-reveal] .row.hid .no{background:#3a2a10!impo
 
 body.scr .row .nm{padding-block:.2em}
 body.scr .row .st.ptr{padding-right:.3em}
-body.scr .row .nm .mem{display:block;font-size:.42em;line-height:1.25;letter-spacing:.06em;opacity:.85;font-family:var(--go);font-weight:700;text-shadow:none}
+body.scr .row .nm .mem{display:inline;margin-left:.9em;font-size:.52em;letter-spacing:.02em;font-family:"Noto Sans JP",sans-serif;font-weight:700;text-shadow:none!important;opacity:.9}
 #tsel,#qtsel{grid-template-columns:1fr;gap:8px}
 #tsel button,#qtsel button,body.ph #tsel button,body.ph #qtsel button{display:flex;align-items:center;gap:12px;padding:12px 14px;text-align:left}
 #tsel button,#qtsel button{white-space:nowrap}
@@ -3530,11 +3530,10 @@ function rankView(title,items,first,plain,step,simul){
   items.forEach(t=>{
     if(t.hide){const row=h('div','row r'+Math.min(t.rank,5)+' hid');row.style.animationName='none';row.append(h('div','no',t.rank+'位'),h('div','nm','？？？'),h('div',''),h('div','st',''));box.appendChild(row);return;}
     const isT=/総合/.test(title);const row=h('div','row r'+Math.min(t.rank,5)+(plain?'':t.rank===1&&isT?' top':t.last?' last':''));if(!first||step)row.style.animationName='none';
-    const nm=h('div','nm',t.label);
+    const nm=h('div','nm',t.label);if(t.mem)nm.appendChild(h('span','mem',t.mem));
     if(t.spit){row.classList.add('spit');nm.appendChild(h('span','badge','吹き出し'));}else if(!plain&&((t.rank===1&&isT)||t.last))nm.appendChild(h('span','badge',t.rank===1?(step?'祝 優勝':'優勝'):(step?'ナイスファイト！':'ドンマイ…')));else if(!plain&&isT&&t.rank>=2&&t.rank<=4)nm.appendChild(h('span','badge b'+t.rank,['','','準優勝！','あっぱれ！','よく粘った！'][t.rank]));
     const ptR=t.pt!=null&&(t.val===''||t.val==null);
     if(t.pt!=null&&!ptR)nm.appendChild(h('span','pt','+'+t.pt+'点'));
-    if(t.mem)nm.appendChild(h('span','mem',t.mem));
     const tr=h('div',t.frac==null?'':'tr');if(t.frac!=null){const i=h('i');i.style.width=(t.frac*100)+'%';tr.appendChild(i);}
     const st=h('div','st'+(ptR?' ptr':''),ptR?'+'+t.pt:t.val);if(ptR)st.appendChild(h('small','','点'));else if(t.unit)st.appendChild(h('small','',t.unit));
     row.append(h('div','no',t.noLabel||t.rank+'位'),nm,tr,st);
