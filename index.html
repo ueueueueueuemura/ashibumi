@@ -3392,7 +3392,7 @@ var qrcode = function() {
 <script>
 {
 const PREFIX='aidiot-bnk26-7f3k9q2x/';
-const VER='89';
+const VER='90';
 function verCheck(){fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(x=>{const m=x.match(/const VER='(\d+)'/);if(m&&m[1]!==VER&&!(typeof busy==='function'&&busy()))location.replace(location.pathname+'?v='+m[1]+location.hash);}).catch(()=>{});}
 verCheck();setInterval(verCheck,60000);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
@@ -3825,7 +3825,7 @@ function teamTab(){const tb=$('aTabs');if(!tb.dataset.on){tb.dataset.on=1;tb.que
   $('aTeam').querySelectorAll('input').forEach(inp=>{if(document.activeElement===inp)return;const v=memL(inp.dataset.t)[+inp.dataset.i]||'';if(inp.value!==v)inp.value=v;});}
 function adminTick(){try{teamTab()}catch(e){}
   const e=ev(),c=clock(),{p,d}=pts();
-  {const ra=$('aResetAll');if(!ra.onclick)arm(ra,'得点をリセット',()=>pubState({sc:{},tshow:false}));const rf=$('aResetFull');if(!rf.onclick)arm(rf,'全リセット',resetFull);const nb2=$('aNowBtn');if(!nb2.onclick)nb2.onclick=()=>jump('now','');const cn=e==='now'?'sel':'';if(nb2.className!==cn)nb2.className=cn;}
+  {const ra=$('aResetAll');if(!ra.onclick)arm(ra,'得点をリセット',()=>pubState({sc:{},tshow:false,trev:0}));const rf=$('aResetFull');if(!rf.onclick)arm(rf,'全リセット',resetFull);const nb2=$('aNowBtn');if(!nb2.onclick)nb2.onclick=()=>jump('now','');const cn=e==='now'?'sel':'';if(nb2.className!==cn)nb2.className=cn;}
   if(!sumUI){
     sumUI={inp:{},adj:{},tot:{},row:{}};
     const tb=h('table','sum'),hd=h('tr');hd.appendChild(h('th','','ゲーム'));TEAMS.forEach(t=>hd.appendChild(h('th','n',tn(t))));tb.appendChild(h('thead')).appendChild(hd);
@@ -3907,7 +3907,7 @@ function adminTick(){try{teamTab()}catch(e){}
     const px=h('div','pick');TEAMS.forEach(t=>{const b=h('button',x[t]?'sel':'',nm(t));b.onclick=()=>{const nx=Object.assign({},x);if(nx[t])delete nx[t];else nx[t]=true;pubState({sc:Object.assign({},state.sc,{c1x:nx,c1:(sc.c1||[]).filter(u=>u!==t||!nx[t])})});};px.appendChild(b)});body.appendChild(px);
     const xs=TEAMS.filter(t=>x[t]);
     const bx=h('div','box olist',o.length||xs.length?'':'–');o.forEach((t,i)=>bx.appendChild(h('div','',(i+1)+'位　'+nm(t)+'（'+Math.max(0,5-i)+'点）')));xs.forEach(t=>bx.appendChild(h('div','','吹き出し　'+nm(t)+'（0点）')));body.appendChild(bx);
-    if(state.c1s!=='result'){const fb=h('button','primary','結果を確定して発表');fb.style.cssText='margin-top:14px;width:100%;font-size:18px;padding:14px';fb.onclick=()=>jump('cola1','result');body.appendChild(fb);}const rs=h('button','line','リセット');rs.style.cssText='margin-top:14px;font-size:16px;padding:12px 24px';arm(rs,'リセット',()=>{pubState({sc:Object.assign({},state.sc,{c1:[],c1x:{},c1n:{}})});pKey='';});body.appendChild(rs);
+    if(state.c1s!=='result'){const fb=h('button','primary','結果を確定して発表');fb.style.cssText='margin-top:14px;width:100%;font-size:18px;padding:14px';fb.onclick=()=>jump('cola1','result');body.appendChild(fb);}const rs=h('button','line','リセット');rs.style.cssText='margin-top:14px;font-size:16px;padding:12px 24px';arm(rs,'リセット',()=>{pubState(Object.assign({sc:Object.assign({},state.sc,{c1:[],c1x:{},c1n:{}})},state.c1s==='result'?{c1s:'end'}:{}));pKey='';});body.appendChild(rs);
   }else if(e==='cola2'){
     const c2=Object.assign({names:[],pred:{}},sc.c2),names=c2.names||[];
     body.appendChild(h('div','h','各班の予想'));
