@@ -615,7 +615,7 @@ body.scr .chip.off{opacity:.45}
 @keyframes qvhitb{to{background:#111;color:#ffd23f}}
 #qvOv .qvans{font-family:var(--brush);font-size:20vh;color:#fff;-webkit-text-stroke:.03em #fff;filter:drop-shadow(.04em .05em 0 var(--acc));animation:cpop .9s cubic-bezier(.2,1.6,.4,1) both}
 #qvSnd{display:none;position:fixed;left:2vw;bottom:2vh;z-index:9;padding:1vh 1.4vw;font-size:2.2vh;border-radius:999px;border:0;background:#fff;color:#111;font-weight:900;cursor:pointer}
-#qvSnd.on{display:block}
+#qvSnd.on{display:none!important}
 body.scr[data-view=s-qv] #v-screen::after{display:none}
 body.adm .qta{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:16px;font-weight:700}
 body.adm .qcfg{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin:10px 0 14px}
@@ -3378,7 +3378,7 @@ var qrcode = function() {
 <script>
 {
 const PREFIX='aidiot-bnk26-7f3k9q2x/';
-const VER='106';
+const VER='107';
 function verCheck(){fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(x=>{const m=x.match(/const VER='(\d+)'/);if(m&&m[1]!==VER&&!(typeof busy==='function'&&busy()))location.replace(location.pathname+'?v='+m[1]+location.hash);}).catch(()=>{});}
 verCheck();setInterval(verCheck,60000);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
@@ -3952,7 +3952,7 @@ if(mode==='phone'){
    $('qchg').onclick=()=>{mq.pick=mq.team;mq.team='';qc();};qc();}
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me.joined){try{if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}}});
 }else if(mode==='screen'){
-  $('v-phone').style.display='none';$('v-screen').style.display='block';document.body.classList.add('scr');$('qvSnd').onclick=ev2=>{ev2.stopPropagation();const v=$('qv');v.muted=false;$('qvSnd').classList.remove('on');};drawQr();{const KW=['喧嘩上等','夜露死苦','天下無敵','全国制覇','愛羅武勇','仏恥義理'];for(let k=0;k<10;k++){const x=h('i','hrt',KW[k%KW.length]);x.style.left=(3+Math.random()*90)+'vw';x.style.fontSize=(3.5+Math.random()*4)+'vh';x.style.animationDuration=(14+Math.random()*14)+'s';x.style.animationDelay=(-Math.random()*26)+'s';document.body.appendChild(x);}}
+  $('v-phone').style.display='none';$('v-screen').style.display='block';document.body.classList.add('scr');$('qvSnd').onclick=ev2=>{ev2.stopPropagation();const v=$('qv');v.muted=false;$('qvSnd').classList.remove('on');};document.addEventListener('pointerdown',()=>{const v=$('qv');if(v&&v.muted){v.muted=false;$('qvSnd').classList.remove('on')}},true);drawQr();{const KW=['喧嘩上等','夜露死苦','天下無敵','全国制覇','愛羅武勇','仏恥義理'];for(let k=0;k<10;k++){const x=h('i','hrt',KW[k%KW.length]);x.style.left=(3+Math.random()*90)+'vw';x.style.fontSize=(3.5+Math.random()*4)+'vh';x.style.animationDuration=(14+Math.random()*14)+'s';x.style.animationDelay=(-Math.random()*26)+'s';document.body.appendChild(x);}}
   document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const p=clock().p;if(!ev().startsWith('waru'))return;if(p==='lobby'&&list().length)act('start');else if(p==='done')act('reveal');});
 }else{
   $('v-phone').style.display='none';$('v-admin').classList.add('on');document.body.classList.add('adm');
