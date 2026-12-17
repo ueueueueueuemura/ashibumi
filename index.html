@@ -3385,7 +3385,7 @@ var qrcode = function() {
 <script>
 {
 const PREFIX='aidiot-bnk26-7f3k9q2x/';
-const VER='110';
+const VER='111';
 function verCheck(){fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(x=>{const m=x.match(/const VER='(\d+)'/);if(m&&m[1]!==VER&&!(typeof busy==='function'&&busy()))location.replace(location.pathname+'?v='+m[1]+location.hash);}).catch(()=>{});}
 verCheck();setInterval(verCheck,60000);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
@@ -3651,7 +3651,7 @@ function qvTick(n,ph){
       const ok=TEAMS.filter(t=>ta[t]===ai);ov.append(top,ch,h('div','qvok',ok.length?ok.map(tn).join('・')+'　正解！':'正解した班なし…'));}
   });
   const S=window.__qv;if(!S)return;
-  if(ph==='play'&&!S.stopped&&cfg.stop>0&&v.currentTime>=cfg.stop){v.pause();S.stopped=true;qvStopUI(cfg);}
+  if(ph==='play'&&!S.stopped&&cfg.stop>0&&v.currentTime>=cfg.stop){v.pause();S.stopped=true;setTimeout(()=>{if(window.__qv===S&&S.ph==='play')qvStopUI(cfg)},1000);}
   if(ph==='think'){const ta=teamAns(n),dn=$('qvDone');if(dn)[...dn.children].forEach(x=>x.classList.toggle('on',ta[x.dataset.t]!=null));const lb=$('qvLab'),c0=$('qvCnt');if(state.qgo&&!S.go){S.go=performance.now();S.end=false;if(lb){lb.textContent='シンキングタイム！';lb.style.animation='none';void lb.offsetWidth;lb.style.animation='cpop .7s cubic-bezier(.2,1.6,.4,1) both';}if(c0){c0.textContent='30';c0.classList.remove('end');c0.style.visibility='';}}else if(!state.qgo&&S.go){S.go=0;if(lb){lb.textContent='第'+QN(n)+'問';lb.style.animation='';}if(c0)c0.style.visibility='hidden';}if(!S.go)return;const rem=30-Math.floor((performance.now()-S.go)/1000),c=$('qvCnt');if(c){if(rem>0&&!state.qcut){if(c.textContent!==String(rem))c.textContent=rem;}else if(!S.end){S.end=true;c.textContent='終了！';c.classList.add('end');}}}
 }
 function screenTick(){
