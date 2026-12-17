@@ -908,7 +908,7 @@ body.scr #sRank .row.hid .nm{font-family:var(--brush)!important;font-weight:400!
     <div class="d mid" id="joinTitle" style="color:var(--yellow);font-size:min(8vw,52px);white-space:nowrap">万歩計不離不離ゲーム</div>
     <div class="card">
       <div class="lbl">班<span class="req">必須</span></div>
-      <div class="tsel" id="tsel"><button type="button" data-t="1">1班<small>鶴見 塩谷 町田 岩坂 黒木 上村</small></button><button type="button" data-t="2">2班<small>石井 林 大島 高好 井上 佐藤</small></button><button type="button" data-t="3">3班<small>枝 宮内 小林 古藤 増汐 猿田</small></button><button type="button" data-t="4">4班<small>岩田 真田 岡田 加藤 大森 近藤</small></button><button type="button" data-t="5">5班<small>仲田 篠原 坂口 渡邉 板崎 宮</small></button></div>
+      <div class="tsel" id="tsel"><button type="button" data-t="1">一班<small>鶴見 塩谷 町田 岩坂 黒木 上村</small></button><button type="button" data-t="2">二班<small>石井 林 大島 高好 井上 佐藤</small></button><button type="button" data-t="3">三班<small>枝 宮内 小林 古藤 増汐 猿田</small></button><button type="button" data-t="4">四班<small>岩田 真田 岡田 加藤 大森 近藤</small></button><button type="button" data-t="5">五班<small>仲田 篠原 坂口 渡邉 板崎 宮</small></button></div>
       <div class="lbl" id="nameLbl">参加者名<span class="req">必須</span></div>
       <input id="name" maxlength="12" placeholder="名前を入力" autocomplete="off">
       <div id="pairBox" style="display:none"><div class="pamp">&amp;</div><input id="name2" maxlength="12" placeholder="ペアの名前" autocomplete="off"></div>
@@ -923,7 +923,7 @@ body.scr #sRank .row.hid .nm{font-family:var(--brush)!important;font-weight:400!
     <div class="d mid" style="color:var(--yellow);font-size:min(5.8vw,40px);white-space:nowrap">あの人はこのあと何をした？</div>
     <div class="card">
       <div class="lbl">自分の班を選ぶ</div>
-      <div class="tsel" id="qtsel" style="margin-bottom:0"><button type="button" data-t="1">1班<small>鶴見 塩谷 町田 岩坂 黒木 上村</small></button><button type="button" data-t="2">2班<small>石井 林 大島 高好 井上 佐藤</small></button><button type="button" data-t="3">3班<small>枝 宮内 小林 古藤 増汐 猿田</small></button><button type="button" data-t="4">4班<small>岩田 真田 岡田 加藤 大森 近藤</small></button><button type="button" data-t="5">5班<small>仲田 篠原 坂口 渡邉 板崎 宮</small></button></div>
+      <div class="tsel" id="qtsel" style="margin-bottom:0"><button type="button" data-t="1">一班<small>鶴見 塩谷 町田 岩坂 黒木 上村</small></button><button type="button" data-t="2">二班<small>石井 林 大島 高好 井上 佐藤</small></button><button type="button" data-t="3">三班<small>枝 宮内 小林 古藤 増汐 猿田</small></button><button type="button" data-t="4">四班<small>岩田 真田 岡田 加藤 大森 近藤</small></button><button type="button" data-t="5">五班<small>仲田 篠原 坂口 渡邉 板崎 宮</small></button></div>
     </div>
     <button id="qjoin" disabled>決定</button>
   </section>
@@ -3377,7 +3377,7 @@ var qrcode = function() {
 <script>
 {
 const PREFIX='aidiot-bnk26-7f3k9q2x/';
-const VER='95';
+const VER='96';
 function verCheck(){fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(x=>{const m=x.match(/const VER='(\d+)'/);if(m&&m[1]!==VER&&!(typeof busy==='function'&&busy()))location.replace(location.pathname+'?v='+m[1]+location.hash);}).catch(()=>{});}
 verCheck();setInterval(verCheck,60000);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
@@ -3428,7 +3428,7 @@ function connect(){
     c.on('close',connUi);c.on('error',()=>{});c.on('message',onMsg);clients.push(c);
   });
 }
-const TEAMS=['1','2','3','4','5'];const tn=t=>t+'班';const MEM={'1':['鶴見','塩谷','町田','岩坂','黒木','上村'],'2':['石井','林','大島','高好','井上','佐藤'],'3':['枝','宮内','小林','古藤','増汐','猿田'],'4':['岩田','真田','岡田','加藤','大森','近藤'],'5':['仲田','篠原','坂口','渡邉','板崎','宮']};const memL=t=>{const m=(state&&state.mem&&state.mem[t]);return Array.isArray(m)?m.filter(Boolean):(MEM[t]||[])};const memS=t=>memL(t).join('・');function applyMem(){document.querySelectorAll('#tsel button,#qtsel button').forEach(b=>{const sm=b.querySelector('small');const v=memL(b.dataset.t).join(' ');if(sm&&sm.textContent!==v)sm.textContent=v;});}const pairNm=(t,mem)=>{const w=((state.sc||{}).wpn||{})[t]||[],pm=(mem||[]).find(x=>x.pn&&x.pn[0]),m=pm?pm.pn:(mem||[]).map(x=>x.name);const n=[w[0]||m[0]||'',w[1]||m[1]||''].filter(Boolean);return n.join(' & ');};
+const TEAMS=['1','2','3','4','5'];const tn=t=>(({'1':'一','2':'二','3':'三','4':'四','5':'五'})[t]||t)+'班';const MEM={'1':['鶴見','塩谷','町田','岩坂','黒木','上村'],'2':['石井','林','大島','高好','井上','佐藤'],'3':['枝','宮内','小林','古藤','増汐','猿田'],'4':['岩田','真田','岡田','加藤','大森','近藤'],'5':['仲田','篠原','坂口','渡邉','板崎','宮']};const memL=t=>{const m=(state&&state.mem&&state.mem[t]);return Array.isArray(m)?m.filter(Boolean):(MEM[t]||[])};const memS=t=>memL(t).join('・');function applyMem(){document.querySelectorAll('#tsel button,#qtsel button').forEach(b=>{const sm=b.querySelector('small');const v=memL(b.dataset.t).join(' ');if(sm&&sm.textContent!==v)sm.textContent=v;});}const pairNm=(t,mem)=>{const w=((state.sc||{}).wpn||{})[t]||[],pm=(mem||[]).find(x=>x.pn&&x.pn[0]),m=pm?pm.pn:(mem||[]).map(x=>x.name);const n=[w[0]||m[0]||'',w[1]||m[1]||''].filter(Boolean);return n.join(' & ');};
 const qlive=()=>[...qans.values()].filter(x=>x&&TEAMS.includes(x.team)&&(x.qk||'')===(state.qk||''));
 function teamAns(n){const r={},ts={};qlive().forEach(x=>{const a=(x.a||{})[n],t=+((x.t||{})[n])||0;if(a==null||!(a>=0&&a<4))return;if(r[x.team]==null||t>=ts[x.team]){r[x.team]=+a;ts[x.team]=t;}});return r;}
 function qJoin(){const r={};qlive().forEach(x=>{r[x.team]=(r[x.team]||0)+1});return r;}
