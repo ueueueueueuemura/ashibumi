@@ -905,6 +905,21 @@ body.scr #sRank .row.hid .nm{font-family:var(--brush)!important;font-weight:400!
 #qvOv.think .qvch{gap:2.4vh 2.4vw!important}
 #qvOv.think .qvlab{font-size:10vh}
 #qvOv.think .qvq.sm{font-size:5.4vh}
+
+#sRace{display:none;width:min(84vw,1400px);margin:1vh auto 0;flex-direction:column;gap:.9vh}
+body.scr #v-screen.race #sRace{display:flex}
+body.scr #v-screen.race #sLeft{font-size:min(19vh,14vw)!important}
+body.scr #v-screen.race #sRunT{font-size:6vh!important}
+body.scr #v-screen.race #s-run{justify-content:center!important;gap:1.6vh!important;padding-top:3vh!important;padding-bottom:3vh!important}
+#sRace .rr{display:grid;grid-template-columns:9vw 1fr 9vw;align-items:center;gap:1.2vw}
+#sRace .rn{font-family:var(--brush);font-size:4.4vh;color:#fff;text-align:right;filter:drop-shadow(.04em .05em 0 #000)}
+#sRace .rb{height:3.8vh;background:rgba(255,255,255,.08);border:.2vh solid rgba(255,255,255,.25);overflow:hidden}
+#sRace .rb i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),#ff8a3d);transition:width .9s linear}
+#sRace .rv{font-family:"Dela Gothic One",sans-serif;font-size:4.2vh;color:#fff;text-align:left}
+#sRace .rr.lead .rb i{background:linear-gradient(90deg,#ffd23f,#fff1a8)}
+#dblFx{display:none;position:fixed;inset:0;pointer-events:none;z-index:3;box-shadow:inset 0 0 14vh rgba(255,30,30,.8);animation:dblp .5s ease-in-out infinite alternate}
+body.scr #v-screen.dbl #dblFx{display:block}
+@keyframes dblp{from{opacity:.35}to{opacity:1}}
 </style>
 </head>
 <body>
@@ -953,7 +968,7 @@ body.scr #sRank .row.hid .nm{font-family:var(--brush)!important;font-weight:400!
   </section>
   <section class="view" id="p-count"><div class="d big" id="pCount" style="color:var(--yellow)">3</div><div class="mid d">よーい…</div></section>
   <section class="view" id="p-run">
-    <div class="d mid pulse" style="color:var(--yellow)">動きまくれ！！</div>
+    <div class="d mid pulse" id="pRunT" style="color:var(--yellow)">動きまくれ！！</div>
     <div class="d big" id="pLeft">30</div>
   </section>
   <section class="view" id="p-done">
@@ -1008,6 +1023,7 @@ body.scr #sRank .row.hid .nm{font-family:var(--brush)!important;font-weight:400!
     <div class="d" id="sRunT" style="font-size:8vh;color:var(--yellow)">動きまくれ！！</div>
     <div class="d huge" id="sLeft" style="font-size:min(44vh,30vw)">30</div>
     <div class="bar"><i id="sBar"></i></div>
+    <div id="sRace"></div><div id="dblFx"></div>
   </section>
   <section class="view" id="s-wait">
     <div class="d" style="font-size:min(22vh,16vw);color:var(--yellow);text-shadow:0 .06em 0 var(--ink)">終了！</div>
@@ -3385,7 +3401,7 @@ var qrcode = function() {
 <script>
 {
 const PREFIX='aidiot-bnk26-7f3k9q2x/';
-const VER='111';
+const VER='112';
 function verCheck(){fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(x=>{const m=x.match(/const VER='(\d+)'/);if(m&&m[1]!==VER&&!(typeof busy==='function'&&busy()))location.replace(location.pathname+'?v='+m[1]+location.hash);}).catch(()=>{});}
 verCheck();setInterval(verCheck,60000);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
@@ -3450,6 +3466,7 @@ function agg(){ // チーム集計
   const l=list();
   return TEAMS.map(k=>{const m=l.filter(x=>x.team===k);return{team:k,members:m,count:m.length,total:m.reduce((s,x)=>s+x.steps,0)}});
 }
+function raceDraw(){const box=$('sRace');if(!box)return;const a=agg().filter(t=>t.count);const mx=Math.max(1,...a.map(t=>t.total));const lead=Math.max(0,...a.map(t=>t.total));if(box.dataset.k!==a.map(t=>t.team).join(',')){box.dataset.k=a.map(t=>t.team).join(',');box.innerHTML='';a.forEach(t=>{const r=h('div','rr');r.dataset.t=t.team;r.append(h('span','rn',tn(t.team)),h('div','rb'),h('span','rv','0'));r.querySelector('.rb').appendChild(h('i',''));box.appendChild(r)})}a.forEach(t=>{const r=box.querySelector('.rr[data-t="'+t.team+'"]');if(!r)return;r.querySelector('.rb i').style.width=(t.total/mx*100).toFixed(1)+'%';const v=r.querySelector('.rv');if(v.textContent!==String(t.total))v.textContent=t.total;r.classList.toggle('lead',t.total>0&&t.total===lead)})}
 function ranking(){const a=agg().filter(t=>t.count).sort((x,y)=>y.total-x.total||x.team.localeCompare(y.team));a.forEach(t=>{t.rank=a.filter(x=>x.total>t.total).length+1});const worst=Math.max(0,...a.map(t=>t.rank));a.forEach(t=>{t.last=a.length>1&&t.rank===worst&&t.rank>1});return a;}
 function rankMap(o){const e=Object.entries(o||{}),r={};e.forEach(([k,v])=>{r[k]=e.filter(([,x])=>x>v).length+1});return r;}
 function pts(){ // 総合得点
@@ -3474,7 +3491,7 @@ function clock(){ // 今の進行状況
 }
 function fitW(el,min){el.style.removeProperty('font-size');const base=parseFloat(getComputedStyle(el).fontSize);let k=1;while(el.scrollWidth>el.clientWidth+1&&k>min){k-=.04;el.style.setProperty('font-size',(base*k)+'px','important');}}
 function fitScreen(){document.querySelectorAll('#cCards .pn').forEach(p=>fitW(p,.5));document.querySelectorAll('#iRules li>span').forEach(p=>fitW(p,.6));}
-function show(root,id){root.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===id));if(root.id==='v-screen'){document.body.dataset.view=id;if(id==='s-cards'||id==='s-info')requestAnimationFrame(()=>requestAnimationFrame(fitScreen));}}
+function show(root,id){root.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===id));if(root.id==='v-screen'){document.body.dataset.view=id;if(id!=='s-run')root.classList.remove('dbl','race');if(id==='s-cards'||id==='s-info')requestAnimationFrame(()=>requestAnimationFrame(fitScreen));}}
 let dirty=true;
 
 /* ---------- スマホ ---------- */
@@ -3493,7 +3510,7 @@ function onMotion(e){
 }
 function step(){
   const c=clock();
-  if(c.p==='run'&&me.joined&&!me.done){me.steps++;}
+  if(c.p==='run'&&me.joined&&!me.done){const pr=ev()==='waru2';if(pr&&c.left<=30&&c.left>28)return;me.steps+=(c.left<=10?2:1);}
 }
 async function join(){
   const name=$('name').value.trim(),isPair=ev()==='waru2',n2=$('name2').value.trim();
@@ -3550,7 +3567,7 @@ function phoneTick(){
     $('sensorNote').textContent=(now-joinedAt>4000&&!lastMotion)?'このスマホでは動きセンサーが反応していません。別のスマホで読み込み直してください。':'';
   }else if(c.p==='count'){show(root,'p-count');$('pCount').textContent=c.n;}
   else if(c.p==='run'){
-    show(root,'p-run');$('pLeft').textContent=c.left;
+    show(root,'p-run');$('pLeft').textContent=c.left;{const pr=ev()==='waru2',pt=$('pRunT');const tx=(pr&&c.left<=30&&c.left>28)?'バトンタッチ！':(c.left<=10?'歩数二倍！振りまくれ！！':'動きまくれ！！');if(pt&&pt.textContent!==tx)pt.textContent=tx;}
     if(now-lastPub>1000&&me.steps!==lastSteps){lastPub=now;lastSteps=me.steps;pubMe();}
   }else if(c.p==='done'){
     show(root,'p-done');
@@ -3737,14 +3754,14 @@ function screenTick(){
   const c=clock(),l=list(),pair=e==='waru2';
   $('sMode').textContent=pair?'ペア戦':'個人戦';$('sR1').textContent=pair?'代表二人がスマホを持って前へ':'代表一人がスマホを持って前へ';$('sR3').textContent=pair?'合図でスタート。1分間、30秒で交代！':'合図でスタート。30秒間、動きまくれ！';
   if(c.p==='lobby'&&(state.ws||'title')==='title'){once('wt'+e+'|',()=>titleCard(e));return;}
-  if(c.p==='lobby'&&state.ws==='rules'){once('wr'+e+'|',()=>info('万歩計不離不離ゲーム！',pair?'ペア戦':'個人戦',(pair?['代表二人、スマホを持って前へ！','QRから班と名前を入れて参加！','1分間、30秒で交代して振りまくれ！','二人の合計歩数で勝負！']:['代表一人、スマホを持って前へ！','QRから班と名前を入れて参加！','合図で30秒、振りまくれ！','歩数は最後に一斉発表！'])));return;}
+  if(c.p==='lobby'&&state.ws==='rules'){once('wr'+e+'|',()=>info('万歩計不離不離ゲーム！',pair?'ペア戦':'個人戦',(pair?['代表二人、スマホを持って前へ！','QRから班と名前を入れて参加！','1分間、30秒で交代して振りまくれ！','ラスト10秒は歩数二倍！','二人の合計歩数で勝負！']:['代表一人、スマホを持って前へ！','QRから班と名前を入れて参加！','合図で30秒、振りまくれ！','歩数は最後に一斉発表！'])));return;}
   if(c.p==='lobby'&&state.ws==='entry'){const ag=agg();once('wen|'+JSON.stringify(ag.map(t=>[t.team,pairNm(t.team,t.members),t.count]))+JSON.stringify((state.sc||{}).wpn||{}),first=>{show(root,'s-cards');$('cTitle').textContent='エントリー　出場ペアはコイツらだ！';const box=$('cCards');box.textContent='';TEAMS.forEach(t=>{const a=ag.find(x=>x.team===t)||{members:[],count:0};const nm=pairNm(t,a.members);const cd=h('div','pc'+(nm?'':' wait'));if(!first)cd.style.animationName='none';cd.style.minWidth='13vw';cd.style.flex='1 1 13vw';cd.style.setProperty('--ds','min(1.15vw,2.3vh)');const pv=h('div','pv');pv.style.cssText='margin:0 0 1vh;min-height:0';pv.appendChild(h('span','tchip',tn(t)));cd.appendChild(pv);const pn=h('div','pn',nm?nm.replace(' & ','\n& '):'？');pn.style.whiteSpace='pre-line';cd.appendChild(pn);cd.appendChild(h('div','done',a.count?a.count+'人 参加中':'受付中'));box.appendChild(cd);});});return;}
   if(c.p==='lobby'){
     if(sKey!=='lobby|'){sKey='lobby|';$('fx').textContent='';dirty=true;}
     show(root,'s-lobby');
     if(dirty){const box=$('sChips');box.textContent='';agg().filter(t=>t.count).forEach(t=>{box.appendChild(h('span','chip',tn(t.team)+'　'+(pair&&pairNm(t.team,t.members)?pairNm(t.team,t.members):t.count+'人')))});dirty=false;}
   }else if(c.p==='count'){sKey='count|';show(root,'s-count');$('sCount').textContent=c.n;}
-  else if(c.p==='run'){sKey='run|';show(root,'s-run');const el=durS()-c.left,sw=pair&&c.left<=30&&c.left>27;const OP=['上司にゴマをすりまくれ！','推しのペンライトを振りまくれ！','阿波踊りで踊り狂え！','大谷翔平の素振りだ！','もも上げダッシュだ！','その場でジャンプしろ！','エアギターをかき鳴らせ！','シャドーボクシングだ！','カクテルをシェイクしろ！','盆踊りで踊れ！','赤ちゃんを全力であやせ！','全力で手を振って見送れ！'];let sd=0;String(state.round||state.session||'x').split('').forEach(ch=>{sd=(sd*31+ch.charCodeAt(0))>>>0});const pk=[];const pool=OP.slice();while(pk.length<5){sd=(sd*1103515245+12345)>>>0;pk.push(pool.splice(sd%pool.length,1)[0])}const OD=pair?[[0,'お題：'+pk[0]],[10,'お題：'+pk[1]],[20,'お題：'+pk[2]],[30,'二人目！お題：'+pk[3]],[40,'お題：'+pk[4]],[50,'ラスト10秒！限界突破しろーー！！']]:[[0,'お題：'+pk[0]],[10,'お題：'+pk[1]],[20,'ラスト10秒！限界突破しろーー！！']];let od=OD[0][1];OD.forEach(([t,x])=>{if(el>=t)od=x});const rt=sw?'交代！！':od,rtEl=$('sRunT');if(rtEl.textContent!==rt){rtEl.textContent=rt;if(sw)rtEl.style.removeProperty('font-size');else rtEl.style.setProperty('font-size','min(10vh,'+(64/rt.length).toFixed(2)+'vw)','important');rtEl.classList.remove('odpop');void rtEl.offsetWidth;rtEl.classList.add('odpop')}rtEl.classList.toggle('swap',sw);$('sLeft').textContent=c.left;$('sBar').style.width=(c.frac*100)+'%';}
+  else if(c.p==='run'){sKey='run|';show(root,'s-run');const el=durS()-c.left,sw=pair&&c.left<=30&&c.left>27;const OP=['上司にゴマをすりまくれ！','推しのペンライトを振りまくれ！','阿波踊りで踊り狂え！','大谷翔平の素振りだ！','もも上げダッシュだ！','その場でジャンプしろ！','エアギターをかき鳴らせ！','シャドーボクシングだ！','カクテルをシェイクしろ！','盆踊りで踊れ！','赤ちゃんを全力であやせ！','全力で手を振って見送れ！'];let sd=0;String(state.round||state.session||'x').split('').forEach(ch=>{sd=(sd*31+ch.charCodeAt(0))>>>0});const pk=[];const pool=OP.slice();while(pk.length<5){sd=(sd*1103515245+12345)>>>0;pk.push(pool.splice(sd%pool.length,1)[0])}const OD=pair?[[0,'お題：'+pk[0]],[10,'お題：'+pk[1]],[20,'お題：'+pk[2]],[30,'二人目！お題：'+pk[3]],[40,'お題：'+pk[4]],[50,'ラスト10秒！歩数二倍だ！！']]:[[0,'お題：'+pk[0]],[10,'お題：'+pk[1]],[20,'ラスト10秒！歩数二倍だ！！']];let od=OD[0][1];OD.forEach(([t,x])=>{if(el>=t)od=x});const rt=sw?'バトンタッチ！！':od,rtEl=$('sRunT');if(rtEl.textContent!==rt){rtEl.textContent=rt;if(sw)rtEl.style.removeProperty('font-size');else rtEl.style.setProperty('font-size','min(10vh,'+(64/rt.length).toFixed(2)+'vw)','important');rtEl.classList.remove('odpop');void rtEl.offsetWidth;rtEl.classList.add('odpop')}rtEl.classList.toggle('swap',sw);$('sLeft').textContent=c.left;$('sBar').style.width=(c.frac*100)+'%';$('v-screen').classList.toggle('dbl',c.left<=10);$('v-screen').classList.toggle('race',true);raceDraw();}
   else if(c.p==='done'){sKey='done|';show(root,'s-wait');$('sSent').textContent='集計中… 送信済み '+l.filter(t=>t.done).length+' / '+l.length+' 人';}
   else{
     const r=ranking();
