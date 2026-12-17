@@ -876,7 +876,7 @@ body.scr[data-ev=total] #sRank .row .badge.crn.b2{background:#e9edf2;color:#222}
 body.scr[data-ev=total] #sRank .row .badge.crn.b3{background:#c98450;color:#fff}
 body.scr[data-ev=total] #s-big #bText{animation:cpop .7s cubic-bezier(.2,1.6,.4,1) both}
 
-/* 総合 結果発表：メンチ写真＋蹴火発豹！ */
+/* 総合 結果発表：メンチ写真＋結果発表 */
 body.scr[data-ev=total][data-view=s-big] #s-big{background:none!important;justify-content:flex-start!important;padding-top:4vh!important}
 body.scr[data-ev=total][data-view=s-big] #s-big::before{content:"";position:fixed;inset:0;background:#111 url(kekka5.jpg) center/cover no-repeat;z-index:0;pointer-events:none}
 body.scr[data-ev=total][data-view=s-big] #s-big::after{content:"";position:fixed;inset:0;background:radial-gradient(120% 90% at 50% 55%,transparent 45%,rgba(0,0,0,.55));pointer-events:none;z-index:0}
@@ -3377,7 +3377,7 @@ var qrcode = function() {
 <script>
 {
 const PREFIX='aidiot-bnk26-7f3k9q2x/';
-const VER='97';
+const VER='99';
 function verCheck(){fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(x=>{const m=x.match(/const VER='(\d+)'/);if(m&&m[1]!==VER&&!(typeof busy==='function'&&busy()))location.replace(location.pathname+'?v='+m[1]+location.hash);}).catch(()=>{});}
 verCheck();setInterval(verCheck,60000);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
@@ -3608,13 +3608,13 @@ function markLast(a){const w=Math.max(0,...a.map(t=>t.rank));a.forEach(t=>{t.las
 const RANKPTS=[['1位','5点'],['2位','4点'],['3位','3点'],['4位','2点'],['5位','1点']];
 function info(title,sub,rules,pts){show($('v-screen'),'s-info');$('iTitle').textContent=title;$('iTitle').style.setProperty('font-size','min(5vw,8.5vh,'+(68/title.length).toFixed(2)+'vw)','important');$('iSub').textContent=sub||'';const u=$('iRules');u.textContent='';rules.forEach((r,i)=>{const li=h('li');li.append(h('b','',i+1),h('span','',r));u.appendChild(li)});const P=$('iPts');P.textContent='';(pts||RANKPTS).forEach(([a,b],i)=>{const d=h('div','ip'+(i===0?' i1':'')+(b==='0点'?' zero':''));d.append(h('span','ipl',a),h('span','ipv',b));P.appendChild(d)});}
 const TT={open:['AI専門学校　哀泥威乙斗学園','班対抗 3番勝負！','テッペン獲るのはオレらの班だ！'],cola1:['二限目　ROUND 2','コーラ 早飲み対決！','班の代表、前へ出ろ','気合いを見せろ！'],cola2:['ROUND 2 延長戦','早飲み王決定戦','誰が1位か、予想を当てろ'],waru1:['一限目　ROUND 1','万歩計不離不離ゲーム','個人戦'],waru2:['一限目　ROUND 1','万歩計 不離不離ゲーム！','','動けんのか？'],quiz:['三限目　ROUND 3','あの人はこのあと何をした？ゲーム','全2問・4択','当てられんのか？']};
-const QDEF=[{q:'この後どうなった？',stop:4,back:1.5,c:['見事にスイカを割った','空振りして尻もち','見ている人を叩きかけた','棒がすっぽ抜けた']},{q:'このあと高好さんはどんなリアクションをした？',w:'ちょっと待てや！',stop:7.28,back:4.3,a:3,c:['ノーリアクション','扉を閉め始める','撃ち返してくる','ちゃんと倒れてくれる']},{q:'バナナを受け取った後、どうした？',stop:27.5,back:4.5,a:1,c:['その場で皮をむいて食べた','バナナで電話をかけた','渡してきた人に投げ返した','隣の人にそのまま渡した'],v:2}];const QN=n=>Math.max(1,n-1);;
-const qcfg=n=>{const d=QDEF[n-1];let o=Object.assign({},(state.qcfg||[])[n-1]||{});if(n===3&&o.v!==2)o={};if(o.q==='この後なんと言った？'&&d.q!==o.q)delete o.q;if(!(o.stop>0)&&d.stop>0)delete o.stop;if(o.back===2&&d.back!==2)delete o.back;if(Array.isArray(o.c)&&(o.c[0]==='撃たれたフリをして倒れる'||o.c[0]==='無視する')){delete o.c;delete o.a;}return Object.assign({},d,o,{c:[0,1,2,3].map(i=>((o.c||[])[i]!=null&&(o.c||[])[i]!=='')?o.c[i]:d.c[i])});};
+const QDEF=[{q:'この後どうなった？',stop:4,back:1.5,c:['見事にスイカを割った','空振りして尻もち','見ている人を叩きかけた','棒がすっぽ抜けた']},{q:'このあと高好さんはどんなリアクションをした？',w:'ちょっと待てや！',stop:7.28,back:4.3,a:3,c:['ノーリアクション','扉を閉め始める','撃ち返してくる','ちゃんと倒れてくれる']},{q:'バナナを渡された渡邉さん、このあとどうした？',stop:23.6,back:3,a:2,c:['ありがとうと食べ始める','無視して話を続ける','電話に出る','バナナを突き返す'],v:4}];const QN=n=>Math.max(1,n-1);;
+const qcfg=n=>{const d=QDEF[n-1];let o=Object.assign({},(state.qcfg||[])[n-1]||{});if(n===3&&o.v!==4)o={};if(o.q==='この後なんと言った？'&&d.q!==o.q)delete o.q;if(!(o.stop>0)&&d.stop>0)delete o.stop;if(o.back===2&&d.back!==2)delete o.back;if(Array.isArray(o.c)&&(o.c[0]==='撃たれたフリをして倒れる'||o.c[0]==='無視する')){delete o.c;delete o.a;}return Object.assign({},d,o,{c:[0,1,2,3].map(i=>((o.c||[])[i]!=null&&(o.c||[])[i]!=='')?o.c[i]:d.c[i])});};
 const SK={open:'os',cola1:'c1s',cola2:'c2s',quiz:'qs',waru1:'ws',waru2:'ws'};
 function titleCard(e){const t=TT[e];show($('v-screen'),'s-title');const op=e==='open';$('s-title').classList.toggle('op',op);const lb=$('tLab');lb.textContent='';if(op){const q=t[0].split('　');lb.appendChild(h('span','crest','愛'));lb.appendChild(h('span','ls',q[0]));lb.appendChild(h('span','lb',q[1]));}else lb.textContent=t[0];const tnE=$('tName');tnE.textContent='';if(t[3])tnE.appendChild(h('span','catch',t[3]));const ls=t[1].split(/[ 　]/);ls.forEach((x,i)=>{const e=h('span','tl'+(i===ls.length-1&&ls.length>1?' b':''));x.split(/(\d+)/).forEach(p=>{if(!p)return;if(/^\d+$/.test(p))e.appendChild(h('span','num',p));else e.appendChild(document.createTextNode(p))});e.dataset.t=x;tnE.appendChild(e)});const mx=Math.max(...ls.map(x=>x.length));tnE.style.fontSize='min('+((op?50:58)/mx).toFixed(1)+'vw,'+(op?12:ls.length>1?14:18)+'vh)';$('tSub').textContent=t[2];}
 function kekkaFx(){const v=$('s-big');v.querySelectorAll('.kkfx').forEach(x=>x.remove());const f=h('div','kkfx');const T=h('div','kkt');'結果発表'.split('').forEach((ch,i)=>{const sp=h('span','kkc',ch);sp.dataset.c=ch;sp.style.setProperty('--d',(0.7+i*0.6)+'s');sp.appendChild(h('i','kkfl'));T.appendChild(sp);});f.appendChild(T);f.appendChild(h('div','kkflash'));f.appendChild(h('div','kkrays'));const sp=h('div','kksp');for(let i=0;i<34;i++){const d=h('i','');d.style.cssText='left:'+(Math.random()*100).toFixed(1)+'%;top:'+(Math.random()*100).toFixed(1)+'%;--s:'+(0.6+Math.random()*1.6).toFixed(2)+';animation-delay:'+(Math.random()*2.4).toFixed(2)+'s';sp.appendChild(d);}f.appendChild(sp);const bu=h('div','kkburst');for(let i=0;i<40;i++){const a=Math.random()*Math.PI*2,r=30+Math.random()*45;const d=h('i','');d.style.setProperty('--x',(Math.cos(a)*r).toFixed(1)+'vw');d.style.setProperty('--y',(Math.sin(a)*r*0.75).toFixed(1)+'vh');d.style.setProperty('--r',(Math.random()*720-360).toFixed(0)+'deg');bu.appendChild(d);}f.appendChild(bu);v.appendChild(f);clearTimeout(window.__kkT);window.__kkT=setTimeout(()=>{const vs=$('v-screen');vs.classList.remove('shake');void vs.offsetWidth;vs.classList.add('shake');},3250);}
-function kkShow(){const sb=$('s-big');let v=sb.querySelector('#kkv');if(!v){v=document.createElement('video');v.id='kkv';v.src='kekka6.mp4';v.poster='kekka5.jpg';v.muted=true;v.playsInline=true;v.preload='auto';sb.insertBefore(v,sb.firstChild);}try{v.currentTime=0;const p=v.play();if(p)p.catch(()=>{})}catch(e){}
-  const bt=$('bText');bt.textContent='';clearTimeout(window.__kkT1);(window.__kkTs||[]).forEach(clearTimeout);window.__kkTs=[];const T0=1.2,G=0.6;[...'蹴火発豹！'].forEach((ch,i)=>{const sp=h('span','kch',ch);sp.style.animationDelay=(T0+i*G)+'s';bt.appendChild(sp);window.__kkTs.push(setTimeout(()=>{const vs=$('v-screen');vs.classList.remove('shake');void vs.offsetWidth;vs.classList.add('shake');},(T0+i*G+0.12)*1000));});}
+function kkShow(){const sb=$('s-big');let v=sb.querySelector('#kkv');if(!v){v=document.createElement('video');v.id='kkv';v.src='kekka7.mp4';v.poster='kekka7.jpg';v.muted=true;v.playsInline=true;v.preload='auto';sb.insertBefore(v,sb.firstChild);}try{v.currentTime=0;const p=v.play();if(p)p.catch(()=>{})}catch(e){}
+  const bt=$('bText');bt.textContent='';clearTimeout(window.__kkT1);(window.__kkTs||[]).forEach(clearTimeout);window.__kkTs=[];const T0=1.2,G=0.6;[...'結果発表'].forEach((ch,i)=>{const sp=h('span','kch',ch);sp.style.animationDelay=(T0+i*G)+'s';bt.appendChild(sp);window.__kkTs.push(setTimeout(()=>{const vs=$('v-screen');vs.classList.remove('shake');void vs.offsetWidth;vs.classList.add('shake');},(T0+i*G+0.12)*1000));});}
 function big(t,sub){show($('v-screen'),'s-big');$('bText').textContent=t;$('bText').style.fontSize='min('+(76/Math.max(t.length,4)).toFixed(1)+'vw,36vh)';$('bText').style.whiteSpace='nowrap';$('bSub').textContent=sub||'';}
 function qvPlay(v){v.muted=false;const p=v.play();if(p)p.catch(()=>{v.muted=true;v.play().catch(()=>{});$('qvSnd').classList.add('on');});}
 function qvStopUI(cfg){try{const a=window.__ddA||(window.__ddA=new Audio('deden.mp3'));a.volume=1;a.currentTime=0;a.play().catch(()=>{})}catch(e){}const ov=$('qvOv');ov.textContent='';ov.className='stop';const w=h('div','qvwait','');w.style.display='none';const q=h('div','qvq',cfg.q);const l=h('div','qvql','第'+QN(+(String(state.qs||'').replace(/\D/g,'')||2))+'問');ov.append(w,l,q);}
@@ -3717,7 +3717,7 @@ function screenTick(){
   if(e==='total'){
     const {p}=pts();
     once('total'+(state.tshow?1:0)+'|'+JSON.stringify(p)+'|'+(state.trev||0),first=>{
-      if(!state.tshow){window.__trev=null;big('蹴火発豹！','');kkShow();return}
+      if(!state.tshow){window.__trev=null;big('結果発表','');kkShow();return}
       const max=Math.max(1,...Object.values(p));
       const a=TEAMS.map(t=>({label:tn(t),mem:memS(t),val:p[t],unit:'点',frac:p[t]/max,v:p[t]}));a.forEach(t=>{t.rank=a.filter(x=>x.v>t.v).length+1});a.sort((x,y)=>x.rank-y.rank);
       markLast(a);const n=a.length,S=Math.max(1,n-1),tr=Math.min(S,+state.trev||0),fin=tr>=S,was=window.__trev,fresh=new Set();
@@ -3913,7 +3913,7 @@ function adminTick(){try{teamTab()}catch(e){}
       const ctl=h('div','pick');[['play','▶ 再生'],['think','問題を表示'],['all','全班の回答'],['ans','正解VTR'],['rev','正解発表']].forEach(([k,l])=>{const b=h('button',ph===k?'sel':'',l);b.onclick=()=>pubState(Object.assign({qp:k,qcut:0,qgo:0},k==='rev'?score(+cfg.a||0):{}));ctl.appendChild(b)});body.appendChild(ctl);
       if(ph==='think'){const gb=h('button','primary',state.qgo?'シンキングタイム中':'シンキングタイムスタート！');gb.style.cssText='margin-top:10px;width:100%;font-size:18px;padding:14px';gb.disabled=!!state.qgo;gb.onclick=()=>pubState({qgo:Date.now()});body.appendChild(gb);if(state.qgo){const cb=h('button','line',state.qcut?'カウント打ち切り済み':'カウントを打ち切る ■');cb.style.cssText='margin-top:8px;font-size:15px;padding:10px 20px';cb.disabled=!!state.qcut;cb.onclick=()=>pubState({qcut:1});body.appendChild(cb);}}
       {const ta=teamAns(n);body.appendChild(h('div','h','第'+QN(n)+'問　各班の回答'));const bx=h('div','box qta');TEAMS.forEach(t=>bx.appendChild(h('span','',tn(t)+'：'+(ta[t]==null?'–':'ABCD'[ta[t]]))));body.appendChild(bx);}
-      const save=patch=>{const all=[0,1,2].map(i=>Object.assign({},(state.qcfg||[])[i]));all[n-1]=Object.assign(all[n-1],patch,n===3?{v:2}:{});pubState({qcfg:all});};
+      const save=patch=>{const all=[0,1,2].map(i=>Object.assign({},(state.qcfg||[])[i]));all[n-1]=Object.assign(all[n-1],patch,n===3?{v:4}:{});pubState({qcfg:all});};
       const grid=h('div','qcfg');
       const fld=(lab,val,fn,wide)=>{const w=h('label',wide?'wide':'');w.appendChild(h('span','',lab));const i=h('input');i.value=val;i.onchange=()=>fn(i.value);w.appendChild(i);grid.appendChild(w);};
       fld('STOP（秒）',cfg.stop,v=>save({stop:parseFloat(v)||0}));
@@ -3922,7 +3922,7 @@ function adminTick(){try{teamTab()}catch(e){}
       cfg.c.forEach((c,i)=>fld('ABCD'[i],c,v=>{const cc=cfg.c.slice();cc[i]=v;save({c:cc})},true));
       body.appendChild(grid);
       body.appendChild(h('div','h','第'+QN(n)+'問　正解の選択肢'));
-      const ap=h('div','pick');[0,1,2,3].forEach(i=>{const b=h('button',(+cfg.a||0)===i?'sel':'','ABCD'[i]);b.onclick=()=>{const all=[0,1,2].map(j=>Object.assign({},(state.qcfg||[])[j]));all[n-1]=Object.assign(all[n-1],{a:i},n===3?{v:2}:{});pubState(Object.assign({qcfg:all},ph==='rev'?score(i):{}));};ap.appendChild(b)});body.appendChild(ap);
+      const ap=h('div','pick');[0,1,2,3].forEach(i=>{const b=h('button',(+cfg.a||0)===i?'sel':'','ABCD'[i]);b.onclick=()=>{const all=[0,1,2].map(j=>Object.assign({},(state.qcfg||[])[j]));all[n-1]=Object.assign(all[n-1],{a:i},n===3?{v:4}:{});pubState(Object.assign({qcfg:all},ph==='rev'?score(i):{}));};ap.appendChild(b)});body.appendChild(ap);
     }
     if(!m){const j=qJoin();body.appendChild(h('div','h','スマホ接続'));const bx=h('div','box qta');TEAMS.forEach(t=>bx.appendChild(h('span','',tn(t)+'：'+(j[t]||0)+'台')));body.appendChild(bx);
       const rs=h('button','line','回答をリセット');rs.style.cssText='margin-top:10px;font-size:15px;padding:10px 20px';arm(rs,'回答をリセット',()=>pubState({qk:rand()}));body.appendChild(rs);}
