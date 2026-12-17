@@ -3377,7 +3377,7 @@ var qrcode = function() {
 <script>
 {
 const PREFIX='aidiot-bnk26-7f3k9q2x/';
-const VER='99';
+const VER='100';
 function verCheck(){fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(x=>{const m=x.match(/const VER='(\d+)'/);if(m&&m[1]!==VER&&!(typeof busy==='function'&&busy()))location.replace(location.pathname+'?v='+m[1]+location.hash);}).catch(()=>{});}
 verCheck();setInterval(verCheck,60000);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
@@ -3736,7 +3736,7 @@ function screenTick(){
     show(root,'s-lobby');
     if(dirty){const box=$('sChips');box.textContent='';agg().filter(t=>t.count).forEach(t=>{box.appendChild(h('span','chip',tn(t.team)+'　'+(pair&&pairNm(t.team,t.members)?pairNm(t.team,t.members):t.count+'人')))});dirty=false;}
   }else if(c.p==='count'){sKey='count|';show(root,'s-count');$('sCount').textContent=c.n;}
-  else if(c.p==='run'){sKey='run|';show(root,'s-run');const el=durS()-c.left,sw=pair&&c.left<=30&&c.left>27;const OD=pair?[[0,'1人目、振りまくれ！'],[15,'その場でジャンプしろ！！'],[33,'2人目、もも上げだ！！'],[45,'ラスト15秒！踊り狂え！！'],[52,'限界突破しろーー！！']]:[[0,'動きまくれ！！'],[10,'その場でジャンプしろ！！'],[20,'ラスト10秒！踊り狂え！！']];let od=OD[0][1];OD.forEach(([t,x])=>{if(el>=t)od=x});const rt=sw?'交代！！':od,rtEl=$('sRunT');if(rtEl.textContent!==rt){rtEl.textContent=rt;rtEl.classList.remove('odpop');void rtEl.offsetWidth;rtEl.classList.add('odpop')}rtEl.classList.toggle('swap',sw);$('sLeft').textContent=c.left;$('sBar').style.width=(c.frac*100)+'%';}
+  else if(c.p==='run'){sKey='run|';show(root,'s-run');const el=durS()-c.left,sw=pair&&c.left<=30&&c.left>27;const OP=['上司にゴマをすりまくれ！','推しのペンライトを振りまくれ！','阿波踊りで踊り狂え！','大谷翔平の素振りだ！','もも上げダッシュだ！','その場でジャンプしろ！','エアギターをかき鳴らせ！','シャドーボクシングだ！','カクテルをシェイクしろ！','盆踊りで踊れ！','赤ちゃんを全力であやせ！','全力で手を振って見送れ！'];let sd=0;String(state.round||state.session||'x').split('').forEach(ch=>{sd=(sd*31+ch.charCodeAt(0))>>>0});const pk=[];const pool=OP.slice();while(pk.length<5){sd=(sd*1103515245+12345)>>>0;pk.push(pool.splice(sd%pool.length,1)[0])}const OD=pair?[[0,'お題：'+pk[0]],[10,'お題：'+pk[1]],[20,'お題：'+pk[2]],[30,'2人目！お題：'+pk[3]],[40,'お題：'+pk[4]],[50,'ラスト10秒！限界突破しろーー！！']]:[[0,'お題：'+pk[0]],[10,'お題：'+pk[1]],[20,'ラスト10秒！限界突破しろーー！！']];let od=OD[0][1];OD.forEach(([t,x])=>{if(el>=t)od=x});const rt=sw?'交代！！':od,rtEl=$('sRunT');if(rtEl.textContent!==rt){rtEl.textContent=rt;if(sw)rtEl.style.removeProperty('font-size');else rtEl.style.setProperty('font-size','min(10vh,'+(64/rt.length).toFixed(2)+'vw)','important');rtEl.classList.remove('odpop');void rtEl.offsetWidth;rtEl.classList.add('odpop')}rtEl.classList.toggle('swap',sw);$('sLeft').textContent=c.left;$('sBar').style.width=(c.frac*100)+'%';}
   else if(c.p==='done'){sKey='done|';show(root,'s-wait');$('sSent').textContent='集計中… 送信済み '+l.filter(t=>t.done).length+' / '+l.length+' 人';}
   else{
     const r=ranking();
