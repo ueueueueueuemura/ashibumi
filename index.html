@@ -883,6 +883,20 @@ body.scr[data-ev=total][data-view=s-big] #s-big::after{content:"";position:fixed
 body.scr[data-ev=total][data-view=s-big] #s-big #bText{position:relative;z-index:2;font-size:min(13.5vw,24vh)!important;color:#fff!important;letter-spacing:.04em;transform:rotate(-3deg);text-shadow:.04em .05em 0 #000,.08em .1em 0 #c40d12,0 0 .3em rgba(0,0,0,.6)!important;-webkit-text-stroke:.03em #000!important;animation:cpop .7s cubic-bezier(.2,1.6,.4,1) both}
 body.scr[data-ev=total][data-view=s-big] #s-big #bSub{display:none}
 body.scr[data-ev=total][data-view=s-big] .hrt,body.scr[data-ev=total][data-view=s-big] #v-screen::before{display:none!important}
+
+body.scr[data-ev=total][data-view=s-big] #kkv{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;pointer-events:none}
+body.scr:not([data-view=s-big]) #kkv{display:none}
+body.scr[data-ev=total][data-view=s-big] #s-big #bText{animation:none!important;transform:rotate(-3deg)}
+body.scr[data-ev=total][data-view=s-big] #s-big #bText .kch{display:inline-block;opacity:0;animation:kchIn .45s cubic-bezier(.2,1.7,.4,1) both}
+@keyframes kchIn{0%{opacity:0;transform:scale(3.2) rotate(-12deg);filter:blur(2px)}60%{opacity:1;transform:scale(.88) rotate(2deg);filter:none}100%{opacity:1;transform:scale(1) rotate(0)}}
+
+/* 順位は漢数字・筆文字 */
+body.scr #sRank .row .no{font-family:var(--brush)!important;font-weight:400!important;letter-spacing:-.04em}
+body.scr #sRank .row.hid .nm{font-family:var(--brush)!important;font-weight:400!important}
+/* 4択を大きく */
+#qvOv.think .qvch{max-width:90vw;gap:2.6vh 2.4vw}
+#qvOv.think .qvc{font-size:min(5vh,2.8vw);padding:1.9vh 2vw}
+#qvOv.think{padding:5vh 5vw 5vh!important}
 </style>
 </head>
 <body>
@@ -3363,7 +3377,7 @@ var qrcode = function() {
 <script>
 {
 const PREFIX='aidiot-bnk26-7f3k9q2x/';
-const VER='93';
+const VER='95';
 function verCheck(){fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(x=>{const m=x.match(/const VER='(\d+)'/);if(m&&m[1]!==VER&&!(typeof busy==='function'&&busy()))location.replace(location.pathname+'?v='+m[1]+location.hash);}).catch(()=>{});}
 verCheck();setInterval(verCheck,60000);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
@@ -3552,6 +3566,7 @@ function h(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=
 let sKey='';
 function once(key,fn){if(key===sKey)return;const first=sKey.split('|')[0]!==key.split('|')[0];sKey=key;$('fx').textContent='';fn(first);}
 // items: {rank,label,frac(0-1|null),val,pt,last}
+const kj=n=>['〇','一','二','三','四','五','六','七','八','九','十'][n]||String(n);
 function rankView(title,items,first,plain,step,simul){
   show($('v-screen'),'s-reveal');$('sRevTitle').textContent=title;{const w=[...title].reduce((n,ch)=>n+(ch.charCodeAt(0)<128?.55:1),0);$('sRevTitle').style.setProperty('--tfs',(74/Math.max(w,1)).toFixed(2)+'vw');}
   const box=$('sRank');box.textContent='';
@@ -3560,7 +3575,7 @@ function rankView(title,items,first,plain,step,simul){
    const fitV=()=>{for(let i=0;i<24;i++){const top=Math.min(tt.offsetTop,box.offsetTop),bot=box.offsetTop+box.offsetHeight,H=window.innerHeight;if(bot-top<=H*.93&&top>=H*.02&&bot<=H*.985)break;k*=.95;box.style.setProperty('--fs','calc('+base+'*'+k.toFixed(3)+')');tt.style.setProperty('--tk',Math.max(.6,k).toFixed(3));}};
    setTimeout(fitV,0);setTimeout(fitV,450);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitV);}
   items.forEach((t,ix)=>{
-    if(t.hide){const row=h('div','row r'+Math.min(ix+1,5)+' hid');row.style.animationName='none';row.append(h('div','no',(ix+1)+'位'),h('div','nm','？？？'),h('div',''),h('div','st',''));box.appendChild(row);return;}
+    if(t.hide){const row=h('div','row r'+Math.min(ix+1,5)+' hid');row.style.animationName='none';row.append(h('div','no',kj(ix+1)+'位'),h('div','nm','？？？'),h('div',''),h('div','st',''));box.appendChild(row);return;}
     const isT=/総合/.test(title);const row=h('div','row r'+Math.min(t.rank,5)+(plain?'':t.rank===1&&isT?' top':t.last?' last':''));if(!first||step)row.style.animationName='none';
     const nm=h('div','nm',t.label);if(t.mem)nm.appendChild(h('span','mem',t.mem));
     if(t.spit){row.classList.add('spit');nm.appendChild(h('span','badge','吹き出し'));}else if(!plain&&((t.rank===1&&isT)||t.last))nm.appendChild(h('span','badge',t.rank===1?(step?'祝 優勝':'優勝'):(step?'ナイスファイト！':'ドンマイ…')));else if(!plain&&isT&&t.rank>=2&&t.rank<=4)nm.appendChild(h('span','badge b'+t.rank,['','','準優勝！','あっぱれ！','よく粘った！'][t.rank]));
@@ -3568,7 +3583,7 @@ function rankView(title,items,first,plain,step,simul){
     if(t.pt!=null&&!ptR)nm.appendChild(h('span','pt','+'+t.pt+'点'));
     const tr=h('div',t.frac==null?'':'tr');if(t.frac!=null){const i=h('i');i.style.width=(t.frac*100)+'%';tr.appendChild(i);}
     const st=h('div','st'+(ptR?' ptr':''),ptR?'+'+t.pt:t.val);if(ptR)st.appendChild(h('small','','点'));else if(t.unit)st.appendChild(h('small','',t.unit));
-    row.append(h('div','no',t.noLabel||t.rank+'位'),nm,tr,st);
+    row.append(h('div','no',t.noLabel||kj(t.rank)+'位'),nm,tr,st);
     if(isT&&!plain){const bd=nm.querySelector('.badge');if(bd){bd.classList.add('crn');row.appendChild(bd);}}
     if(t.last&&!plain)for(let k=0;k<14;k++){const d=h('i','drop');d.style.left=(3+Math.random()*94)+'%';d.style.animationDuration=(.7+Math.random()*.7)+'s';d.style.animationDelay=(1+Math.random())+'s';row.appendChild(d);}
     box.appendChild(row);
@@ -3598,9 +3613,11 @@ const qcfg=n=>{const d=QDEF[n-1],o=Object.assign({},(state.qcfg||[])[n-1]||{});i
 const SK={open:'os',cola1:'c1s',cola2:'c2s',quiz:'qs',waru1:'ws',waru2:'ws'};
 function titleCard(e){const t=TT[e];show($('v-screen'),'s-title');const op=e==='open';$('s-title').classList.toggle('op',op);const lb=$('tLab');lb.textContent='';if(op){const q=t[0].split('　');lb.appendChild(h('span','crest','愛'));lb.appendChild(h('span','ls',q[0]));lb.appendChild(h('span','lb',q[1]));}else lb.textContent=t[0];const tnE=$('tName');tnE.textContent='';if(t[3])tnE.appendChild(h('span','catch',t[3]));const ls=t[1].split(/[ 　]/);ls.forEach((x,i)=>{const e=h('span','tl'+(i===ls.length-1&&ls.length>1?' b':''));x.split(/(\d+)/).forEach(p=>{if(!p)return;if(/^\d+$/.test(p))e.appendChild(h('span','num',p));else e.appendChild(document.createTextNode(p))});e.dataset.t=x;tnE.appendChild(e)});const mx=Math.max(...ls.map(x=>x.length));tnE.style.fontSize='min('+((op?50:58)/mx).toFixed(1)+'vw,'+(op?12:ls.length>1?14:18)+'vh)';$('tSub').textContent=t[2];}
 function kekkaFx(){const v=$('s-big');v.querySelectorAll('.kkfx').forEach(x=>x.remove());const f=h('div','kkfx');const T=h('div','kkt');'結果発表'.split('').forEach((ch,i)=>{const sp=h('span','kkc',ch);sp.dataset.c=ch;sp.style.setProperty('--d',(0.7+i*0.6)+'s');sp.appendChild(h('i','kkfl'));T.appendChild(sp);});f.appendChild(T);f.appendChild(h('div','kkflash'));f.appendChild(h('div','kkrays'));const sp=h('div','kksp');for(let i=0;i<34;i++){const d=h('i','');d.style.cssText='left:'+(Math.random()*100).toFixed(1)+'%;top:'+(Math.random()*100).toFixed(1)+'%;--s:'+(0.6+Math.random()*1.6).toFixed(2)+';animation-delay:'+(Math.random()*2.4).toFixed(2)+'s';sp.appendChild(d);}f.appendChild(sp);const bu=h('div','kkburst');for(let i=0;i<40;i++){const a=Math.random()*Math.PI*2,r=30+Math.random()*45;const d=h('i','');d.style.setProperty('--x',(Math.cos(a)*r).toFixed(1)+'vw');d.style.setProperty('--y',(Math.sin(a)*r*0.75).toFixed(1)+'vh');d.style.setProperty('--r',(Math.random()*720-360).toFixed(0)+'deg');bu.appendChild(d);}f.appendChild(bu);v.appendChild(f);clearTimeout(window.__kkT);window.__kkT=setTimeout(()=>{const vs=$('v-screen');vs.classList.remove('shake');void vs.offsetWidth;vs.classList.add('shake');},3250);}
+function kkShow(){const sb=$('s-big');let v=sb.querySelector('#kkv');if(!v){v=document.createElement('video');v.id='kkv';v.src='kekka6.mp4';v.poster='kekka5.jpg';v.muted=true;v.playsInline=true;v.preload='auto';sb.insertBefore(v,sb.firstChild);}try{v.currentTime=0;const p=v.play();if(p)p.catch(()=>{})}catch(e){}
+  const bt=$('bText');bt.textContent='';clearTimeout(window.__kkT1);(window.__kkTs||[]).forEach(clearTimeout);window.__kkTs=[];const T0=1.2,G=0.6;[...'蹴火発豹！'].forEach((ch,i)=>{const sp=h('span','kch',ch);sp.style.animationDelay=(T0+i*G)+'s';bt.appendChild(sp);window.__kkTs.push(setTimeout(()=>{const vs=$('v-screen');vs.classList.remove('shake');void vs.offsetWidth;vs.classList.add('shake');},(T0+i*G+0.12)*1000));});}
 function big(t,sub){show($('v-screen'),'s-big');$('bText').textContent=t;$('bText').style.fontSize='min('+(76/Math.max(t.length,4)).toFixed(1)+'vw,36vh)';$('bText').style.whiteSpace='nowrap';$('bSub').textContent=sub||'';}
 function qvPlay(v){v.muted=false;const p=v.play();if(p)p.catch(()=>{v.muted=true;v.play().catch(()=>{});$('qvSnd').classList.add('on');});}
-function qvStopUI(cfg){const ov=$('qvOv');ov.textContent='';ov.className='stop';const w=h('div','qvwait','');w.style.display='none';const q=h('div','qvq',cfg.q);const l=h('div','qvql','第'+(String(state.qs||'').replace(/\D/g,'')||'1')+'問');ov.append(w,l,q);}
+function qvStopUI(cfg){try{const a=window.__ddA||(window.__ddA=new Audio('deden.mp3'));a.volume=1;a.currentTime=0;a.play().catch(()=>{})}catch(e){}const ov=$('qvOv');ov.textContent='';ov.className='stop';const w=h('div','qvwait','');w.style.display='none';const q=h('div','qvq',cfg.q);const l=h('div','qvql','第'+(String(state.qs||'').replace(/\D/g,'')||'1')+'問');ov.append(w,l,q);}
 function qvTick(n,ph){
   const root=$('v-screen'),cfg=qcfg(n),v=$('qv'),ov=$('qvOv');
   once('qv'+n+ph+(ph==='rev'?'|'+(cfg.a||0)+'|'+JSON.stringify(teamAns(n)):ph==='all'?'|'+JSON.stringify(teamAns(n)):''),()=>{
@@ -3700,7 +3717,7 @@ function screenTick(){
   if(e==='total'){
     const {p}=pts();
     once('total'+(state.tshow?1:0)+'|'+JSON.stringify(p)+'|'+(state.trev||0),first=>{
-      if(!state.tshow){window.__trev=null;big('蹴火発豹！','');const vs=$('v-screen');vs.classList.remove('shake');void vs.offsetWidth;vs.classList.add('shake');return}
+      if(!state.tshow){window.__trev=null;big('蹴火発豹！','');kkShow();return}
       const max=Math.max(1,...Object.values(p));
       const a=TEAMS.map(t=>({label:tn(t),mem:memS(t),val:p[t],unit:'点',frac:p[t]/max,v:p[t]}));a.forEach(t=>{t.rank=a.filter(x=>x.v>t.v).length+1});a.sort((x,y)=>x.rank-y.rank);
       markLast(a);const n=a.length,S=Math.max(1,n-1),tr=Math.min(S,+state.trev||0),fin=tr>=S,was=window.__trev,fresh=new Set();
