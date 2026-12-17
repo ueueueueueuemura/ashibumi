@@ -3378,7 +3378,7 @@ var qrcode = function() {
 <script>
 {
 const PREFIX='aidiot-bnk26-7f3k9q2x/';
-const VER='104';
+const VER='105';
 function verCheck(){fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(x=>{const m=x.match(/const VER='(\d+)'/);if(m&&m[1]!==VER&&!(typeof busy==='function'&&busy()))location.replace(location.pathname+'?v='+m[1]+location.hash);}).catch(()=>{});}
 verCheck();setInterval(verCheck,60000);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
@@ -3771,7 +3771,7 @@ function setEv(e){
 const setSc=(k,v)=>pubState({sc:Object.assign({},state.sc,{[k]:v})});
 function arm(btn,label,fn){btn.onclick=()=>{if(btn.dataset.arm&&Date.now()<+btn.dataset.arm){btn.dataset.arm='';btn.textContent=label;fn();}else{btn.dataset.arm=Date.now()+3000;btn.textContent='もう一度押すと実行';setTimeout(()=>{if(btn.dataset.arm){btn.dataset.arm='';btn.textContent=label;}},3000);}};}
 function stepBtns(key,cur,labels){const d=h('div','steps');labels.forEach(([v,t])=>{const b=h('button',cur===v?'sel':'',t);b.onclick=()=>pubState({[key]:v});d.appendChild(b)});return d;}
-const C1=[['title','タイトル'],['rules','ルール'],['entry','エントリー受付'],['go','スタート'],['end','対決終了'],['result','結果発表']],C2=[['title','タイトル'],['rules','ルール'],['entry','エントリー受付'],['go','出場者と予想'],['fight','対決中'],['end','対決終了'],['result','結果発表']];const c2Inp=[];const QS=[['title','タイトル'],['rules','ルール'],['join','参加受付'],['q2','問題1'],['q3','問題2'],['result','結果発表']];
+const C1=[['title','タイトル'],['rules','ルール'],['entry','エントリー受付'],['go','スタート'],['end','対決終了'],['result','結果発表']],C2=[['title','タイトル'],['rules','ルール'],['entry','エントリー受付'],['go','出場者と予想'],['fight','対決中'],['end','対決終了'],['result','結果発表']];const c2Inp=[];const QS=[['title','タイトル'],['rules','ルール'],['join','参加受付'],['q2','問題1'],['q3','問題2']];
 const nameOf=e=>EV.find(x=>x[0]===e)[1].replace(/^\d\. /,'');
 function flow(){ // いまの画面と、次に進む操作
   const e=ev(),c=clock(),i=EV.findIndex(x=>x[0]===e),nx=EV[i+1];
@@ -3796,7 +3796,7 @@ function flow(){ // いまの画面と、次に進む操作
 }
 let pKey='',dKey='',lKey='',sumUI=null;const openT=new Set();
 const GN={open:'オープニング',cola1:'② コーラ早飲み',cola2:'② コーラ 王決定戦',waru1:'① 万歩計不離不離 個人戦',waru2:'① 万歩計不離不離',quiz:'③ あの人はこのあと何をした？',total:'総合得点',now:'途中経過'};
-const NODES=[['open','score','得点説明'],['open','title','タイトル'],['waru2','title','タイトル'],['waru2','rules','ルール'],['waru2','join','参加受付'],['waru2','entry','エントリー'],['cola1','title','タイトル'],['cola1','rules','ルール'],['cola1','entry','エントリー'],['cola1','go','スタート'],['cola1','end','対決終了'],['cola1','result','結果発表'],['quiz','title','タイトル'],['quiz','rules','ルール'],['quiz','join','参加受付'],['quiz','q2','問題1'],['quiz','q3','問題2'],['quiz','result','結果発表'],['total','hide','結果発表'],['total','show','結果表示']];
+const NODES=[['open','score','得点説明'],['open','title','タイトル'],['waru2','title','タイトル'],['waru2','rules','ルール'],['waru2','join','参加受付'],['waru2','entry','エントリー'],['cola1','title','タイトル'],['cola1','rules','ルール'],['cola1','entry','エントリー'],['cola1','go','スタート'],['cola1','end','対決終了'],['cola1','result','結果発表'],['quiz','title','タイトル'],['quiz','rules','ルール'],['quiz','join','参加受付'],['quiz','q2','問題1'],['quiz','q3','問題2'],['total','hide','結果発表'],['total','show','結果表示']];
 function curStep(){const e=ev();if(e==='open')return state.os==='title'?'title':'score';if(e==='now')return'';if(e==='total')return state.tshow?'show':'hide';return state[SK[e]]||'title';}
 function busy(){const c=clock().p;return ev().startsWith('waru')&&(c==='count'||c==='run');}
 function confirmModal(title,lines,okLabel,onOk){const old=document.getElementById('cfm');if(old)old.remove();const ov=h('div','');ov.id='cfm';const bx=h('div','cfmbox');bx.appendChild(h('div','cfmt',title));const ls=h('div','cfml');(lines.length?lines:['（未入力）']).forEach(l=>ls.appendChild(h('div','',l)));bx.appendChild(ls);const bt=h('div','cfmb');const no=h('button','line','キャンセル'),ok=h('button','primary',okLabel);no.onclick=()=>ov.remove();ok.onclick=()=>{ov.remove();onOk();};bt.append(no,ok);bx.appendChild(bt);ov.appendChild(bx);ov.onclick=ev2=>{if(ev2.target===ov)ov.remove();};document.body.appendChild(ov);}
