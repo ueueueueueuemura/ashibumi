@@ -875,6 +875,14 @@ body.scr[data-ev=total] #sRank .row.r1 .badge.crn{background:#c40d12;color:#fff}
 body.scr[data-ev=total] #sRank .row .badge.crn.b2{background:#e9edf2;color:#222}
 body.scr[data-ev=total] #sRank .row .badge.crn.b3{background:#c98450;color:#fff}
 body.scr[data-ev=total] #s-big #bText{animation:cpop .7s cubic-bezier(.2,1.6,.4,1) both}
+
+/* 総合 結果発表：メンチ写真＋蹴火発豹！ */
+body.scr[data-ev=total][data-view=s-big] #s-big{background:none!important;justify-content:flex-start!important;padding-top:4vh!important}
+body.scr[data-ev=total][data-view=s-big] #s-big::before{content:"";position:fixed;inset:0;background:#111 url(kekka5.jpg) center/cover no-repeat;z-index:0;pointer-events:none}
+body.scr[data-ev=total][data-view=s-big] #s-big::after{content:"";position:fixed;inset:0;background:radial-gradient(120% 90% at 50% 55%,transparent 45%,rgba(0,0,0,.55));pointer-events:none;z-index:0}
+body.scr[data-ev=total][data-view=s-big] #s-big #bText{position:relative;z-index:2;font-size:min(13.5vw,24vh)!important;color:#fff!important;letter-spacing:.04em;transform:rotate(-3deg);text-shadow:.04em .05em 0 #000,.08em .1em 0 #c40d12,0 0 .3em rgba(0,0,0,.6)!important;-webkit-text-stroke:.03em #000!important;animation:cpop .7s cubic-bezier(.2,1.6,.4,1) both}
+body.scr[data-ev=total][data-view=s-big] #s-big #bSub{display:none}
+body.scr[data-ev=total][data-view=s-big] .hrt,body.scr[data-ev=total][data-view=s-big] #v-screen::before{display:none!important}
 </style>
 </head>
 <body>
@@ -3355,7 +3363,7 @@ var qrcode = function() {
 <script>
 {
 const PREFIX='aidiot-bnk26-7f3k9q2x/';
-const VER='92';
+const VER='93';
 function verCheck(){fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(x=>{const m=x.match(/const VER='(\d+)'/);if(m&&m[1]!==VER&&!(typeof busy==='function'&&busy()))location.replace(location.pathname+'?v='+m[1]+location.hash);}).catch(()=>{});}
 verCheck();setInterval(verCheck,60000);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
@@ -3551,8 +3559,8 @@ function rankView(title,items,first,plain,step,simul){
   {const base='min('+(26/Math.max(items.length,4)).toFixed(1)+'vh,3.2vw)',tt=$('sRevTitle');let k=1;box.style.setProperty('--fs',base);tt.style.setProperty('--tk','1');
    const fitV=()=>{for(let i=0;i<24;i++){const top=Math.min(tt.offsetTop,box.offsetTop),bot=box.offsetTop+box.offsetHeight,H=window.innerHeight;if(bot-top<=H*.93&&top>=H*.02&&bot<=H*.985)break;k*=.95;box.style.setProperty('--fs','calc('+base+'*'+k.toFixed(3)+')');tt.style.setProperty('--tk',Math.max(.6,k).toFixed(3));}};
    setTimeout(fitV,0);setTimeout(fitV,450);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitV);}
-  items.forEach(t=>{
-    if(t.hide){const row=h('div','row r'+Math.min(t.rank,5)+' hid');row.style.animationName='none';row.append(h('div','no',t.rank+'位'),h('div','nm','？？？'),h('div',''),h('div','st',''));box.appendChild(row);return;}
+  items.forEach((t,ix)=>{
+    if(t.hide){const row=h('div','row r'+Math.min(ix+1,5)+' hid');row.style.animationName='none';row.append(h('div','no',(ix+1)+'位'),h('div','nm','？？？'),h('div',''),h('div','st',''));box.appendChild(row);return;}
     const isT=/総合/.test(title);const row=h('div','row r'+Math.min(t.rank,5)+(plain?'':t.rank===1&&isT?' top':t.last?' last':''));if(!first||step)row.style.animationName='none';
     const nm=h('div','nm',t.label);if(t.mem)nm.appendChild(h('span','mem',t.mem));
     if(t.spit){row.classList.add('spit');nm.appendChild(h('span','badge','吹き出し'));}else if(!plain&&((t.rank===1&&isT)||t.last))nm.appendChild(h('span','badge',t.rank===1?(step?'祝 優勝':'優勝'):(step?'ナイスファイト！':'ドンマイ…')));else if(!plain&&isT&&t.rank>=2&&t.rank<=4)nm.appendChild(h('span','badge b'+t.rank,['','','準優勝！','あっぱれ！','よく粘った！'][t.rank]));
@@ -3692,7 +3700,7 @@ function screenTick(){
   if(e==='total'){
     const {p}=pts();
     once('total'+(state.tshow?1:0)+'|'+JSON.stringify(p)+'|'+(state.trev||0),first=>{
-      if(!state.tshow){window.__trev=null;big('結果発表','総合優勝はどの班だ！？');const vs=$('v-screen');vs.classList.remove('shake');void vs.offsetWidth;vs.classList.add('shake');return}
+      if(!state.tshow){window.__trev=null;big('蹴火発豹！','');const vs=$('v-screen');vs.classList.remove('shake');void vs.offsetWidth;vs.classList.add('shake');return}
       const max=Math.max(1,...Object.values(p));
       const a=TEAMS.map(t=>({label:tn(t),mem:memS(t),val:p[t],unit:'点',frac:p[t]/max,v:p[t]}));a.forEach(t=>{t.rank=a.filter(x=>x.v>t.v).length+1});a.sort((x,y)=>x.rank-y.rank);
       markLast(a);const n=a.length,S=Math.max(1,n-1),tr=Math.min(S,+state.trev||0),fin=tr>=S,was=window.__trev,fresh=new Set();
