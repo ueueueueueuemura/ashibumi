@@ -313,6 +313,7 @@ var QuizHub = (() => {
       st.pendingReveal = null;
       const nr = this.nextRevealRank();
       if (nr === null) return;
+      if (st.phase === "final" && nr <= 5) { st.finalPaused = true; return this.changed(); } // 5位からはボタンで1人ずつ
       st.revealRank = nr;
       const nx = this.nextRevealRank();
       if (nx !== null && nx > 5) await this.ctx.storage.setAlarm(Date.now() + finalGap(nx));
