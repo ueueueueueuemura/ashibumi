@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<script>window.QUIZ_HOST=1;</script>
+<script src="hub.js?v=15"></script>
+<script src="mqtt.min.js?v=13"></script>
+<script src="net.js?v=14"></script>
+<script src="setup.js?v=14"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>クイズ｜管理画面</title>
+<style>
+  :root { --a:#2563eb; --b:#d97706; --ok:#e11d48; --bg:#f1f5f9; --line:#e2e8f0; --mut:#64748b; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:#0f172a; font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif; font-size:14px; }
+  .wrap { display:grid; grid-template-columns:minmax(0,1fr) 400px; gap:16px; padding:16px; max-width:1280px; margin:0 auto; align-items:start; }
+  @media (max-width:1000px) { .wrap { grid-template-columns:1fr; } }
+  details.side { grid-column:1 / -1; }
+  .bar2 { position:sticky; top:0; z-index:20; background:#fff; border-bottom:1px solid var(--line); box-shadow:0 2px 8px rgba(15,23,42,.08); padding:10px 16px; display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  .bst { display:flex; align-items:center; gap:12px; font-size:14px; color:var(--mut); white-space:nowrap; }
+  .bst > b { font-size:22px; color:#0f172a; }
+  .bst b#atimer { color:#b91c1c; font-size:18px; }
+  .bbt { margin-left:auto; display:grid; grid-template-columns:110px 340px 110px 110px; gap:10px; }
+  .bbt button { height:52px; padding:0 8px; font-size:15px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .bbt button.main { font-size:17px; }
+  .bbt button:disabled { opacity:.35; cursor:default; }
+  @media (max-width:860px) { .bbt { grid-template-columns:80px minmax(0,1fr) 84px 84px; width:100%; margin-left:0; } }
+  .qlist { padding:14px; position:sticky; top:86px; }
+  .ql { max-height:calc(100vh - 170px); overflow:auto; display:flex; flex-direction:column; }
+  .qr2 { display:grid; grid-template-columns:22px 70px minmax(0,1fr) 16px 52px; gap:8px; align-items:center; padding:7px 6px; border-bottom:1px solid var(--line); font-size:13px; }
+  .qr2 i { font-style:normal; color:var(--mut); text-align:right; }
+  .qr2 .qa2 { font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .qr2 .qt2 { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .qr2 b { color:#b91c1c; text-align:center; }
+  .qr2.done { color:#94a3b8; } .qr2.done b { color:#94a3b8; }
+  .qr2.cur { background:#0f172a; color:#fff; border-radius:8px; } .qr2.cur i, .qr2.cur b { color:#fde047; }
+  details.side { border-top:none; margin-top:0; padding:0 4px; }
+  details.side[open] { display:grid; gap:16px; }
+  details.side .qr { max-width:240px; }
+  @media (max-width:900px) { .wrap { grid-template-columns:1fr; } }
+  .card { background:#fff; border-radius:12px; padding:16px; border:1px solid var(--line); }
+  h1 { font-size:22px; margin:0; }
+  h3 { margin:0 0 10px; font-size:14px; color:var(--mut); }
+  .phase { display:inline-block; padding:4px 10px; border-radius:99px; font-weight:700; font-size:13px; margin-left:8px; vertical-align:middle; }
+  .ph-lobby { background:#e2e8f0; } .ph-open { background:#dcfce7; color:#166534; } .ph-closed { background:#fef3c7; color:#92400e; }
+  .ph-intro { background:#e0f2fe; color:#075985; }
+  .ph-interim { background:#dcfce7; color:#14532d; }
+  .tl { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:12px; padding-top:12px; border-top:1px dashed var(--line); }
+  .tl .lbl { color:var(--mut); font-size:13px; margin-right:4px; }
+  .tl button.on, button.small.on { background:#0f172a; color:#fff; border-color:#0f172a; }
+  .steps { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+  .go { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:16px; }
+  .go button, .go .steps button { height:48px; padding:0 22px; font-size:16px; font-weight:700; white-space:nowrap; }
+  .go > button.main { min-width:280px; }
+  .go .steps { gap:10px; }
+  .undo { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; margin-top:14px; }
+  details.more { margin-top:14px; border-top:1px dashed var(--line); padding-top:10px; }
+  details.more > summary { cursor:pointer; color:var(--mut); font-size:13px; font-weight:700; }
+  .steps button { height:38px; padding:0 16px; font-size:14px; font-weight:700; white-space:nowrap; }
+  .steps button.on { background:#e2e8f0; border-color:#94a3b8; }
+  .steps .sep { width:1px; height:24px; background:var(--line); margin:0 4px; }
+  .halfnote { margin-top:10px; padding:8px 12px; border-radius:8px; background:#dcfce7; color:#14532d; font-weight:700; }
+  .ph-revealed { background:#ffe4e6; color:#9f1239; } .ph-explain { background:#fef9c3; color:#854d0e; } .ph-final { background:#ede9fe; color:#5b21b6; }
+  .ctrl { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; align-items:center; }
+  button { font:inherit; font-weight:700; padding:7px 14px; border-radius:10px; border:1px solid var(--line); background:#fff; cursor:pointer; }
+  button.main { background:#0f172a; color:#fff; border-color:#0f172a; font-size:14px; }
+  button.A { background:var(--a); color:#fff; border-color:var(--a); font-size:16px; }
+  button.B { background:var(--b); color:#fff; border-color:var(--b); font-size:16px; }
+  button.danger { color:#b91c1c; }
+  button.small { padding:4px 10px; font-size:12px; font-weight:500; }
+  button:disabled { opacity:.35; cursor:not-allowed; }
+  .stats { display:flex; gap:24px; margin-top:14px; flex-wrap:wrap; }
+  .stat b { display:block; font-size:28px; }
+  .stat.A b { color:var(--a); } .stat.B b { color:var(--b); }
+  .bar { height:10px; background:#e2e8f0; border-radius:99px; overflow:hidden; margin-top:10px; }
+  .bar div { height:100%; background:#16a34a; transition:width .3s; }
+  table { width:100%; border-collapse:collapse; }
+  th, td { padding:4px 6px; border-bottom:1px solid var(--line); text-align:left; }
+  th { color:var(--mut); font-weight:600; font-size:12px; }
+  .pill { display:inline-block; min-width:28px; text-align:center; padding:2px 8px; border-radius:6px; font-weight:800; color:#fff; }
+  .pill.A { background:var(--a); } .pill.B { background:var(--b); } .pill.C { background:#b45309; } .pill.D { background:#15803d; } .pill.none { background:#cbd5e1; }
+  button.C { background:#b45309; color:#fff; border-color:#b45309; font-size:16px; } button.D { background:#15803d; color:#fff; border-color:#15803d; font-size:16px; }
+  .stat.C b { color:#b45309; } .stat.D b { color:#15803d; }
+  .ok { color:var(--ok); font-weight:800; }
+  .qr { width:100%; max-width:240px; margin:0 auto; display:block; }
+  .qr svg { width:100%; height:auto; display:block; }
+  .url { word-break:break-all; font-size:13px; margin:6px 0; }
+  .url a { color:#2563eb; }
+  .msg { color:#b91c1c; min-height:1.3em; margin-top:8px; }
+  .hist td, .hist th { padding:4px 6px; font-size:12px; }
+  .login { max-width:360px; margin:15vh auto; }
+  .login input { width:100%; padding:10px; font-size:16px; border:1px solid var(--line); border-radius:8px; margin:10px 0; }
+  .side { display:flex; flex-direction:column; gap:16px; }
+  .qbox { background:#f8fafc; border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin-top:12px; }
+  .qbox .qt { white-space:pre-line; font-size:17px; font-weight:800; margin-bottom:8px; }
+  .qbox .qo { margin:4px 0; }
+  .qbox .qn { margin-top:8px; color:var(--mut); font-size:13px; }
+  .qa { display:flex; gap:12px; align-items:center; margin-top:10px; padding-top:10px; border-top:1px dashed var(--line); }
+  .qa img { width:56px; height:56px; border-radius:50%; object-fit:cover; flex:none; }
+  .qa .noimg { width:56px; height:56px; border-radius:50%; background:#e2e8f0; color:var(--mut); font-size:10px; display:flex; align-items:center; justify-content:center; text-align:center; flex:none; }
+  .thumbs { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .thumbs img { width:36px; height:36px; border-radius:50%; object-fit:cover; }
+  .qnext { margin-top:10px; color:var(--mut); font-size:13px; }
+  .warn { color:#b45309; font-size:12px; margin:2px 0; }
+  .dot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:6px; vertical-align:middle; }
+  .dot.on { background:#16a34a; } .dot.off { background:#cbd5e1; }
+  .req { border:2px solid #f59e0b; background:#fffbeb; }
+  .req-row { display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid #fde68a; flex-wrap:wrap; }
+  .req-row:last-child { border-bottom:none; }
+  .code { font-family:ui-monospace,monospace; color:var(--mut); }
+  .conn { position:fixed; top:0; left:0; right:0; background:#b91c1c; color:#fff; text-align:center; padding:6px; font-weight:700; display:none; z-index:5; }
+  .conn.show { display:block; }
+  .pimg { width:26px; height:26px; border-radius:50%; object-fit:cover; vertical-align:middle; margin-right:6px; }
+  .pimg.none { display:inline-block; background:#e2e8f0; }
+  .parts { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  button.part { font-size:16px; }
+  button.part.done { background:#f1f5f9; color:var(--mut); border-color:var(--line); font-weight:500; }
+  button.wrongb { background:#475569; color:#fff; border-color:#475569; }
+  button.aib { background:#0891b2; color:#fff; border-color:#0891b2; }
+  .aiq { display:inline-block; padding:1px 8px; border-radius:6px; background:#cffafe; color:#155e75; font-weight:800; font-size:12px; margin-left:6px; }
+
+  /* ===== 管理画面 v2：上＝いまの状態、中央＝いまの問題とクイズ一覧、下＝操作ボタン（位置固定） ===== */
+  body { padding-bottom:104px; }
+  .hd { position:sticky; top:0; z-index:20; display:flex; align-items:center; gap:22px; padding:12px 24px; background:#0f172a; color:#fff; }
+  .hd-q { font-size:30px; font-weight:900; white-space:nowrap; } .hd-q small { font-size:15px; font-weight:500; opacity:.7; }
+  .hd-ph { font-size:17px; font-weight:800; padding:6px 16px; border-radius:99px; background:#fde047; color:#0f172a; white-space:nowrap; }
+  .hd-n { font-size:16px; white-space:nowrap; } .hd-n b { font-size:26px; font-weight:900; margin:0 2px; }
+  .hd-n b#atimer { color:#fde047; }
+  .lay { display:grid; grid-template-columns:minmax(0,1fr) 380px; gap:16px; padding:16px 24px 0; max-width:1320px; margin:0 auto; align-items:start; }
+  @media (max-width:1000px) { .lay { grid-template-columns:1fr; } }
+  .col1 { display:flex; flex-direction:column; gap:16px; min-width:0; }
+  .now { padding:22px 24px; }
+  .q-t { font-size:22px; font-weight:800; line-height:1.5; margin-bottom:14px; word-break:auto-phrase; }
+  .q-o { display:grid; grid-template-columns:40px minmax(0,1fr) auto 64px; align-items:center; gap:12px; padding:10px 12px; border:1px solid var(--line); border-radius:12px; margin-top:8px; font-size:18px; font-weight:700; }
+  .q-o .pill { width:36px; height:36px; display:flex; align-items:center; justify-content:center; border-radius:50%; font-size:18px; padding:0; }
+  .q-o b { text-align:right; font-size:18px; }
+  .q-o em { font-style:normal; font-size:13px; font-weight:800; padding:3px 10px; border-radius:99px; }
+  .q-o.ok { border-color:#16a34a; background:#f0fdf4; } .t-ok { background:#16a34a; color:#fff; }
+  .q-o.ai { border-color:#ef4444; background:#fef2f2; } .t-ai { background:#ef4444; color:#fff; }
+  .pill.A { background:#1e9bff !important; color:#fff !important; } .pill.B { background:#f0443e !important; color:#fff !important; } .pill.C { background:#2fbf3a !important; color:#fff !important; } .pill.D { background:#f6b900 !important; color:#fff !important; }
+  .q-by, .q-nx { margin-top:12px; font-size:13px; color:var(--mut); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .stp { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+  .stp button { height:84px; font-size:18px; font-weight:800; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; border-radius:14px; }
+  .stp button i { font-style:normal; font-size:13px; color:var(--mut); }
+  .stp button.on { background:#0f172a; color:#fff; border-color:#0f172a; } .stp button.on i { color:#fde047; }
+  .big-n { margin-top:18px; font-size:18px; font-weight:700; } .big-n b { font-size:44px; font-weight:900; margin-right:6px; }
+  .card h3 small { font-weight:500; color:var(--mut); font-size:12px; }
+  .pcs { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .pc { font-size:13px; font-weight:700; padding:4px 10px; border-radius:99px; border:1px solid var(--line); background:#fff; }
+  .pc.ans { background:#0f172a; color:#fff; border-color:#0f172a; } .pc.off { opacity:.4; text-decoration:line-through; }
+  .qlist { position:sticky; top:82px; padding:14px; }
+  .ql { max-height:calc(100vh - 290px); }
+  details.side { max-width:1320px; margin:16px auto 0; padding:0 24px; border-top:none; display:block; }
+  details.side[open] { display:grid; gap:16px; }
+  .ft { position:fixed; left:0; right:0; bottom:0; z-index:30; background:#fff; border-top:1px solid var(--line); box-shadow:0 -4px 16px rgba(15,23,42,.10); padding:14px 24px; }
+  .ft { padding:8px 24px 12px; }
+  .rc { display:flex; gap:20px; max-width:1272px; margin:0 auto; }
+  .rg { display:flex; flex-direction:column; gap:4px; min-width:0; } .rg:nth-child(1) { flex:3; } .rg:nth-child(2) { flex:6; } .rg:nth-child(3) { flex:2; }
+  .rg > span { font-size:12px; font-weight:700; color:var(--mut); }
+  .rg > div { display:flex; gap:6px; }
+  .rg button { flex:1 1 0; min-width:0; height:48px; padding:0 4px; font-size:15px; font-weight:700; border-radius:8px; background:#fff; color:#0f172a; border:1px solid #cbd5e1; white-space:nowrap; }
+  .rg button.on { background:#2563eb; color:#fff; border-color:#2563eb; }
+  .rg button:disabled { opacity:.3; cursor:default; }
+  .qr2 { cursor:pointer; } .qr2:hover { background:#eef2ff; } .qr2.cur:hover { background:#0f172a; }
+  @media (max-width:900px) { .rc { flex-direction:column; gap:6px; } .rg button { height:40px; font-size:13px; } body { padding-bottom:230px !important; } }
+  .mv { display:flex; gap:2px; justify-content:flex-end; }
+  .mv button { width:24px; height:24px; padding:0; font-size:11px; line-height:1; border-radius:6px; }
+  .mv button:disabled { opacity:.25; cursor:default; }
+  .hd-r { margin-left:auto; display:flex; gap:8px; }
+  .hd-r button { height:38px; padding:0 14px; font-size:13px; font-weight:700; background:transparent; color:#fff; border:1px solid rgba(255,255,255,.45); border-radius:10px; white-space:nowrap; }
+  .hd-r button:hover { background:rgba(255,255,255,.12); }
+  .rv { display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:10px; margin-top:14px; }
+  .rv button { height:64px; font-size:17px; font-weight:800; border-radius:10px; }
+  .rv button.main { font-size:22px; }
+  .rv button:disabled { opacity:.3; cursor:default; }
+</style>
+</head>
+<body>
+<div class="conn" id="conn">サーバーとの接続が切れています（自動で再接続中）</div>
+<div id="root"></div>
+<input type="file" id="csvFile" accept=".csv,text/csv,image/*,video/mp4,video/webm,video/quicktime" multiple hidden>
+<input type="file" id="stateFile" accept=".json,application/json" hidden>
+<script src="qrcode.js?v=13"></script>
+<script src="rt.js?v=13"></script>
+<script>
+
+// デプロイ前から開いていた画面は、新しい版を自動で読み込み直す（同じ版では1回だけ）
+const APP_VERSION = '2026-12-12-d';
+function checkVersion(v) {
+  if (!v || !v.appVersion || v.appVersion === APP_VERSION) return;
+  try { if (sessionStorage.getItem('quizReloadedFor') === v.appVersion) return; sessionStorage.setItem('quizReloadedFor', v.appVersion); } catch (e) { return; }
+  location.reload();
+}
+const socket = io();
+const $root = document.getElementById('root');
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const params = new URLSearchParams(location.search);
+let key = 'design' || params.get('key') || sessionStorage.getItem('quizAdminKey') || '';
+let st = null, msg = '';
+
+const PHASE = { lobby:'開始前', intro:'作成者発表中', open:'回答受付中', closed:'締切', revealed:'正解発表済み', explain:'解説表示中', interim:'途中結果表示中', final:'最終結果表示中' };
+
+let showCodes = false;
+socket.on('connect', () => { document.getElementById('conn').classList.remove('show'); auth(); });
+socket.on('disconnect', () => document.getElementById('conn').classList.add('show'));
+socket.on('state', (v) => { st = withQR(v); render(); });
+function withQR(v) { checkVersion(v); if (v && !v.error) { v.qr = joinQrSvg(); v.joinUrl = JOIN_URL; if (v.serverNow) clockOffset = v.serverNow - Date.now(); } return v; }
+let clockOffset = 0;
+// 制限時間の残り表示（0.2秒ごと）
+setInterval(() => {
+  const el = document.getElementById('atimer');
+  if (!el || !st || !st.deadline) return;
+  const rem = Math.max(0, Math.ceil((st.deadline - (Date.now() + clockOffset)) / 1000));
+  el.textContent = rem + '秒';
+  el.style.color = rem <= 5 ? 'var(--ok)' : '';
+}, 200);
+function customTime() {
+  const v = prompt('制限時間（秒）を入力してください。0 で制限なし', String(st.timeLimit));
+  if (v === null) return;
+  act('admin:setTimeLimit', { sec: Number(v) });
+}
+
+function auth() {
+  if (!key) return renderLogin();
+  socket.emit('admin:hello', { key }, (r) => {
+    if (r.error) { key = ''; return renderLogin(r.error); }
+    try { sessionStorage.setItem('quizAdminKey', key); } catch (e) {}
+    st = withQR(r); render();
+  });
+}
+
+function renderLogin(err = '') {
+  $root.innerHTML = `<div class="card login"><h1>管理画面</h1>
+    <p>サーバー起動時にターミナルに表示された管理キーを入力してください。</p>
+    <input id="k" placeholder="管理キー"><button class="main" id="go">ログイン</button><div class="msg">${esc(err)}</div></div>`;
+  document.getElementById('go').onclick = () => { key = document.getElementById('k').value.trim(); auth(); };
+}
+
+function act(ev, arg = {}, confirmText) {
+  if (confirmText && !confirm(confirmText)) return;
+  socket.emit(ev, arg, (r) => { msg = r && r.error ? r.error : ''; render(); });
+}
+
+function render() {
+  if (!st || st.error) return;
+  const ph = st.phase;
+  const n = st.players.length;
+  const q = st.qNo;
+  const canNext = ph === 'lobby' || ph === 'revealed' || ph === 'explain' || ph === 'final';
+  const inQ = ph === 'intro' || ph === 'open' || ph === 'closed';
+  const pct = n ? Math.round(st.answeredCount / n * 100) : 0;
+
+  const Q = st.question;
+  const key = Q && Q.key;
+  const opts = (Q && Q.opts) || ['A', 'B'];
+  const nx = st.nextQuestion;
+  const nextBtn = (label) => nx
+    ? `<button class="main" onclick="act('admin:next')">▶ ${label}</button>`
+    : `<span style="color:var(--mut)">CSVの問題はすべて出題しました</span>`;
+  const blankBtn = nx ? '' : `<button class="small" onclick="act('admin:next',{blank:true},'問題文なしで追加出題しますか？（正解は手動で選びます）')">問題文なしで追加出題</button>`;
+  // 締切後の発表：管理画面で好きな順に「不正解」「AIの選択肢」「正解」を1つずつ
+  const sh = st.shown || {};
+  const partLabel = { wrong: '✕ 不正解を発表', ai: '🤖 AIの選択肢を発表', correct: `◎ 正解${key ? `「${key}」` : ''}を発表` };
+  const partCls = { wrong: 'wrongb', ai: 'aib', correct: key || 'main' };
+  const partBtns = () => `<div class="parts">${(st.parts || []).map((pt) => sh[pt]
+      ? `<button class="part done" disabled>${partLabel[pt].replace('を発表', '')} 発表済み</button>`
+      : pt === 'correct' && !key
+      ? opts.map((c) => `<button class="${c} part" onclick="act('admin:show',{part:'correct',correct:'${c}'})">◎ 正解は${c}</button>`).join('')
+      : `<button class="part ${partCls[pt]}" onclick="act('admin:show',{part:'${pt}'})">${partLabel[pt]}</button>`).join('')}</div>`;
+  const revealBtns = (strong) => key
+    ? `<button class="${key}" onclick="act('admin:reveal')">正解「${key}」を発表${strong ? '！' : ''}</button>
+       <button class="small" onclick="act('admin:reveal',{correct:'${key === 'A' ? 'B' : 'A'}'},'CSVの正解は${key}です。${key === 'A' ? 'B' : 'A'}を正解として発表しますか？')">${key === 'A' ? 'B' : 'A'}を正解にする</button>`
+    : `<button class="A" onclick="act('admin:reveal',{correct:'A'})">正解はA${strong ? '！' : ''}</button>
+       <button class="B" onclick="act('admin:reveal',{correct:'B'})">正解はB${strong ? '！' : ''}</button>`;
+
+  let ctrl = '';
+  // 正解発表：正解・不正解・AIの選択肢を一斉に（演出も同時）→ 解説画面 → 次の問題
+  const answerBtn = (strong) => key
+    ? `<button class="main" onclick="act('admin:answer')">◎ 正解${strong ? '' : '（' + key + '）'}を発表${strong ? `（${key}）` : ''}</button>`
+    : opts.map((c) => `<button class="${c}" onclick="act('admin:answer',{correct:'${c}'})">◎ 正解は${c}</button>`).join('');
+  const afterBtns = (main) => nextBtn(`第${q + 1}問へ進む`).replace('class="main"', `class="${main ? 'main' : ''}"`) + `
+      <button class="${nx ? '' : 'main'}" onclick="act('admin:final')">🏆 最終結果を表示</button>` + blankBtn;
+  const fixBtns = () => `<span style="color:var(--mut);margin-left:8px">正解の訂正：</span>
+      ${opts.filter((c) => c !== st.correct).map((c) => `<button class="small" onclick="act('admin:reveal',{correct:'${c}'},'正解を${c}に訂正しますか？')">${c}に訂正</button>`).join('')}`;
+  const atHalf = st.half > 0 && st.totalRevealed === st.half;
+  if (ph === 'lobby') ctrl = `<div class="steps">${['① タイトル', '② ルール説明', '③ QR（参加受付）'].map((t, i) => `<button class="${(st.pre || 0) === i ? 'on' : ''}" onclick="act('admin:pre',{n:${i}})">${t}</button>`).join('')}<span class="sep"></span>${(st.pre || 0) === 0 ? `<button class="main" onclick="act('admin:pre',{n:1})">▶ 次へ</button>` : st.pre === 1 ? `<button class="main" onclick="act('admin:pre',{n:2})">▶ 次へ</button>` : nextBtn('第1問を開始')}</div>` + ((st.pre || 0) === 2 ? blankBtn : '');
+  if (ph === 'intro') ctrl = `<button class="main" onclick="act('admin:startAnswer')">▶ 問題と選択肢を表示（回答受付開始）</button>`;
+  if (ph === 'open' && st.timeUp) ctrl = `<span style="font-weight:800;color:#b91c1c;margin-right:6px">⏰ 時間切れ（回答の受付は終了。投影画面は出題画面のまま）</span>
+      <button class="main" onclick="act('admin:close')">■ 回答一覧を表示する</button>
+      <button class="small" onclick="act('admin:addTime')">＋10秒で受付を再開</button>`
+      + answerBtn(false).replace('class="main"', 'class=""') + `<button onclick="act('admin:backIntro')">← 製作者発表に戻る</button>`;
+  else if (ph === 'open') ctrl = (st.deadline ? `<button class="small" onclick="act('admin:addTime')">＋10秒</button>
+      <button class="small" onclick="act('admin:stopTimer')">この問題は時間制限なしにする</button>` : '') + `<button class="main" onclick="act('admin:close')">■ 回答を締め切る</button>
+      <span style="color:var(--mut)">または締切せずに →</span>` + answerBtn(false).replace('class="main"', 'class=""') + `<button onclick="act('admin:backIntro')">← 製作者発表に戻る</button>`;
+  if (ph === 'closed') ctrl = answerBtn(true) + `<button onclick="act('admin:reopen')">← 回答受付に戻る（締切取消）</button>` + `<button class="small" onclick="act('admin:backIntro')">← 製作者発表に戻る</button>`;
+  if (ph === 'revealed') ctrl = `<button class="main" onclick="act('admin:explain')">📖 解説を表示</button>` + afterBtns(false) + `<button onclick="act('admin:unreveal',{},'正解発表を取り消して締切状態に戻しますか？')">← 締切画面に戻る</button>` + fixBtns();
+  if (ph === 'explain') ctrl = afterBtns(true) + `<button onclick="act('admin:unexplain')">← 正解発表の画面に戻る</button>` + fixBtns();
+  if (ph === 'interim') {
+    const done = st.nextRevealRank === null;
+    ctrl = (done ? nextBtn(`第${q + 1}問へ進む`)
+      : `<span style="font-weight:700">${st.finalPaused ? '⏸ 一時停止中' : `自動で発表中（${st.revealRank < 9999 ? st.revealRank + '位まで発表済み' : 'まもなく開始'}）`}</span>
+         ${st.finalPaused ? `<button class="main" onclick="act('admin:finalPause',{on:false})">▶ 再開</button>` : `<button class="main" onclick="act('admin:finalPause',{on:true})">⏸ 一時停止</button>`}
+         <button class="small" onclick="act('admin:revealAll')">残りを一度に発表</button>`)
+      + `<button onclick="act('admin:uninterim')">← 途中結果を閉じる</button>`;
+  }
+  if (ph === 'final') {
+    ctrl = (st.nextRevealRank != null && !st.finalPaused ? `<button onclick="act('admin:finalPause',{on:true})">⏸ 一時停止</button>` : '')
+      + `<button onclick="downloadResults()">結果一覧をダウンロード（CSV）</button>`
+      + `<button onclick="act('admin:unfinal',{},'最終結果の表示をやめて戻しますか？（発表の進み具合はリセットされます）')">← 結果表示を戻す</button>`;
+  }
+
+  // 進行バー：ボタンの位置と大きさは常に同じ（戻る／進む／途中結果／最終結果）
+  const pend = st.nextRevealRank !== null && st.nextRevealRank !== undefined;
+  const pre = st.pre || 0;
+  let pri = null, bkB = null;
+  if (ph === 'lobby') { pri = pre === 0 ? ['ルール説明を出す', 'admin:pre', '{n:1}'] : pre === 1 ? ['QRを出す（参加受付）', 'admin:pre', '{n:2}'] : nx ? ['第1問を始める', 'admin:next'] : null; bkB = pre > 0 ? ['admin:pre', `{n:${pre - 1}}`] : null; }
+  else if (ph === 'intro') { pri = ['問題を出す（回答スタート）', 'admin:startAnswer']; bkB = ['admin:undoQuestion', '{}', `第${q}問の出題を取り消して、1つ前に戻しますか？`]; }
+  else if (ph === 'open') { pri = ['回答を締め切る', 'admin:close']; bkB = ['admin:backIntro']; }
+  else if (ph === 'closed') { pri = ['正解を発表', 'admin:answer']; bkB = ['admin:reopen']; }
+  else if (ph === 'revealed') { pri = ['解説を出す', 'admin:explain']; bkB = ['admin:unreveal']; }
+  else if (ph === 'explain') { pri = nx ? [`第${q + 1}問へ`, 'admin:next'] : ['最終結果を発表', 'admin:final']; bkB = ['admin:unexplain']; }
+  else if (ph === 'interim') { pri = pend ? ['残りを一度に発表', 'admin:revealAll'] : nx ? [`第${q + 1}問へ`, 'admin:next'] : ['最終結果を発表', 'admin:final']; bkB = ['admin:uninterim']; }
+  else if (ph === 'final') { pri = pend ? ['残りを一度に発表', 'admin:revealAll'] : ['タイトルに戻る（最初から）', 'admin:resetGame', '{}', '回答と得点を消して、タイトルに戻しますか？（参加者は残ります）']; bkB = ['admin:unfinal', '{}', '最終結果の表示を戻しますか？']; }
+  const canRes = ph === 'revealed' || ph === 'explain';
+  const call = (a) => `act('${a[0]}',${a[1] || '{}'}${a[2] ? `,'${a[2]}'` : ''})`;
+  const doneN = (st.history || []).filter((x) => x.correct).length;
+  const askedN = ph === 'lobby' ? 0 : q;
+  const curKey = st.cover != null ? ['title', 'rules', 'qr'][st.cover] : ph === 'lobby' ? ['title', 'rules', 'qr'][pre] : ph;
+  const rb = (to, label, dis) => `<button class="${curKey === to ? 'on' : ''}" ${dis ? 'disabled' : `onpointerdown="act('admin:goto',{to:'${to}',n:${(st.history || []).length}})"`}>${label}</button>`;
+  const hs = st.history || [];
+  const listCard = `<div class="card qlist"><h3>クイズ一覧</h3><div class="ql">${(st.bankList || []).map((b) => { const h = hs[b.no - 1]; const cur = h && ph !== 'lobby' && b.no === q; return `<div class="qr2 ${cur ? 'cur' : h && h.correct ? 'done' : ''}" onclick="act('admin:goto',{to:'q',i:${b.no - 1}})"><i>${b.no}</i><span class="qa2">${esc(b.author)}</span><span class="qt2">${esc(b.text)}</span><b>${esc(b.correct)}</b>${b.no > hs.length ? `<span class="mv"><button ${b.no - 1 > hs.length ? `onclick="event.stopPropagation();act('admin:moveQ',{from:${b.no - 1},to:${b.no - 2}})"` : 'disabled onclick="event.stopPropagation()"'} title="上へ">▲</button><button ${b.no < (st.bankList || []).length ? `onclick="event.stopPropagation();act('admin:moveQ',{from:${b.no - 1},to:${b.no}})"` : 'disabled onclick="event.stopPropagation()"'} title="下へ">▼</button></span>` : '<span class="mv"></span>'}</div>`; }).join('')}</div></div>`;
+
+  const rows = st.players.map((p) => {
+    const choice = p.choice ? `<span class="pill ${p.choice}">${p.choice}</span>` : `<span class="pill none">－</span>`;
+    const mark = st.correct && p.choice ? (p.choice === st.correct ? '<span class="ok">◯</span>' : Q && Q.ai === p.choice ? '<span class="aiq">AI −1</span>' : '✕') : '';
+    return `<tr><td>${p.rank}</td><td><span class="dot ${p.online ? 'on' : 'off'}" title="${p.online ? '接続中' : '切断中'}"></span>${p.photo ? `<img class="pimg" src="${esc(p.photo)}" alt="">` : '<span class="pimg none" title="写真なし"></span>'}${esc(p.name)}${showCodes ? ` <span class="code">[${p.code}]</span>` : ''}</td><td>${ph === 'lobby' ? '' : choice} ${mark}</td><td>${p.score}</td>
+      <td style="text-align:right">${p.photo ? `<button class="small" onclick="act('admin:removePhoto',{id:'${p.id}'},'${esc(p.name)} さんの写真を削除しますか？（頭文字のアイコンになります）')">写真削除</button>` : ''}
+      <button class="small" onclick="rename('${p.id}')">名前変更</button>
+      <button class="small danger" onclick="act('admin:kick',{id:'${p.id}'},'${esc(p.name)} さんを削除しますか？')">削除</button></td></tr>`;
+  }).join('');
+
+  const byId = Object.fromEntries(st.players.map((p) => [p.id, p]));
+  const reqs = st.requests.map((r) => {
+    const t = byId[r.targetId];
+    const warn = t && t.online ? '<b style="color:#b91c1c">元の端末が接続中（別人の可能性）</b>' : '元の端末は切断中';
+    return `<div class="req-row"><b>${esc(r.name)}</b> さんが記録の引き継ぎを希望<span style="color:var(--mut)">${warn}</span>
+      <span style="flex:1"></span>
+      <button class="main small" style="padding:6px 14px" onclick="act('admin:approveRestore',{id:'${r.id}'})">承認</button>
+      <button class="small danger" onclick="act('admin:rejectRestore',{id:'${r.id}'})">却下</button></div>`;
+  }).join('');
+  const hist = st.history.map((h) => `<tr><td>Q${h.no}${h.ai ? '<span class="aiq" title="AIダミー入り">AI</span>' : ''}</td><td title="${esc(h.text)}" style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(h.text) || '－'}</td><td>${h.correct || '－'}</td><td>${['A', 'B', 'C', 'D'].filter((c) => c in h).map((c) => `${c}:${h[c]}`).join(' ')}</td></tr>`).join('');
+  const bk = st.bank;
+  const src = bk.source === 'upload'
+    ? `アップロード：${esc(bk.file)}<br><span style="color:var(--mut);font-size:12px">${new Date(bk.uploadedAt).toLocaleString('ja-JP')}</span>`
+    : `同梱：${esc(bk.file)}`;
+  // 作成者と参加者の紐づけ（作成者の写真に、紐づけた参加者の登録写真を使う）
+  const pname = (id) => { const p = st.players.find((x) => x.id === id); return p ? p.name : '?'; };
+  const authorCard = `<div class="card"><h3>作成者と参加者の紐づけ</h3>
+    ${st.authors.length ? `<table class="hist"><thead><tr><th>作成者</th><th>参加者</th></tr></thead><tbody>${st.authors.map((a) => {
+      const sel = a.link || '';
+      const ph = a.used && st.players.find((x) => x.id === a.used);
+      return `<tr><td><b>${esc(a.name)}</b></td><td>${ph && ph.photo ? `<img class="pimg" src="${esc(ph.photo)}" alt="">` : ''}
+        <select onchange="act('admin:linkAuthor',{author:${esc(JSON.stringify(a.name))},id:this.value})" style="font:inherit;padding:2px 4px;max-width:150px">
+          <option value="" ${sel === '' ? 'selected' : ''}>自動${a.auto ? `（${esc(pname(a.auto))}）` : '（該当なし）'}</option>
+          <option value="-" ${sel === '-' ? 'selected' : ''}>紐づけない</option>
+          ${st.players.map((p) => `<option value="${esc(p.id)}" ${sel === p.id ? 'selected' : ''}>${esc(p.name)}${p.photo ? '' : '（写真なし）'}</option>`).join('')}
+        </select></td></tr>`;
+    }).join('')}</tbody></table>` : '<div style="color:var(--mut)">CSVに作成者がいません</div>'}
+    <div style="color:var(--mut);font-size:12px;margin-top:6px">紐づけた参加者の登録写真を、作成者発表・出題・解説の画面で使います。「自動」は名前が同じ参加者（名字だけの登録なら、作成者名がその名字で始まる1人）を使います。写真がない場合は頭文字のアイコンになります</div></div>`;
+  const bankCard = `<div class="card"><h3>出題データ</h3>
+    <div style="margin-bottom:6px">${src}</div>
+    ${bk.error ? `<div class="msg">${esc(bk.error)}</div>` : `<div><b>${bk.count}問</b> 読み込み済み</div>`}
+    ${bk.warnings.map((w) => `<div class="warn">⚠ ${esc(w)}</div>`).join('')}
+    <div class="ctrl" style="margin-top:10px">
+      <button class="small" onclick="document.getElementById('csvFile').click()">CSV・画像をアップロード</button>
+      ${bk.source === 'upload' ? `<button class="small" onclick="act('admin:useBundledCSV',{},'アップロードしたCSVをやめて、同梱のCSVに戻しますか？')">同梱CSVに戻す</button>` : ''}
+    </div>
+    
+    <div style="margin-top:10px"><b>解説画像・動画 ${st.images.length}件</b>
+      <div class="thumbs">${st.images.map((im) => im.isVideo ? `<video src="${esc(im.url)}" title="${esc(im.name)}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;background:#000" muted></video>` : `<img src="${esc(im.url)}" title="${esc(im.name)}" alt="">`).join('')}</div></div>
+    <div class="ctrl" style="margin-top:10px"><button class="small danger" onclick="act('admin:deleteQuestionData',{},'アップロードしたCSVと解説画像をすべて削除しますか？（同梱CSVに戻ります。参加者・得点は消えません）')">CSV・画像を削除</button></div>
+    <div id="upmsg" style="font-size:12px;color:var(--mut);margin-top:6px"></div></div>`;
+
+  const phLabel = st.cover != null ? ['タイトル表示中', 'ルール説明中', 'QR表示中'][st.cover] : ph === 'lobby' ? ['タイトル表示中', 'ルール説明中', 'QR表示中'][pre] : PHASE[ph];
+  const nowHtml = ph === 'lobby' || !Q
+    ? `<div class="big-n" style="margin-top:0"><b>${n}</b>人 参加中</div>`
+    : `<div class="q-t">${Q.text ? esc(Q.text) : '（問題文なし）'}</div>
+       ${opts.map((c) => `<div class="q-o ${key === c ? 'ok' : ''} ${Q.ai === c ? 'ai' : ''}"><span class="pill ${c}">${c}</span><span class="q-ot">${esc(Q[c.toLowerCase()] || '')}</span>${key === c ? '<em class="t-ok">正解</em>' : Q.ai === c ? '<em class="t-ai">AI</em>' : ''}<b>${st.counts[c] || 0}人</b></div>`).join('')}
+       ${Q.author ? `<div class="q-by">作成者：${esc(Q.author)}</div>` : ''}`;
+  const chips = st.players.map((p) => `<span class="pc ${p.online ? '' : 'off'} ${(ph === 'open' || ph === 'closed') && p.choice ? 'ans' : ''}">${esc(p.name)}</span>`).join('');
+  $root.innerHTML = `
+  <header class="hd">
+    <div class="hd-q">${ph === 'lobby' ? '開始前' : `第${q}問<small> / ${st.total}</small>`}</div>
+    <div class="hd-ph ph-${ph}">${phLabel}</div>
+    <div class="hd-n">${ph === 'lobby' ? `参加 <b>${n}</b>人` : `回答 <b>${st.answeredCount}</b> / ${n}`}</div>
+    ${ph === 'open' && st.deadline ? '<div class="hd-n">残り <b id="atimer">--</b></div>' : ''}
+    <div class="hd-r">
+      <button onclick="act('admin:resetGame',{},'回答と得点を消して、タイトルに戻しますか？（参加者は残ります）')">最初からやり直す</button>
+      <button onclick="act('admin:resetAll',{},'参加者も含めて全部消して、0からやり直しますか？')">全部リセット</button>
+    </div>
+  </header>
+  <div class="lay">
+    <div class="col1">
+      <section class="card now">${nowHtml}${(ph === 'interim' || ph === 'final') ? `<div class="rv">
+  ${!pend ? '<button class="main" disabled>発表完了</button>'
+    : st.nextRevealRank > 5 ? (st.finalPaused ? `<button class="main" onclick="act('admin:revealStep',{mode:'auto'})">${st.revealRank < 9999 ? '6位まで続けて発表' : '最下位から発表スタート'}</button>` : '<button class="main" disabled>発表中（6位まで）</button>')
+    : `<button class="main" onclick="act('admin:revealStep',{mode:'one'})">${st.nextRevealRank === 1 ? '優勝' : st.nextRevealRank + '位'}を発表</button>`}
+  <button ${pend ? `onclick="act('admin:revealAll',{},'残りの順位をすべて一度に発表しますか？')"` : 'disabled'}>残りを一度に</button>
+</div>` : ''}
+        ${nx && ph !== 'lobby' ? `<div class="q-nx">次：第${nx.no}問（${esc(nx.author || '')}）${esc(nx.text)}</div>` : ''}
+        <div class="msg">${esc(msg)}</div>
+      </section>
+      ${reqs ? `<div class="card req"><h3 style="color:#92400e">引き継ぎの申請（${st.requests.length}件）</h3>${reqs}</div>` : ''}
+      <section class="card"><h3>参加者 ${n}人<small>　接続中 ${st.onlineCount}人${ph === 'open' || ph === 'closed' ? '　／　色つき＝回答済み' : ''}</small></h3><div class="pcs">${chips || '<span style="color:var(--mut)">まだいません</span>'}</div></section>
+    </div>
+    ${listCard}
+  </div>
+  <details class="more side" ${window.__side ? 'open' : ''} ontoggle="window.__side=this.open"><summary>その他（細かい操作・設定・データ・リセット）</summary>
+      <div class="card">
+        ${ph === 'lobby' ? '' : `<div class="ctrl" style="margin-top:0">${ctrl}</div>`}
+        <div class="undo" style="justify-content:flex-start">
+          <button class="small" onclick="act('admin:resetGame',{},'回答と得点を消して、最初（タイトル）からやり直しますか？（参加者は残ります）')">最初からやり直す</button>
+          <button class="small danger" onclick="act('admin:resetAll',{},'参加者も含めて全部消して、0からやり直しますか？')">0から全部リセット</button>
+        </div>
+        <div class="tl"><span class="lbl">制限時間（次の問題から）：</span>
+          ${[15, 20, 30, 45, 60].map((sec) => `<button class="small ${st.timeLimit === sec ? 'on' : ''}" onclick="act('admin:setTimeLimit',{sec:${sec}})">${sec}秒</button>`).join('')}
+          <button class="small ${st.timeLimit === 0 ? 'on' : ''}" onclick="act('admin:setTimeLimit',{sec:0})">なし</button>
+          <button class="small ${[0, 15, 20, 30, 45, 60].includes(st.timeLimit) ? '' : 'on'}" onclick="customTime()">${[0, 15, 20, 30, 45, 60].includes(st.timeLimit) ? 'その他…' : st.timeLimit + '秒'}</button>
+        </div>
+        <div class="tl" style="border-top:none;margin-top:4px;padding-top:0"><span class="lbl">参加登録の写真：</span>
+          <button class="small ${st.allowNoPhoto ? '' : 'on'}" onclick="act('admin:allowNoPhoto',{on:false})">必須</button>
+          <button class="small ${st.allowNoPhoto ? 'on' : ''}" onclick="act('admin:allowNoPhoto',{on:true})">写真なしも許可</button>
+          <span style="color:var(--mut);font-size:12px;margin-left:8px">写真あり ${st.photoCount} / ${n}人</span>
+        </div>
+        ${st.demo ? `<div class="tl" style="border-top:none;margin-top:4px;padding-top:0;background:#fef9c3;border-radius:8px;padding:6px 8px"><span class="lbl">🧪 デザイン確認モード：</span>
+          <button class="small" onclick="act('admin:demoPlayers',{count:30})">ダミー参加者を30人にする</button>
+          <button class="small" onclick="act('admin:demoClear',{},'ダミー参加者を全員削除しますか？')">ダミー参加者を削除</button>
+          <span style="color:var(--mut);font-size:12px;margin-left:8px">ダミー ${st.demoCount}人（回答受付が始まると自動で回答します）</span>
+        </div>` : ''}
+      </div>
+      <div class="card">
+        <h3 style="display:flex;justify-content:space-between;align-items:center">
+          <span>参加者（${n}人／接続中 ${st.onlineCount}人）</span>
+          <button class="small" onclick="showCodes=!showCodes;render()">${showCodes ? '復帰コードを隠す' : '復帰コードを表示'}</button></h3>
+        <table><thead><tr><th>順位</th><th>名前</th><th>${ph === 'lobby' ? '' : `第${q}問の回答`}</th><th>得点</th><th></th></tr></thead>
+        <tbody>${rows || '<tr><td colspan="5" style="color:var(--mut)">まだ参加者がいません</td></tr>'}</tbody></table>
+      </div>
+      <div class="card">
+        <h3>投影画面</h3>
+        
+        <button style="width:100%;margin:8px 0" class="${st.showQR ? 'main' : ''}" onclick="act('admin:toggleQR')">${st.showQR ? '投影画面のQRを閉じる' : '投影画面にQRを表示'}</button>
+        <div class="url">投影画面：<a href="screen.html" target="_blank">投影画面を別タブで開く</a></div>
+      </div>
+      ${bankCard}
+      ${authorCard}
+      <div class="card">
+        <h3>出題履歴</h3>
+        <table class="hist"><thead><tr><th>問</th><th>問題</th><th>正解</th><th>回答数</th></tr></thead><tbody>${hist || '<tr><td colspan="4" style="color:var(--mut)">なし</td></tr>'}</tbody></table>
+      </div>
+      <div class="card">
+        <h3>途中結果の保存（万が一の備え）</h3>
+        <div class="ctrl" style="margin-top:0;flex-direction:column;align-items:stretch">
+          <button onclick="downloadResults()">結果をCSVでダウンロード</button>
+          <button onclick="downloadState()">状態ファイルをダウンロード</button>
+          <button class="small" onclick="document.getElementById('stateFile').click()">状態ファイルから復元</button>
+        </div>
+        <div style="color:var(--mut);font-size:12px;margin-top:8px">CSV：正解数と各問題の回答（Excelで開ける）。ツールが止まっても手作業で集計を続けられます<br>状態ファイル：予備の公開先へそのまま引き継ぐためのファイル（参加者の写真も入っています。取り扱いに注意）。正解発表のたびに保存しておくと安心です</div>
+      </div>
+  </details>
+  <footer class="ft"><div class="rc">
+      <div class="rg"><span>はじめ</span><div>${rb('title','タイトル')}${rb('rules','ルール')}${rb('qr','QR')}</div></div>
+      <div class="rg"><span>${st.history.length ? `第${q}問` : '問題'}</span><div>${rb('intro','出題者')}${rb('open','問題')}${rb('closed','締切')}${rb('revealed','正解')}${rb('explain','解説')}${rb('next','次の問題',!nx)}</div></div>
+      <div class="rg"><span>結果</span><div>${rb('final','最終結果')}</div></div>
+  </div></footer>`;
+}
+
+// CSV・解説画像のアップロード（複数選択可）
+//  - 画像は投影に十分な大きさ（長辺800px）に縮小してから送る
+//  - CSVは UTF-8 で読む（文字化けしていればサーバー側で警告）
+document.getElementById('csvFile').addEventListener('change', async (e) => {
+  const files = [...e.target.files];
+  e.target.value = '';
+  if (!files.length) return;
+  const csvs = files.filter((f) => /\.csv$/i.test(f.name) || f.type === 'text/csv');
+  const imgs = files.filter((f) => f.type.startsWith('image/') || f.type.startsWith('video/'));
+  if (csvs.length > 1) { msg = 'CSVは1つだけ選んでください'; render(); return; }
+  const errors = [];
+  let done = 0;
+  const progress = (t) => { const el = document.getElementById('upmsg'); if (el) el.textContent = t; };
+  for (const f of imgs) {
+    const isVid = f.type.startsWith('video/');
+    progress(`${isVid ? '動画' : '画像'}をアップロード中… ${done + 1} / ${imgs.length}`);
+    try {
+      const dataUrl = isVid ? await readAsDataUrl(f) : await shrinkImage(f, 800);
+      const r = await call('admin:uploadImage', { name: f.name, dataUrl });
+      if (r && r.error) errors.push(r.error);
+    } catch (err) { errors.push(`${f.name}：ファイルを読み込めませんでした`); }
+    done++;
+  }
+  if (csvs[0]) {
+    const f = csvs[0];
+    if (f.size > 500000) errors.push('CSVが大きすぎます（500KBまで）');
+    else {
+      progress('CSVを読み込み中…');
+      const text = await f.text();
+      const r = await call('admin:uploadCSV', { name: f.name, text });
+      if (r && r.error) errors.push(r.error);
+    }
+  }
+  msg = errors.join(' ／ ');
+  render();
+  const el = document.getElementById('upmsg');
+  if (el && !errors.length) el.textContent = `アップロードしました（${csvs.length ? 'CSV 1件' : ''}${csvs.length && imgs.length ? '・' : ''}${imgs.length ? `画像 ${imgs.length}枚` : ''}）`;
+});
+
+const call = (ev, arg) => new Promise((res) => socket.emit(ev, arg, res));
+
+// ---------- 途中結果の保存・復元 ----------
+const stamp = () => { const d = new Date(), z = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}`; };
+function saveFile(name, text, type) {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const a = document.createElement('a');
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+async function downloadResults() {
+  const r = await call('admin:exportResults', {});
+  if (r.error) { msg = r.error; return render(); }
+  saveFile(`quiz-result-${stamp()}.csv`, r.csv, 'text/csv');
+}
+// 状態ファイル（写真入り）は大きいので HTTP でやり取りする
+async function downloadState() {
+  try {
+    const res = await fetch('/admin/export', { headers: { 'X-Admin-Key': key }, cache: 'no-store' });
+    if (!res.ok) throw new Error(await res.text());
+    saveFile(`quiz-state-${stamp()}.json`, await res.text(), 'application/json');
+  } catch (e) { msg = '状態ファイルを保存できませんでした：' + e.message; render(); }
+}
+document.getElementById('stateFile').addEventListener('change', async (e) => {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+  let data;
+  try { data = JSON.parse(await f.text()); } catch (err) { msg = '状態ファイルとして読み込めませんでした'; return render(); }
+  const n = data && data.state ? Object.keys(data.state.players || {}).length : 0;
+  const qn = data && data.state ? (data.state.questions || []).length : 0;
+  const at = data && data.exportedAt ? new Date(data.exportedAt).toLocaleString('ja-JP') : '不明';
+  if (!confirm(`状態ファイルから復元しますか？\n（保存日時：${at}／参加者 ${n}人／出題 ${qn}問）\n今のこの公開先の参加者・回答はすべて置き換わります。`)) return;
+  let r;
+  try {
+    const res = await fetch('/admin/import', { method: 'POST', headers: { 'X-Admin-Key': key, 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+    r = await res.json();
+  } catch (e) { r = { error: '復元できませんでした（通信エラー）' }; }
+  msg = r.error ? r.error : '';
+  render();
+  if (!r.error) alert(`復元しました（参加者 ${r.players}人／写真 ${r.photos}枚／出題 ${r.questions}問）。\n投影画面に参加用QRを表示しています。参加者に入り直してもらい、全員戻ったら「投影画面のQRを閉じる」を押してください。`);
+});
+
+function readAsDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    if (file.size > 11 * 1024 * 1024) return reject(new Error('too_large'));
+    const r = new FileReader();
+    r.onload = () => resolve(r.result);
+    r.onerror = () => reject(new Error('read'));
+    r.readAsDataURL(file);
+  });
+}
+function shrinkImage(file, max) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+      const g = c.getContext('2d');
+      g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); // 透過PNGの背景を白に
+      g.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      resolve(c.toDataURL('image/jpeg', 0.85));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('load')); };
+    img.src = url;
+  });
+}
+
+function rename(id) {
+  const p = st.players.find((x) => x.id === id);
+  const name = prompt('新しい名前', p ? p.name : '');
+  if (name) act('admin:rename', { id, name });
+}
+</script>
+</body>
+</html>
