@@ -3401,7 +3401,7 @@ var qrcode = function() {
 <script>
 {
 const PREFIX='aidiot-bnk26-7f3k9q2x/';
-const VER='115';
+const VER='116';
 function verCheck(){fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(x=>{const m=x.match(/const VER='(\d+)'/);if(m&&m[1]!==VER&&!(typeof busy==='function'&&busy()))location.replace(location.pathname+'?v='+m[1]+location.hash);}).catch(()=>{});}
 verCheck();setInterval(verCheck,60000);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
@@ -3808,7 +3808,7 @@ function flow(){ // いまの画面と、次に進む操作
       if((state.ws||'title')==='title')return{now:'タイトル',next:{label:'ルールを投影',run:()=>pubState({ws:'rules'})}};
       if(state.ws==='rules')return{now:'ルール',next:{label:'参加受付（QR）を投影',run:()=>pubState({ws:'join'})}};
       if(state.ws==='join')return{now:'参加受付',next:{label:'エントリーを投影',run:()=>pubState({ws:'entry'})}};
-      const n=list().length;return{now:'エントリー',next:{label:n?'スタート（3・2・1 → '+(e==='waru2'?'1分・30秒で交代':'30秒計測')+'）':'スタート（参加者がまだいません）',run:()=>act('start'),off:!n}};}
+      const n=list().length;return{now:'エントリー',next:{label:n?'スタート（3・2・1 → '+(e==='waru2'?'1分・30秒で交代':'30秒計測')+'）':'スタート（参加者なしで開始）',run:()=>act('start')}};}
     if(c.p==='count')return{now:'計測中',next:{label:'計測中…',run:()=>{},off:true}};
     if(c.p==='run')return{now:'計測中',next:{label:'計測を打ち切る ■',run:()=>act('cut')}};
     if(c.p==='done')return{now:'計測終了',next:{label:'結果発表（得点を記録）',run:()=>act('reveal')}};
