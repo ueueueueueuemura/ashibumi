@@ -1039,11 +1039,11 @@ body.scr #v-screen.dbl #dblFx{display:block}
   <section class="view" id="s-score">
     <div class="sc-h">得点のルール</div>
     <div class="sc-row">
-      <div class="sc-c"><b>チームの得点</b><em>そのまま自分の得点</em></div>
+      <div class="sc-c"><b>班ゲームの点</b><em>班が取った点が<br>班の全員に入る</em></div>
       <i>＋</i>
-      <div class="sc-c"><b>個人クイズ</b><em>正解した分の得点</em></div>
+      <div class="sc-c"><b>クイズの点</b><em>自分が正解した分<br>自分だけに入る</em></div>
       <i>＝</i>
-      <div class="sc-c sc-t"><b>合計得点</b><em>総合優勝が決まる</em></div>
+      <div class="sc-c sc-t"><b>自分の合計点</b><em>この点で<br>個人の順位が決まる</em></div>
     </div>
     <div class="sc-prize"><span>上位<b>5</b>人</span>が、豪華景品をゲット！</div>
   </section>
@@ -3402,7 +3402,7 @@ var qrcode = function() {
 <script>
 {
 const PREFIX='aidiot-bnk26-7f3k9q2x/';
-const VER='121';
+const VER='122';
 function verCheck(){fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(x=>{const m=x.match(/const VER='(\d+)'/);if(m&&m[1]!==VER&&!(typeof busy==='function'&&busy()))location.replace(location.pathname+'?v='+m[1]+location.hash);}).catch(()=>{});}
 verCheck();setInterval(verCheck,60000);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
