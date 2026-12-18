@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>アイディオットクイズ王決定戦2026！｜投影画面</title>
+<style>
+html,body{margin:0;height:100%;background:#0a2f95;overflow:hidden}
+iframe{position:fixed;left:50%;top:50%;width:1920px;height:1080px;border:0;transform-origin:center center}
+</style>
+</head>
+<body>
+<iframe id="f" src="screen-inner.html?v=15" allow="autoplay; fullscreen" title="投影画面"></iframe>
+<script>
+function fit(){var f=document.getElementById('f'),w=Math.max(1920,Math.round(1080*innerWidth/innerHeight)),k=Math.min(innerWidth/w,innerHeight/1080);f.style.width=w+'px';f.style.transform='translate(-50%,-50%) scale('+k+')';}
+fit();addEventListener('resize',fit);
+</script>
+</body>
+</html>
