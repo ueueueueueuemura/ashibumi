@@ -403,9 +403,9 @@ function render() {
     <div class="col1">
       <section class="card now">${nowHtml}${(ph === 'interim' || ph === 'final') ? `<div class="rv">
   ${!pend ? '<button class="main" disabled>発表完了</button>'
-    : st.nextRevealRank > 5 ? (st.finalPaused ? `<button class="main" onclick="act('admin:revealStep',{mode:'auto'})">${st.revealRank < 9999 ? '6位まで続けて発表' : '最下位から発表スタート'}</button>` : '<button class="main" disabled>発表中（6位まで）</button>')
-    : `<button class="main" onclick="act('admin:revealStep',{mode:'one'})">${st.nextRevealRank === 1 ? '優勝' : st.nextRevealRank + '位'}を発表</button>`}
-  <button ${pend ? `onclick="act('admin:revealAll',{},'残りの順位をすべて一度に発表しますか？')"` : 'disabled'}>残りを一度に</button>
+    : st.nextRevealRank > 5 ? (st.finalPaused ? `<button class="main" onpointerdown="act('admin:revealStep',{mode:'auto'})">${st.revealRank < 9999 ? '6位まで続けて発表' : '最下位から発表スタート'}</button>` : '<button class="main" disabled>発表中（6位まで）</button>')
+    : `<button class="main" onpointerdown="act('admin:revealStep',{mode:'one'})">${st.nextRevealRank === 1 ? '優勝' : st.nextRevealRank + '位'}を発表</button>`}
+  <button ${pend ? `onpointerdown="act('admin:revealAll',{},'残りの順位をすべて一度に発表しますか？')"` : 'disabled'}>残りを一度に</button>
 </div>` : ''}
         ${nx && ph !== 'lobby' ? `<div class="q-nx">次：第${nx.no}問（${esc(nx.author || '')}）${esc(nx.text)}</div>` : ''}
         <div class="msg">${esc(msg)}</div>
