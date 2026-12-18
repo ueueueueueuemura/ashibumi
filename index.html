@@ -3402,7 +3402,7 @@ var qrcode = function() {
 <script>
 {
 const PREFIX='aidiot-bnk26-7f3k9q2x/';
-const VER='118';
+const VER='119';
 function verCheck(){fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(x=>{const m=x.match(/const VER='(\d+)'/);if(m&&m[1]!==VER&&!(typeof busy==='function'&&busy()))location.replace(location.pathname+'?v='+m[1]+location.hash);}).catch(()=>{});}
 verCheck();setInterval(verCheck,60000);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
@@ -3778,7 +3778,7 @@ function screenTick(){
 function drawQr(){if(typeof qrcode==='undefined')return;const q=qrcode(0,'M');q.addData(baseUrl);q.make();const g=q.createSvgTag({cellSize:8,margin:2,scalable:true});$('qr').innerHTML=g;$('qr2').innerHTML=g;}
 
 /* ---------- 管理 ---------- */
-function resetFull(){[...teams.keys()].forEach(id=>pub('team/'+id,null));[...qans.keys()].forEach(id=>pub('qa/'+id,null));const o=state.sc||{},sc={};if(o.wpn)sc.wpn=o.wpn;if(o.c1n)sc.c1n=o.c1n;const s={phase:'lobby',round:rand(),session:rand(),startAt:0,ev:'open',os:'score',qk:rand(),rk:rand(),sc,ts:Math.max(Date.now(),state.ts+1)};if(state.qcfg)s.qcfg=state.qcfg;if(state.wm)s.wm=state.wm;if(state.mem)s.mem=state.mem;pub('state',s);}
+function resetFull(){[...teams.keys()].forEach(id=>pub('team/'+id,null));[...qans.keys()].forEach(id=>pub('qa/'+id,null));const sc={};const s={phase:'lobby',round:rand(),session:rand(),startAt:0,ev:'open',os:'score',qk:rand(),rk:rand(),sc,ts:Math.max(Date.now(),state.ts+1)};if(state.qcfg)s.qcfg=state.qcfg;if(state.wm)s.wm=state.wm;if(state.mem)s.mem=state.mem;pub('state',s);}
 function wipePlayers(){[...teams.keys()].forEach(id=>pub('team/'+id,null));return{phase:'lobby',round:rand(),session:rand(),startAt:0};}
 function act(kind){
   const c=clock();
