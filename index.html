@@ -3401,7 +3401,7 @@ var qrcode = function() {
 <script>
 {
 const PREFIX='aidiot-bnk26-7f3k9q2x/';
-const VER='113';
+const VER='114';
 function verCheck(){fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(x=>{const m=x.match(/const VER='(\d+)'/);if(m&&m[1]!==VER&&!(typeof busy==='function'&&busy()))location.replace(location.pathname+'?v='+m[1]+location.hash);}).catch(()=>{});}
 verCheck();setInterval(verCheck,60000);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
@@ -3642,7 +3642,7 @@ function kkShow(){const sb=$('s-big');let v=sb.querySelector('#kkv');if(!v){v=do
   const bt=$('bText');bt.textContent='';clearTimeout(window.__kkT1);(window.__kkTs||[]).forEach(clearTimeout);window.__kkTs=[];const T0=1.2,G=0.4;[...'血華発表'].forEach((ch,i)=>{const sp=h('span','kch',ch);sp.style.animationDelay=(T0+i*G)+'s';bt.appendChild(sp);});}
 function big(t,sub){show($('v-screen'),'s-big');$('bText').textContent=t;$('bText').style.fontSize='min('+(76/Math.max(t.length,4)).toFixed(1)+'vw,36vh)';$('bText').style.whiteSpace='nowrap';$('bSub').textContent=sub||'';}
 function qvPlay(v){v.muted=false;const p=v.play();if(p)p.catch(()=>{v.muted=true;v.play().catch(()=>{});$('qvSnd').classList.add('on');});}
-function qvStopUI(cfg){try{const a=window.__ddA||(window.__ddA=new Audio('deden.mp3'));a.volume=1;a.currentTime=0;a.play().catch(()=>{})}catch(e){}const ov=$('qvOv');ov.textContent='';ov.className='stop';const w=h('div','qvwait','');w.style.display='none';const q=h('div','qvq',cfg.q);const l=h('div','qvql','第'+QN(+(String(state.qs||'').replace(/\D/g,'')||2))+'問');ov.append(w,l,q);}
+function qvStopUI(cfg){const ov=$('qvOv');ov.textContent='';ov.className='stop';const w=h('div','qvwait','');w.style.display='none';const q=h('div','qvq',cfg.q);const l=h('div','qvql','第'+QN(+(String(state.qs||'').replace(/\D/g,'')||2))+'問');ov.append(w,l,q);}
 function qvTick(n,ph){
   const root=$('v-screen'),cfg=qcfg(n),v=$('qv'),ov=$('qvOv');
   once('qv'+n+ph+(ph==='rev'?'|'+(cfg.a||0)+'|'+JSON.stringify(teamAns(n)):ph==='all'?'|'+JSON.stringify(teamAns(n)):''),()=>{
