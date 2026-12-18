@@ -166,7 +166,7 @@ var QuizHub = (() => {
       // 復帰コードの失敗回数 deviceId -> 回数
       screenQR: false,
       // 投影画面にQRを重ねて表示するか（再案内用）
-      timeLimit: 30,
+      timeLimit: 0,
       // 1問の制限時間（秒）。0 = 制限なし
       revealRank: null,
       // 最終結果：この順位以下（数字が大きい側）まで発表済み
@@ -231,7 +231,7 @@ var QuizHub = (() => {
     // 回答受付の開始時に締切時刻を決め、Durable Object のアラームで時間切れにする
     // 時間切れになっても回答一覧（締切画面）には自動で移らない。移るタイミングは管理画面の「回答一覧を表示」で
     startTimer(q) {
-      const sec = Number(this.state.timeLimit) || 0;
+      const sec = 0; // 制限時間なし（カウントダウンは使わない）
       q.timeUp = false;
       q.deadline = sec > 0 ? Date.now() + sec * 1e3 : null;
       if (q.deadline) this.ctx.storage.setAlarm(q.deadline);
