@@ -921,7 +921,7 @@ body.scr #v-screen.race.hide5 #sRace{visibility:hidden}
 #dblFx{display:none;position:fixed;inset:0;pointer-events:none;z-index:3;box-shadow:inset 0 0 14vh rgba(255,30,30,.8);animation:dblp .5s ease-in-out infinite alternate}
 body.scr #v-screen.dbl #dblFx{display:block}
 @keyframes dblp{from{opacity:.35}to{opacity:1}}
-#iRules li>span{white-space:pre-line!important;line-height:1.35}</style>
+#iRules li>span{white-space:pre-line!important;line-height:1.35}#s-score .sc-c b.lg{font-size:min(3.8vh,1.95vw)!important;line-height:1.3!important;white-space:nowrap}#s-score .sc-c>b{min-height:16vh;display:flex!important;align-items:center;justify-content:center;box-sizing:border-box}</style>
 </head>
 <body>
 <div class="conn" id="conn">接続中…</div>
@@ -1039,11 +1039,11 @@ body.scr #v-screen.dbl #dblFx{display:block}
   <section class="view" id="s-score">
     <div class="sc-h">得点のルール</div>
     <div class="sc-row">
-      <div class="sc-c"><b>班ゲーム</b><em>班の点 ＝ 全員の点</em></div>
+      <div class="sc-c"><b class="lg">班対抗<br>3番勝負！</b><em>班の点 ＝ 自分の点</em></div>
       <i>＋</i>
-      <div class="sc-c"><b>クイズ</b><em>正解 ＝ 自分の点</em></div>
+      <div class="sc-c"><b class="lg">アイディオット<br>クイズ王決定戦2026！</b><em>正解 ＝ 自分の点</em></div>
       <i>＝</i>
-      <div class="sc-c sc-t"><b>あなたの点</b><em>高い順にランキング</em></div>
+      <div class="sc-c sc-t"><b>合計点</b><em>高い順にランキング</em></div>
     </div>
     <div class="sc-prize"><span>上位<b>5</b>人</span>に、豪華景品！</div>
   </section>
@@ -3402,7 +3402,7 @@ var qrcode = function() {
 <script>
 {
 const PREFIX='aidiot-bnk26-7f3k9q2x/';
-const VER='123';
+const VER='125';
 function verCheck(){fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(x=>{const m=x.match(/const VER='(\d+)'/);if(m&&m[1]!==VER&&!(typeof busy==='function'&&busy()))location.replace(location.pathname+'?v='+m[1]+location.hash);}).catch(()=>{});}
 verCheck();setInterval(verCheck,60000);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
