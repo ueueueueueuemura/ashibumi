@@ -3401,7 +3401,7 @@ var qrcode = function() {
 <script>
 {
 const PREFIX='aidiot-bnk26-7f3k9q2x/';
-const VER='112';
+const VER='113';
 function verCheck(){fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(x=>{const m=x.match(/const VER='(\d+)'/);if(m&&m[1]!==VER&&!(typeof busy==='function'&&busy()))location.replace(location.pathname+'?v='+m[1]+location.hash);}).catch(()=>{});}
 verCheck();setInterval(verCheck,60000);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
@@ -3985,5 +3985,6 @@ tick();setInterval(tick,100);
 connect();
 }
 </script>
+<style>body.scr[data-ev=total] #sRank .row.hid,body.scr[data-ev=total][data-view=s-reveal] #sRank .row.hid{visibility:hidden!important;animation:none!important}</style>
 </body>
 </html>
