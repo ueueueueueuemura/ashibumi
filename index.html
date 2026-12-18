@@ -3401,7 +3401,7 @@ var qrcode = function() {
 <script>
 {
 const PREFIX='aidiot-bnk26-7f3k9q2x/';
-const VER='114';
+const VER='115';
 function verCheck(){fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(x=>{const m=x.match(/const VER='(\d+)'/);if(m&&m[1]!==VER&&!(typeof busy==='function'&&busy()))location.replace(location.pathname+'?v='+m[1]+location.hash);}).catch(()=>{});}
 verCheck();setInterval(verCheck,60000);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
@@ -3646,7 +3646,7 @@ function qvStopUI(cfg){const ov=$('qvOv');ov.textContent='';ov.className='stop';
 function qvTick(n,ph){
   const root=$('v-screen'),cfg=qcfg(n),v=$('qv'),ov=$('qvOv');
   once('qv'+n+ph+(ph==='rev'?'|'+(cfg.a||0)+'|'+JSON.stringify(teamAns(n)):ph==='all'?'|'+JSON.stringify(teamAns(n)):''),()=>{
-    show(root,'s-qv');const src='q'+n+'.mp4';if(v.dataset.src!==src){v.dataset.src=src;v.src=src;v.load();}
+    show(root,'s-qv');const src='q'+n+'.mp4?v=115';if(v.dataset.src!==src){v.dataset.src=src;v.src=src;v.load();}
     window.__qv={n,ph,t0:performance.now(),stopped:false,end:false};ov.textContent='';ov.className='';
     const seek=t=>{try{v.currentTime=t}catch(e){}};
     if(ph==='ready'){v.pause();seek(0);ov.className='ready';ov.append(h('div','qvno','第'+QN(n)+'問'));}
